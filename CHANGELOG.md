@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Add brand discovery and Google integrations to synchronous and asynchronous clients.
+- Refresh tracker schedules, Grok support, mention markets and nullable response fields.
+
 ## 0.1.0 — 2026-09-20
 
 - Initial Trackee Python SDK based on the PostPeer Python architecture.

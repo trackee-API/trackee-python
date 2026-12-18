@@ -6,6 +6,59 @@
     "version": "0.1.0"
   },
   "components": {
+    "responses": {
+      "RateLimited": {
+        "description": "Request rate exceeded. Plan headers are available for organization limits.",
+        "headers": {
+          "Retry-After": {
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Seconds until the limit resets."
+          },
+          "X-RateLimit-Reset": {
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Seconds until the limit resets."
+          },
+          "X-RateLimit-Tier": {
+            "schema": {
+              "type": "string"
+            }
+          },
+          "X-RateLimit-Limit": {
+            "schema": {
+              "type": "integer"
+            }
+          },
+          "X-RateLimit-Remaining": {
+            "schema": {
+              "type": "integer"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": ["success", "message"],
+              "properties": {
+                "success": {
+                  "type": "boolean"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "statusCode": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "securitySchemes": {
       "accessKey": {
         "type": "apiKey",
@@ -39,6 +92,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
           }
         }
       }
@@ -71,6 +127,51 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["success", "message"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["success", "message"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
           }
         }
       }
@@ -329,6 +430,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
           }
         }
       }
@@ -377,7 +481,13 @@
                     "type": "array",
                     "items": {
                       "type": "string",
-                      "enum": ["chatgpt", "claude", "gemini", "perplexity"]
+                      "enum": [
+                        "chatgpt",
+                        "claude",
+                        "gemini",
+                        "perplexity",
+                        "grok"
+                      ]
                     },
                     "uniqueItems": true,
                     "minItems": 1
@@ -456,7 +566,8 @@
                           "type": "string"
                         },
                         "domain": {
-                          "type": ["null", "string"]
+                          "type": "string",
+                          "nullable": true
                         },
                         "aliases": {
                           "type": "array",
@@ -465,7 +576,8 @@
                           }
                         },
                         "category": {
-                          "type": ["null", "string"]
+                          "type": "string",
+                          "nullable": true
                         },
                         "location": {
                           "type": "string"
@@ -569,6 +681,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
           }
         }
       },
@@ -625,7 +740,8 @@
                                 "type": "string"
                               },
                               "domain": {
-                                "type": ["null", "string"]
+                                "type": "string",
+                                "nullable": true
                               },
                               "aliases": {
                                 "type": "array",
@@ -634,7 +750,8 @@
                                 }
                               },
                               "category": {
-                                "type": ["null", "string"]
+                                "type": "string",
+                                "nullable": true
                               },
                               "location": {
                                 "type": "string"
@@ -720,6 +837,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
           }
         }
       }
@@ -781,7 +901,8 @@
                           "type": "string"
                         },
                         "domain": {
-                          "type": ["null", "string"]
+                          "type": "string",
+                          "nullable": true
                         },
                         "aliases": {
                           "type": "array",
@@ -790,7 +911,8 @@
                           }
                         },
                         "category": {
-                          "type": ["null", "string"]
+                          "type": "string",
+                          "nullable": true
                         },
                         "location": {
                           "type": "string"
@@ -894,6 +1016,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
           }
         }
       },
@@ -939,7 +1064,13 @@
                     "type": "array",
                     "items": {
                       "type": "string",
-                      "enum": ["chatgpt", "claude", "gemini", "perplexity"]
+                      "enum": [
+                        "chatgpt",
+                        "claude",
+                        "gemini",
+                        "perplexity",
+                        "grok"
+                      ]
                     },
                     "uniqueItems": true,
                     "minItems": 1
@@ -1028,7 +1159,8 @@
                           "type": "string"
                         },
                         "domain": {
-                          "type": ["null", "string"]
+                          "type": "string",
+                          "nullable": true
                         },
                         "aliases": {
                           "type": "array",
@@ -1037,7 +1169,8 @@
                           }
                         },
                         "category": {
-                          "type": ["null", "string"]
+                          "type": "string",
+                          "nullable": true
                         },
                         "location": {
                           "type": "string"
@@ -1162,6 +1295,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
           }
         }
       },
@@ -1276,6 +1412,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
           }
         }
       }
@@ -1395,6 +1534,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
           }
         }
       },
@@ -1556,6 +1698,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
           }
         }
       }
@@ -1675,6 +1820,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
           }
         }
       },
@@ -1836,6 +1984,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
           }
         }
       }
@@ -1955,6 +2106,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
           }
         }
       },
@@ -2117,6 +2271,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
           }
         }
       }
@@ -2131,7 +2288,7 @@
           {
             "schema": {
               "type": "string",
-              "enum": ["chatgpt", "claude", "gemini", "perplexity"]
+              "enum": ["chatgpt", "claude", "gemini", "perplexity", "grok"]
             },
             "in": "query",
             "name": "engine",
@@ -2216,10 +2373,12 @@
                                 "type": "number"
                               },
                               "avg_position": {
-                                "type": ["null", "number"]
+                                "type": "number",
+                                "nullable": true
                               },
                               "share_of_voice": {
-                                "type": ["null", "number"]
+                                "type": "number",
+                                "nullable": true
                               },
                               "sentiment": {
                                 "type": "object",
@@ -2307,6 +2466,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
           }
         }
       }
@@ -2321,7 +2483,7 @@
           {
             "schema": {
               "type": "string",
-              "enum": ["chatgpt", "claude", "gemini", "perplexity"]
+              "enum": ["chatgpt", "claude", "gemini", "perplexity", "grok"]
             },
             "in": "query",
             "name": "engine",
@@ -2397,10 +2559,12 @@
                           "type": "integer"
                         },
                         "avg_position": {
-                          "type": ["null", "number"]
+                          "type": "number",
+                          "nullable": true
                         },
                         "share_of_voice": {
-                          "type": ["null", "integer"]
+                          "type": "integer",
+                          "nullable": true
                         },
                         "sentiment": {
                           "type": "object",
@@ -2415,7 +2579,8 @@
                               "type": "integer"
                             },
                             "overall": {
-                              "type": ["null", "string"]
+                              "type": "string",
+                              "nullable": true
                             }
                           }
                         },
@@ -2437,7 +2602,8 @@
                                 "type": "number"
                               },
                               "avg_position": {
-                                "type": ["null", "number"]
+                                "type": "number",
+                                "nullable": true
                               }
                             }
                           }
@@ -2457,10 +2623,12 @@
                           }
                         },
                         "first_checked_at": {
-                          "type": ["null", "string"]
+                          "type": "string",
+                          "nullable": true
                         },
                         "last_checked_at": {
-                          "type": ["null", "string"]
+                          "type": "string",
+                          "nullable": true
                         }
                       }
                     }
@@ -2512,6 +2680,3113 @@
             }
           },
           "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["success", "message"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
+    "/v1/brand-discoveries/": {
+      "post": {
+        "operationId": "createBrandDiscovery",
+        "summary": "Discover starter prompts for a saved brand",
+        "tags": ["Brand Discoveries"],
+        "description": "Starts an asynchronous, review-first setup job from the saved brand's domain. Returned competitor candidates are an internal SEO watchlist: they are not saved as competitors until later AI answers provide evidence. Poll the returned discovery URL. A useful completed job costs 20 credits; failed jobs cost 0.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["brand_id"],
+                "properties": {
+                  "brand_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "max_prompts": {
+                    "type": "integer",
+                    "minimum": 5,
+                    "maximum": 30,
+                    "default": 10
+                  },
+                  "max_competitors": {
+                    "type": "integer",
+                    "minimum": 3,
+                    "maximum": 15,
+                    "default": 10
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "accessKey": []
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["success", "credits", "cost", "reused", "data"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [true]
+                    },
+                    "credits": {
+                      "type": "object",
+                      "required": ["charged", "remaining"],
+                      "properties": {
+                        "charged": {
+                          "type": "integer"
+                        },
+                        "remaining": {
+                          "type": "integer"
+                        }
+                      }
+                    },
+                    "cost": {
+                      "type": "integer"
+                    },
+                    "reused": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "brandId",
+                        "status",
+                        "done",
+                        "maxPrompts",
+                        "maxCompetitors",
+                        "profile",
+                        "prompts",
+                        "competitors",
+                        "warnings",
+                        "error",
+                        "creditsCharged",
+                        "createdAt",
+                        "startedAt",
+                        "completedAt"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "brandId": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": ["pending", "running", "completed", "failed"]
+                        },
+                        "done": {
+                          "type": "boolean"
+                        },
+                        "maxPrompts": {
+                          "type": "integer"
+                        },
+                        "maxCompetitors": {
+                          "type": "integer"
+                        },
+                        "profile": {
+                          "type": "object",
+                          "required": [
+                            "category",
+                            "summary",
+                            "audiences",
+                            "capabilities",
+                            "problems",
+                            "provenance"
+                          ],
+                          "properties": {
+                            "category": {
+                              "type": "string"
+                            },
+                            "summary": {
+                              "type": "string"
+                            },
+                            "audiences": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "capabilities": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "problems": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "provenance": {
+                              "type": "string",
+                              "enum": ["website", "brand_profile"]
+                            }
+                          },
+                          "nullable": true
+                        },
+                        "prompts": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "text",
+                              "topic",
+                              "intent",
+                              "provenance",
+                              "confidence",
+                              "reason_codes"
+                            ],
+                            "properties": {
+                              "text": {
+                                "type": "string"
+                              },
+                              "topic": {
+                                "type": "string"
+                              },
+                              "intent": {
+                                "type": "string",
+                                "enum": [
+                                  "category",
+                                  "recommendation",
+                                  "comparison",
+                                  "alternatives",
+                                  "problem",
+                                  "pricing",
+                                  "trust"
+                                ]
+                              },
+                              "provenance": {
+                                "type": "string",
+                                "enum": ["seo_data", "generated"]
+                              },
+                              "confidence": {
+                                "type": "number",
+                                "nullable": true
+                              },
+                              "reason_codes": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "competitors": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "name",
+                              "domain",
+                              "type",
+                              "provenance",
+                              "confidence",
+                              "intersections",
+                              "reason_codes"
+                            ],
+                            "properties": {
+                              "name": {
+                                "type": "string"
+                              },
+                              "domain": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "direct",
+                                  "indirect",
+                                  "publisher",
+                                  "platform",
+                                  "other"
+                                ]
+                              },
+                              "provenance": {
+                                "type": "string",
+                                "enum": ["seo_data", "generated"]
+                              },
+                              "confidence": {
+                                "type": "number"
+                              },
+                              "intersections": {
+                                "type": "integer",
+                                "nullable": true
+                              },
+                              "reason_codes": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "warnings": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "error": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "creditsCharged": {
+                          "type": "integer"
+                        },
+                        "createdAt": {
+                          "type": "string"
+                        },
+                        "startedAt": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "completedAt": {
+                          "type": "string",
+                          "nullable": true
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["success", "message"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["success", "message"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["success", "message"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["success", "message"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["success", "message"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["success", "message"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/brand-discoveries/{id}": {
+      "get": {
+        "operationId": "getBrandDiscovery",
+        "summary": "Get brand discovery status and suggestions",
+        "tags": ["Brand Discoveries"],
+        "description": "Returns job status, starter prompts, the SEO competitor watchlist used for later answer detection, warnings, and charged credits. Free to poll.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "accessKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["success", "data"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [true]
+                    },
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "brandId",
+                        "status",
+                        "done",
+                        "maxPrompts",
+                        "maxCompetitors",
+                        "profile",
+                        "prompts",
+                        "competitors",
+                        "warnings",
+                        "error",
+                        "creditsCharged",
+                        "createdAt",
+                        "startedAt",
+                        "completedAt"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "brandId": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": ["pending", "running", "completed", "failed"]
+                        },
+                        "done": {
+                          "type": "boolean"
+                        },
+                        "maxPrompts": {
+                          "type": "integer"
+                        },
+                        "maxCompetitors": {
+                          "type": "integer"
+                        },
+                        "profile": {
+                          "type": "object",
+                          "required": [
+                            "category",
+                            "summary",
+                            "audiences",
+                            "capabilities",
+                            "problems",
+                            "provenance"
+                          ],
+                          "properties": {
+                            "category": {
+                              "type": "string"
+                            },
+                            "summary": {
+                              "type": "string"
+                            },
+                            "audiences": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "capabilities": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "problems": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "provenance": {
+                              "type": "string",
+                              "enum": ["website", "brand_profile"]
+                            }
+                          },
+                          "nullable": true
+                        },
+                        "prompts": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "text",
+                              "topic",
+                              "intent",
+                              "provenance",
+                              "confidence",
+                              "reason_codes"
+                            ],
+                            "properties": {
+                              "text": {
+                                "type": "string"
+                              },
+                              "topic": {
+                                "type": "string"
+                              },
+                              "intent": {
+                                "type": "string",
+                                "enum": [
+                                  "category",
+                                  "recommendation",
+                                  "comparison",
+                                  "alternatives",
+                                  "problem",
+                                  "pricing",
+                                  "trust"
+                                ]
+                              },
+                              "provenance": {
+                                "type": "string",
+                                "enum": ["seo_data", "generated"]
+                              },
+                              "confidence": {
+                                "type": "number",
+                                "nullable": true
+                              },
+                              "reason_codes": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "competitors": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "name",
+                              "domain",
+                              "type",
+                              "provenance",
+                              "confidence",
+                              "intersections",
+                              "reason_codes"
+                            ],
+                            "properties": {
+                              "name": {
+                                "type": "string"
+                              },
+                              "domain": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "direct",
+                                  "indirect",
+                                  "publisher",
+                                  "platform",
+                                  "other"
+                                ]
+                              },
+                              "provenance": {
+                                "type": "string",
+                                "enum": ["seo_data", "generated"]
+                              },
+                              "confidence": {
+                                "type": "number"
+                              },
+                              "intersections": {
+                                "type": "integer",
+                                "nullable": true
+                              },
+                              "reason_codes": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "warnings": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "error": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "creditsCharged": {
+                          "type": "integer"
+                        },
+                        "createdAt": {
+                          "type": "string"
+                        },
+                        "startedAt": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "completedAt": {
+                          "type": "string",
+                          "nullable": true
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["success", "message"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["success", "message"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["success", "message"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
+    "/v1/integrations/connect-link": {
+      "post": {
+        "operationId": "createIntegrationConnectLink",
+        "summary": "Create a hosted Google connect link for a brand",
+        "tags": ["Integrations"],
+        "description": "Returns a short-lived hosted URL your own end-users can open to connect their Google Analytics and/or Search Console to one of your brands, without a Trackee login. Each service is connected separately on the page. Free, no credits.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["brandId"],
+                "properties": {
+                  "brandId": {
+                    "type": "string"
+                  },
+                  "externalCustomerRef": {
+                    "type": "string",
+                    "maxLength": 256
+                  },
+                  "returnTo": {
+                    "type": "string",
+                    "description": "Absolute URL to send the user back to after connecting.",
+                    "maxLength": 2000
+                  },
+                  "services": {
+                    "type": "array",
+                    "description": "Which services to offer on the page. Defaults to both.",
+                    "items": {
+                      "type": "string",
+                      "enum": ["ga4", "gsc"]
+                    },
+                    "uniqueItems": true,
+                    "minItems": 1,
+                    "maxItems": 2
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "accessKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["success", "data"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [true]
+                    },
+                    "data": {
+                      "type": "object",
+                      "required": ["url", "expiresAt"],
+                      "properties": {
+                        "url": {
+                          "type": "string"
+                        },
+                        "expiresAt": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["success", "message"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["success", "message"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["success", "message"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["success", "message"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
+    "/v1/integrations/": {
+      "get": {
+        "operationId": "listIntegrations",
+        "summary": "List connected integrations",
+        "tags": ["Integrations"],
+        "description": "Lists the organization's Google (GA4 + GSC) connections, optionally filtered by brand. Free, no credits.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "brandId",
+            "required": false
+          }
+        ],
+        "security": [
+          {
+            "accessKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["success", "data"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [true]
+                    },
+                    "data": {
+                      "type": "object",
+                      "required": ["integrations"],
+                      "properties": {
+                        "integrations": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "brandId",
+                              "provider",
+                              "service",
+                              "googleAccountEmail",
+                              "status",
+                              "grantedScopes",
+                              "ga4Connected",
+                              "ga4PropertyId",
+                              "ga4PropertyName",
+                              "gscConnected",
+                              "gscSiteUrl",
+                              "needsResourceSelection",
+                              "externalCustomerRef",
+                              "lastSyncedAt",
+                              "createdAt",
+                              "updatedAt"
+                            ],
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "brandId": {
+                                "type": "string"
+                              },
+                              "provider": {
+                                "type": "string",
+                                "enum": [
+                                  "google_analytics",
+                                  "google_search_console"
+                                ]
+                              },
+                              "service": {
+                                "type": "string",
+                                "enum": ["ga4", "gsc"]
+                              },
+                              "googleAccountEmail": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "status": {
+                                "type": "string"
+                              },
+                              "grantedScopes": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "ga4Connected": {
+                                "type": "boolean"
+                              },
+                              "ga4PropertyId": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "ga4PropertyName": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "gscConnected": {
+                                "type": "boolean"
+                              },
+                              "gscSiteUrl": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "needsResourceSelection": {
+                                "type": "boolean"
+                              },
+                              "externalCustomerRef": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "lastSyncedAt": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "createdAt": {
+                                "type": "string"
+                              },
+                              "updatedAt": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["success", "message"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["success", "message"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
+    "/v1/integrations/{id}": {
+      "get": {
+        "operationId": "getIntegration",
+        "summary": "Get an integration",
+        "tags": ["Integrations"],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "accessKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["success", "data"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [true]
+                    },
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "brandId",
+                        "provider",
+                        "service",
+                        "googleAccountEmail",
+                        "status",
+                        "grantedScopes",
+                        "ga4Connected",
+                        "ga4PropertyId",
+                        "ga4PropertyName",
+                        "gscConnected",
+                        "gscSiteUrl",
+                        "needsResourceSelection",
+                        "externalCustomerRef",
+                        "lastSyncedAt",
+                        "createdAt",
+                        "updatedAt"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "brandId": {
+                          "type": "string"
+                        },
+                        "provider": {
+                          "type": "string",
+                          "enum": ["google_analytics", "google_search_console"]
+                        },
+                        "service": {
+                          "type": "string",
+                          "enum": ["ga4", "gsc"]
+                        },
+                        "googleAccountEmail": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "status": {
+                          "type": "string"
+                        },
+                        "grantedScopes": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "ga4Connected": {
+                          "type": "boolean"
+                        },
+                        "ga4PropertyId": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "ga4PropertyName": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "gscConnected": {
+                          "type": "boolean"
+                        },
+                        "gscSiteUrl": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "needsResourceSelection": {
+                          "type": "boolean"
+                        },
+                        "externalCustomerRef": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "lastSyncedAt": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "createdAt": {
+                          "type": "string"
+                        },
+                        "updatedAt": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["success", "message"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["success", "message"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["success", "message"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteIntegration",
+        "summary": "Disconnect an integration",
+        "tags": ["Integrations"],
+        "description": "Removes the connection and revokes the token with Google. Free.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "accessKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["success", "data"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [true]
+                    },
+                    "data": {
+                      "type": "object",
+                      "required": ["id", "deleted"],
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "deleted": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["success", "message"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["success", "message"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["success", "message"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      },
+      "patch": {
+        "operationId": "updateIntegration",
+        "summary": "Select the GA4 property and/or GSC site to use",
+        "tags": ["Integrations"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "minProperties": 1,
+                "properties": {
+                  "ga4PropertyId": {
+                    "type": "string"
+                  },
+                  "ga4PropertyName": {
+                    "type": "string"
+                  },
+                  "gscSiteUrl": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "accessKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["success", "data"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [true]
+                    },
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "brandId",
+                        "provider",
+                        "service",
+                        "googleAccountEmail",
+                        "status",
+                        "grantedScopes",
+                        "ga4Connected",
+                        "ga4PropertyId",
+                        "ga4PropertyName",
+                        "gscConnected",
+                        "gscSiteUrl",
+                        "needsResourceSelection",
+                        "externalCustomerRef",
+                        "lastSyncedAt",
+                        "createdAt",
+                        "updatedAt"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "brandId": {
+                          "type": "string"
+                        },
+                        "provider": {
+                          "type": "string",
+                          "enum": ["google_analytics", "google_search_console"]
+                        },
+                        "service": {
+                          "type": "string",
+                          "enum": ["ga4", "gsc"]
+                        },
+                        "googleAccountEmail": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "status": {
+                          "type": "string"
+                        },
+                        "grantedScopes": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "ga4Connected": {
+                          "type": "boolean"
+                        },
+                        "ga4PropertyId": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "ga4PropertyName": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "gscConnected": {
+                          "type": "boolean"
+                        },
+                        "gscSiteUrl": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "needsResourceSelection": {
+                          "type": "boolean"
+                        },
+                        "externalCustomerRef": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "lastSyncedAt": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "createdAt": {
+                          "type": "string"
+                        },
+                        "updatedAt": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["success", "message"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["success", "message"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["success", "message"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["success", "message"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
+    "/v1/integrations/{id}/ga4/properties": {
+      "get": {
+        "operationId": "listGa4Properties",
+        "summary": "List GA4 properties the connected account can access",
+        "tags": ["Integrations"],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "accessKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["success", "data"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [true]
+                    },
+                    "data": {
+                      "type": "object",
+                      "required": ["properties"],
+                      "properties": {
+                        "properties": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": ["property", "displayName"],
+                            "properties": {
+                              "property": {
+                                "type": "string"
+                              },
+                              "displayName": {
+                                "type": "string"
+                              },
+                              "account": {
+                                "type": "string"
+                              },
+                              "accountName": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["success", "message"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["success", "message"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["success", "message"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["success", "message"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["success", "message", "code"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "502": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["success", "message"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/integrations/{id}/gsc/sites": {
+      "get": {
+        "operationId": "listGscSites",
+        "summary": "List Search Console sites the connected account can access",
+        "tags": ["Integrations"],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "accessKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["success", "data"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [true]
+                    },
+                    "data": {
+                      "type": "object",
+                      "required": ["sites"],
+                      "properties": {
+                        "sites": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": ["siteUrl", "permissionLevel"],
+                            "properties": {
+                              "siteUrl": {
+                                "type": "string"
+                              },
+                              "permissionLevel": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["success", "message"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["success", "message"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["success", "message"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["success", "message"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["success", "message", "code"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "502": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["success", "message"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/integrations/{id}/ga4/traffic": {
+      "get": {
+        "operationId": "getGa4AiTraffic",
+        "summary": "AI-assistant traffic from GA4",
+        "tags": ["Integrations"],
+        "description": "Sessions from AI assistants (ChatGPT, Gemini, Claude, Perplexity, and more) and the pages they land on, from the connected GA4 property. Free.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "startDate",
+            "required": false,
+            "description": "YYYY-MM-DD (inclusive)"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "endDate",
+            "required": false,
+            "description": "YYYY-MM-DD (inclusive)"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "accessKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["success", "data"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [true]
+                    },
+                    "data": {
+                      "type": "object",
+                      "required": ["range", "totals", "rows", "byLandingPage"],
+                      "properties": {
+                        "range": {
+                          "type": "object",
+                          "properties": {
+                            "startDate": {
+                              "type": "string"
+                            },
+                            "endDate": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "totals": {
+                          "type": "object",
+                          "properties": {
+                            "sessions": {
+                              "type": "integer"
+                            },
+                            "totalUsers": {
+                              "type": "integer"
+                            },
+                            "pageViews": {
+                              "type": "integer"
+                            }
+                          }
+                        },
+                        "rows": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "source": {
+                                "type": "string"
+                              },
+                              "channel": {
+                                "type": "string"
+                              },
+                              "landingPage": {
+                                "type": "string"
+                              },
+                              "sessions": {
+                                "type": "integer"
+                              },
+                              "totalUsers": {
+                                "type": "integer"
+                              },
+                              "pageViews": {
+                                "type": "integer"
+                              }
+                            }
+                          }
+                        },
+                        "byLandingPage": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "landingPage": {
+                                "type": "string"
+                              },
+                              "sessions": {
+                                "type": "integer"
+                              },
+                              "totalUsers": {
+                                "type": "integer"
+                              },
+                              "pageViews": {
+                                "type": "integer"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["success", "message"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["success", "message"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["success", "message"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["success", "message"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["success", "message", "code"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "502": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["success", "message"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/integrations/{id}/gsc/queries": {
+      "get": {
+        "operationId": "getGscQueries",
+        "summary": "Search Console queries next to your brand",
+        "tags": ["Integrations"],
+        "description": "Clicks, impressions, CTR and position by query and page from the connected Search Console site. Optional segment: pageTwo (near-wins), impressionsNoClick, or climbing (improved vs the prior period). Free.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "startDate",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "endDate",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": ["pageTwo", "impressionsNoClick", "climbing"]
+            },
+            "in": "query",
+            "name": "segment",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "accessKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["success", "data"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [true]
+                    },
+                    "data": {
+                      "type": "object",
+                      "required": ["range", "segment", "rows"],
+                      "properties": {
+                        "range": {
+                          "type": "object",
+                          "properties": {
+                            "startDate": {
+                              "type": "string"
+                            },
+                            "endDate": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "segment": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "rows": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "query": {
+                                "type": "string"
+                              },
+                              "page": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "clicks": {
+                                "type": "number"
+                              },
+                              "impressions": {
+                                "type": "number"
+                              },
+                              "ctr": {
+                                "type": "number"
+                              },
+                              "position": {
+                                "type": "number"
+                              },
+                              "previousPosition": {
+                                "type": "number"
+                              },
+                              "positionDelta": {
+                                "type": "number"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["success", "message"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["success", "message"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["success", "message"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["success", "message"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["success", "message", "code"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "502": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["success", "message"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/integrations/{id}/gsc/track-as-prompt": {
+      "post": {
+        "operationId": "trackQueryAsPrompt",
+        "summary": "Track a Search Console query as a brand prompt",
+        "tags": ["Integrations"],
+        "description": "Adds a Search Console query to the integration's brand as a tracked prompt (de-duplicated). Free.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["query"],
+                "properties": {
+                  "query": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "accessKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["success", "data"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [true]
+                    },
+                    "data": {
+                      "type": "object",
+                      "required": ["brandId", "prompts"],
+                      "properties": {
+                        "brandId": {
+                          "type": "string"
+                        },
+                        "prompts": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["success", "message"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["success", "message"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["success", "message"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["success", "message"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
+    "/v1/integrations/{id}/gsc/track-as-keyword": {
+      "post": {
+        "operationId": "trackQueryAsKeyword",
+        "summary": "Track a Search Console query as a brand keyword",
+        "tags": ["Integrations"],
+        "description": "Adds a Search Console query to the integration's brand as a tracked keyword (de-duplicated). Free.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["query"],
+                "properties": {
+                  "query": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "accessKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["success", "data"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [true]
+                    },
+                    "data": {
+                      "type": "object",
+                      "required": ["brandId", "keywords"],
+                      "properties": {
+                        "brandId": {
+                          "type": "string"
+                        },
+                        "keywords": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["success", "message"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["success", "message"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["success", "message"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["success", "message"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
+    "/v1/integrations/{id}/gsc/sitemaps": {
+      "get": {
+        "operationId": "listGscSitemaps",
+        "summary": "List Search Console sitemaps + indexing status for the brand",
+        "tags": ["Integrations"],
+        "description": "Returns the submitted sitemaps for the connected Search Console site with their last-downloaded date and error/warning counts, to surface indexing problems. Sitemap-level only. Free.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "accessKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["success", "data"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [true]
+                    },
+                    "data": {
+                      "type": "object",
+                      "required": ["sitemaps"],
+                      "properties": {
+                        "sitemaps": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "path",
+                              "lastSubmitted",
+                              "lastDownloaded",
+                              "isPending",
+                              "isSitemapsIndex",
+                              "errors",
+                              "warnings",
+                              "contents"
+                            ],
+                            "properties": {
+                              "path": {
+                                "type": "string"
+                              },
+                              "lastSubmitted": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "lastDownloaded": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "isPending": {
+                                "type": "boolean"
+                              },
+                              "isSitemapsIndex": {
+                                "type": "boolean"
+                              },
+                              "errors": {
+                                "type": "integer"
+                              },
+                              "warnings": {
+                                "type": "integer"
+                              },
+                              "contents": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "required": ["type", "submitted", "indexed"],
+                                  "properties": {
+                                    "type": {
+                                      "type": "string"
+                                    },
+                                    "submitted": {
+                                      "type": "integer"
+                                    },
+                                    "indexed": {
+                                      "type": "integer"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["success", "message"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["success", "message"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["success", "message"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["success", "message"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["success", "message", "code"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "502": {
             "description": "Default Response",
             "content": {
               "application/json": {
@@ -2623,10 +5898,12 @@
                           "type": "string"
                         },
                         "position": {
-                          "type": ["null", "integer"]
+                          "type": "integer",
+                          "nullable": true
                         },
                         "url": {
-                          "type": ["null", "string"]
+                          "type": "string",
+                          "nullable": true
                         },
                         "ai_overview": {
                           "type": "object",
@@ -2751,6 +6028,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
           }
         }
       }
@@ -2851,16 +6131,20 @@
                                 "type": "string"
                               },
                               "volume": {
-                                "type": ["null", "integer"]
+                                "type": "integer",
+                                "nullable": true
                               },
                               "cpc": {
-                                "type": ["null", "number"]
+                                "type": "number",
+                                "nullable": true
                               },
                               "competition": {
-                                "type": ["null", "string"]
+                                "type": "string",
+                                "nullable": true
                               },
                               "competition_index": {
-                                "type": ["null", "integer"]
+                                "type": "integer",
+                                "nullable": true
                               }
                             }
                           }
@@ -2976,6 +6260,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
           }
         }
       }
@@ -3080,7 +6367,8 @@
                           "type": "string"
                         },
                         "total": {
-                          "type": ["null", "integer"]
+                          "type": "integer",
+                          "nullable": true
                         },
                         "ideas": {
                           "type": "array",
@@ -3099,19 +6387,24 @@
                                 "type": "string"
                               },
                               "volume": {
-                                "type": ["null", "integer"]
+                                "type": "integer",
+                                "nullable": true
                               },
                               "cpc": {
-                                "type": ["null", "number"]
+                                "type": "number",
+                                "nullable": true
                               },
                               "competition": {
-                                "type": ["null", "string"]
+                                "type": "string",
+                                "nullable": true
                               },
                               "competition_index": {
-                                "type": ["null", "integer"]
+                                "type": "integer",
+                                "nullable": true
                               },
                               "search_intent": {
-                                "type": ["null", "string"]
+                                "type": "string",
+                                "nullable": true
                               }
                             }
                           }
@@ -3206,6 +6499,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
           }
         }
       }
@@ -3301,7 +6597,8 @@
                                 "type": "string"
                               },
                               "ai_search_volume": {
-                                "type": ["null", "integer"]
+                                "type": "integer",
+                                "nullable": true
                               },
                               "trend": {
                                 "type": "array",
@@ -3320,7 +6617,8 @@
                                       "type": "integer"
                                     },
                                     "ai_search_volume": {
-                                      "type": ["null", "integer"]
+                                      "type": "integer",
+                                      "nullable": true
                                     }
                                   }
                                 }
@@ -3418,6 +6716,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
           }
         }
       }
@@ -3427,7 +6728,7 @@
         "operationId": "getVisibility",
         "summary": "Check whether AI models mention a brand for a prompt",
         "tags": ["Visibility"],
-        "description": "Runs a prompt across the selected AI engines (ChatGPT, Claude, Gemini, Perplexity) and reports whether the brand is mentioned, its position, competitors named alongside it, and a coverage / share-of-voice / sentiment rollup. Costs 3 credits per engine (+1 per engine when sentiment is enabled).",
+        "description": "Runs a prompt across the selected AI engines (ChatGPT, Claude, Gemini, Perplexity, Grok) and reports whether the brand is mentioned, its position, competitors named alongside it, and a coverage / share-of-voice / sentiment rollup. Costs 3 credits per successful engine or 6 for Grok. Web search adds 8 per successful engine (+1 per engine when sentiment is enabled).",
         "requestBody": {
           "required": true,
           "content": {
@@ -3443,6 +6744,7 @@
                   },
                   "prompt": {
                     "type": "string",
+                    "description": "Grok accepts up to 500 characters per prompt.",
                     "minLength": 1
                   },
                   "engines": {
@@ -3451,7 +6753,13 @@
                     "uniqueItems": true,
                     "items": {
                       "type": "string",
-                      "enum": ["chatgpt", "claude", "gemini", "perplexity"]
+                      "enum": [
+                        "chatgpt",
+                        "claude",
+                        "gemini",
+                        "perplexity",
+                        "grok"
+                      ]
                     },
                     "default": ["chatgpt"]
                   },
@@ -3481,7 +6789,7 @@
                   "models": {
                     "type": "object",
                     "additionalProperties": false,
-                    "description": "Optional per-engine model override, e.g. { \"chatgpt\": \"gpt-4o\" }. See GET /v1/models for the supported models per engine. Defaults are used for engines you omit.",
+                    "description": "Optional per-engine model override, e.g. { \"chatgpt\": \"gpt-6.2-sol\" }. See GET /v1/models for the supported models per engine. Defaults are used for engines you omit.",
                     "properties": {
                       "chatgpt": {
                         "type": "string"
@@ -3493,6 +6801,9 @@
                         "type": "string"
                       },
                       "perplexity": {
+                        "type": "string"
+                      },
+                      "grok": {
                         "type": "string"
                       }
                     }
@@ -3566,13 +6877,15 @@
                               "type": "integer"
                             },
                             "avg_position": {
-                              "type": ["null", "number"]
+                              "type": "number",
+                              "nullable": true
                             },
                             "share_of_voice": {
-                              "type": ["null", "integer"]
+                              "type": "integer",
+                              "nullable": true
                             },
                             "sentiment": {
-                              "type": ["null", "object"],
+                              "type": "object",
                               "properties": {
                                 "positive": {
                                   "type": "integer"
@@ -3586,7 +6899,8 @@
                                 "overall": {
                                   "type": "string"
                                 }
-                              }
+                              },
+                              "nullable": true
                             }
                           }
                         },
@@ -3600,6 +6914,7 @@
                               "mentioned",
                               "position",
                               "competitors_found",
+                              "competitor_candidates_found",
                               "sources"
                             ],
                             "properties": {
@@ -3613,7 +6928,8 @@
                                 "type": "boolean"
                               },
                               "position": {
-                                "type": ["null", "integer"]
+                                "type": "integer",
+                                "nullable": true
                               },
                               "competitors_found": {
                                 "type": "array",
@@ -3621,8 +6937,15 @@
                                   "type": "string"
                                 }
                               },
+                              "competitor_candidates_found": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
                               "sentiment": {
-                                "type": ["null", "string"]
+                                "type": "string",
+                                "nullable": true
                               },
                               "sources": {
                                 "type": "array",
@@ -3634,7 +6957,8 @@
                                 "type": "string"
                               },
                               "error": {
-                                "type": ["null", "string"]
+                                "type": "string",
+                                "nullable": true
                               }
                             }
                           }
@@ -3730,6 +7054,30 @@
               }
             }
           },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["success", "message"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
           "502": {
             "description": "Default Response",
             "content": {
@@ -3759,7 +7107,7 @@
         "operationId": "runPrompt",
         "summary": "Run a prompt across AI models and get their answers",
         "tags": ["Prompts"],
-        "description": "Sends one prompt to the selected AI engines (ChatGPT, Claude, Gemini, Perplexity) and returns each model's full answer plus the sources it cited. Optionally pick the model per engine with `models`. Costs 3 credits per engine.",
+        "description": "Sends one prompt to the selected AI engines (ChatGPT, Claude, Gemini, Perplexity, Grok) and returns each model's full answer plus the sources it cited. Optionally pick the model per engine with `models`. Costs 3 credits per successful engine or 6 for Grok. Web search adds 8 per successful engine.",
         "requestBody": {
           "required": true,
           "content": {
@@ -3771,6 +7119,7 @@
                 "properties": {
                   "prompt": {
                     "type": "string",
+                    "description": "Grok accepts up to 500 characters per prompt.",
                     "minLength": 1,
                     "maxLength": 2000
                   },
@@ -3780,7 +7129,13 @@
                     "uniqueItems": true,
                     "items": {
                       "type": "string",
-                      "enum": ["chatgpt", "claude", "gemini", "perplexity"]
+                      "enum": [
+                        "chatgpt",
+                        "claude",
+                        "gemini",
+                        "grok",
+                        "perplexity"
+                      ]
                     },
                     "default": ["chatgpt"]
                   },
@@ -3791,7 +7146,7 @@
                   "models": {
                     "type": "object",
                     "additionalProperties": false,
-                    "description": "Optional per-engine model override, e.g. { \"chatgpt\": \"gpt-4o\" }. See GET /v1/models for the supported models per engine.",
+                    "description": "Optional per-engine model override, e.g. { \"chatgpt\": \"gpt-6.2-sol\" }. See GET /v1/models for the supported models per engine.",
                     "properties": {
                       "chatgpt": {
                         "type": "string"
@@ -3803,6 +7158,9 @@
                         "type": "string"
                       },
                       "perplexity": {
+                        "type": "string"
+                      },
+                      "grok": {
                         "type": "string"
                       }
                     }
@@ -3876,7 +7234,8 @@
                                 }
                               },
                               "error": {
-                                "type": ["null", "string"]
+                                "type": "string",
+                                "nullable": true
                               }
                             }
                           }
@@ -3972,6 +7331,9 @@
               }
             }
           },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
           "502": {
             "description": "Default Response",
             "content": {
@@ -4001,7 +7363,7 @@
         "operationId": "listModels",
         "summary": "List the AI models available per engine",
         "tags": ["Models"],
-        "description": "Returns the models you can choose per engine on the visibility, prompt, and scan endpoints, plus each engine's default. Pass a chosen model through the `models` field on those endpoints. Free, no credits.",
+        "description": "Returns the models you can choose per engine on the visibility, prompt, and scan endpoints, plus each engine's default. Grok and Perplexity are live-only. Pass a chosen model through the `models` field on those endpoints. Free, no credits.",
         "security": [
           {
             "accessKey": []
@@ -4093,6 +7455,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
           }
         }
       }
@@ -4115,7 +7480,7 @@
           {
             "schema": {
               "type": "string",
-              "enum": ["chatgpt", "claude", "gemini", "perplexity"]
+              "enum": ["chatgpt", "claude", "gemini", "perplexity", "grok"]
             },
             "in": "query",
             "name": "engine",
@@ -4220,6 +7585,8 @@
                               "mentioned",
                               "position",
                               "sources_count",
+                              "competitors_found",
+                              "competitor_candidates_found",
                               "checkedAt"
                             ],
                             "properties": {
@@ -4239,21 +7606,30 @@
                                 "type": "string"
                               },
                               "model": {
-                                "type": ["null", "string"]
+                                "type": "string",
+                                "nullable": true
                               },
                               "mentioned": {
                                 "type": "boolean"
                               },
                               "position": {
-                                "type": ["null", "integer"]
+                                "type": "integer",
+                                "nullable": true
                               },
                               "sources_count": {
                                 "type": "integer"
                               },
                               "sentiment": {
-                                "type": ["null", "string"]
+                                "type": "string",
+                                "nullable": true
                               },
                               "competitors_found": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "competitor_candidates_found": {
                                 "type": "array",
                                 "items": {
                                   "type": "string"
@@ -4313,6 +7689,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
           }
         }
       }
@@ -4322,7 +7701,7 @@
         "operationId": "createTracker",
         "summary": "Schedule a recurring visibility scan for a brand",
         "tags": ["Trackers"],
-        "description": "Creates a tracker that re-runs a saved brand's prompts across its AI engines on a schedule, saving a snapshot each time for history and alerts. Managing trackers is free; each scheduled run spends 3 credits per engine per prompt.",
+        "description": "Creates a tracker that re-runs a saved brand's prompts across its AI engines on either an interval or cron schedule. Set runNow=true to enqueue the first scan immediately. Managing trackers is free; each successful prompt and engine combination costs 3 credits or 6 for Grok, plus 1 with sentiment.",
         "requestBody": {
           "required": true,
           "content": {
@@ -4330,7 +7709,7 @@
               "schema": {
                 "type": "object",
                 "additionalProperties": false,
-                "required": ["brandId", "intervalMinutes"],
+                "required": ["brandId"],
                 "properties": {
                   "brandId": {
                     "type": "string",
@@ -4343,7 +7722,26 @@
                   },
                   "intervalMinutes": {
                     "type": "integer",
-                    "minimum": 60
+                    "minimum": 60,
+                    "description": "Recurring interval in minutes. Omit when using cronExpression. Defaults to daily (1440)."
+                  },
+                  "cronExpression": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "description": "Cron schedule, for example \"0 9 * * 1-5\" for weekdays at 09:00. Minimum cadence is hourly."
+                  },
+                  "timezone": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "default": "UTC",
+                    "description": "IANA timezone used by cronExpression, for example \"America/New_York\"."
+                  },
+                  "runNow": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Also enqueue the first scan immediately after creation."
                   },
                   "enabled": {
                     "type": "boolean",
@@ -4355,21 +7753,27 @@
                       "type": "string",
                       "minLength": 1
                     },
-                    "description": "Override the brand's prompts for this tracker (empty = use the brand's)."
+                    "description": "Override the brand's prompts for this tracker (empty = use the brand's). Grok accepts up to 500 characters per prompt."
                   },
                   "engines": {
                     "type": "array",
                     "uniqueItems": true,
                     "items": {
                       "type": "string",
-                      "enum": ["chatgpt", "claude", "gemini", "perplexity"]
+                      "enum": [
+                        "chatgpt",
+                        "claude",
+                        "gemini",
+                        "perplexity",
+                        "grok"
+                      ]
                     },
                     "description": "Override the brand's engines for this tracker (empty = use the brand's)."
                   },
                   "models": {
                     "type": "object",
                     "additionalProperties": false,
-                    "description": "Optional per-engine model override, e.g. { \"chatgpt\": \"gpt-4o\" }. See GET /v1/models for supported models. Defaults are used for engines you omit.",
+                    "description": "Optional per-engine model override, e.g. { \"chatgpt\": \"gpt-6.2-sol\" }. See GET /v1/models for supported models. Defaults are used for engines you omit.",
                     "properties": {
                       "chatgpt": {
                         "type": "string"
@@ -4381,6 +7785,9 @@
                         "type": "string"
                       },
                       "perplexity": {
+                        "type": "string"
+                      },
+                      "grok": {
                         "type": "string"
                       }
                     }
@@ -4421,6 +7828,9 @@
                         "brandId",
                         "name",
                         "intervalMinutes",
+                        "scheduleType",
+                        "cronExpression",
+                        "timezone",
                         "enabled",
                         "lastRunAt",
                         "nextRunAt",
@@ -4441,10 +7851,22 @@
                           "type": "string"
                         },
                         "name": {
-                          "type": ["null", "string"]
+                          "type": "string",
+                          "nullable": true
                         },
                         "intervalMinutes": {
                           "type": "integer"
+                        },
+                        "scheduleType": {
+                          "type": "string",
+                          "enum": ["interval", "cron"]
+                        },
+                        "cronExpression": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "timezone": {
+                          "type": "string"
                         },
                         "enabled": {
                           "type": "boolean"
@@ -4476,6 +7898,9 @@
                             },
                             "perplexity": {
                               "type": "string"
+                            },
+                            "grok": {
+                              "type": "string"
                             }
                           }
                         },
@@ -4483,16 +7908,20 @@
                           "type": "boolean"
                         },
                         "lastRunAt": {
-                          "type": ["null", "string"]
+                          "type": "string",
+                          "nullable": true
                         },
                         "nextRunAt": {
-                          "type": ["null", "string"]
+                          "type": "string",
+                          "nullable": true
                         },
                         "lastStatus": {
-                          "type": ["null", "string"]
+                          "type": "string",
+                          "nullable": true
                         },
                         "lastError": {
-                          "type": ["null", "string"]
+                          "type": "string",
+                          "nullable": true
                         },
                         "runCount": {
                           "type": "integer"
@@ -4504,6 +7933,9 @@
                           "type": "string"
                         }
                       }
+                    },
+                    "runQueued": {
+                      "type": "boolean"
                     }
                   }
                 }
@@ -4593,6 +8025,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
           }
         }
       },
@@ -4633,6 +8068,9 @@
                               "brandId",
                               "name",
                               "intervalMinutes",
+                              "scheduleType",
+                              "cronExpression",
+                              "timezone",
                               "enabled",
                               "lastRunAt",
                               "nextRunAt",
@@ -4653,10 +8091,22 @@
                                 "type": "string"
                               },
                               "name": {
-                                "type": ["null", "string"]
+                                "type": "string",
+                                "nullable": true
                               },
                               "intervalMinutes": {
                                 "type": "integer"
+                              },
+                              "scheduleType": {
+                                "type": "string",
+                                "enum": ["interval", "cron"]
+                              },
+                              "cronExpression": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "timezone": {
+                                "type": "string"
                               },
                               "enabled": {
                                 "type": "boolean"
@@ -4688,6 +8138,9 @@
                                   },
                                   "perplexity": {
                                     "type": "string"
+                                  },
+                                  "grok": {
+                                    "type": "string"
                                   }
                                 }
                               },
@@ -4695,16 +8148,20 @@
                                 "type": "boolean"
                               },
                               "lastRunAt": {
-                                "type": ["null", "string"]
+                                "type": "string",
+                                "nullable": true
                               },
                               "nextRunAt": {
-                                "type": ["null", "string"]
+                                "type": "string",
+                                "nullable": true
                               },
                               "lastStatus": {
-                                "type": ["null", "string"]
+                                "type": "string",
+                                "nullable": true
                               },
                               "lastError": {
-                                "type": ["null", "string"]
+                                "type": "string",
+                                "nullable": true
                               },
                               "runCount": {
                                 "type": "integer"
@@ -4766,6 +8223,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
           }
         }
       }
@@ -4811,6 +8271,9 @@
                         "brandId",
                         "name",
                         "intervalMinutes",
+                        "scheduleType",
+                        "cronExpression",
+                        "timezone",
                         "enabled",
                         "lastRunAt",
                         "nextRunAt",
@@ -4831,10 +8294,22 @@
                           "type": "string"
                         },
                         "name": {
-                          "type": ["null", "string"]
+                          "type": "string",
+                          "nullable": true
                         },
                         "intervalMinutes": {
                           "type": "integer"
+                        },
+                        "scheduleType": {
+                          "type": "string",
+                          "enum": ["interval", "cron"]
+                        },
+                        "cronExpression": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "timezone": {
+                          "type": "string"
                         },
                         "enabled": {
                           "type": "boolean"
@@ -4866,6 +8341,9 @@
                             },
                             "perplexity": {
                               "type": "string"
+                            },
+                            "grok": {
+                              "type": "string"
                             }
                           }
                         },
@@ -4873,16 +8351,20 @@
                           "type": "boolean"
                         },
                         "lastRunAt": {
-                          "type": ["null", "string"]
+                          "type": "string",
+                          "nullable": true
                         },
                         "nextRunAt": {
-                          "type": ["null", "string"]
+                          "type": "string",
+                          "nullable": true
                         },
                         "lastStatus": {
-                          "type": ["null", "string"]
+                          "type": "string",
+                          "nullable": true
                         },
                         "lastError": {
-                          "type": ["null", "string"]
+                          "type": "string",
+                          "nullable": true
                         },
                         "runCount": {
                           "type": "integer"
@@ -4894,6 +8376,9 @@
                           "type": "string"
                         }
                       }
+                    },
+                    "runQueued": {
+                      "type": "boolean"
                     }
                   }
                 }
@@ -4962,6 +8447,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
           }
         }
       },
@@ -4981,17 +8469,31 @@
                   "name": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 200
+                    "maxLength": 200,
+                    "nullable": true
                   },
                   "intervalMinutes": {
                     "type": "integer",
                     "minimum": 60
+                  },
+                  "cronExpression": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "description": "Set a cron expression to switch to cron scheduling, or null to switch back to interval scheduling.",
+                    "nullable": true
+                  },
+                  "timezone": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
                   },
                   "enabled": {
                     "type": "boolean"
                   },
                   "prompts": {
                     "type": "array",
+                    "description": "Grok accepts up to 500 characters per prompt.",
                     "items": {
                       "type": "string",
                       "minLength": 1
@@ -5002,13 +8504,19 @@
                     "uniqueItems": true,
                     "items": {
                       "type": "string",
-                      "enum": ["chatgpt", "claude", "gemini", "perplexity"]
+                      "enum": [
+                        "chatgpt",
+                        "claude",
+                        "gemini",
+                        "perplexity",
+                        "grok"
+                      ]
                     }
                   },
                   "models": {
                     "type": "object",
                     "additionalProperties": false,
-                    "description": "Optional per-engine model override, e.g. { \"chatgpt\": \"gpt-4o\" }. See GET /v1/models for supported models. Defaults are used for engines you omit.",
+                    "description": "Optional per-engine model override, e.g. { \"chatgpt\": \"gpt-6.2-sol\" }. See GET /v1/models for supported models. Defaults are used for engines you omit.",
                     "properties": {
                       "chatgpt": {
                         "type": "string"
@@ -5020,6 +8528,9 @@
                         "type": "string"
                       },
                       "perplexity": {
+                        "type": "string"
+                      },
+                      "grok": {
                         "type": "string"
                       }
                     }
@@ -5068,6 +8579,9 @@
                         "brandId",
                         "name",
                         "intervalMinutes",
+                        "scheduleType",
+                        "cronExpression",
+                        "timezone",
                         "enabled",
                         "lastRunAt",
                         "nextRunAt",
@@ -5088,10 +8602,22 @@
                           "type": "string"
                         },
                         "name": {
-                          "type": ["null", "string"]
+                          "type": "string",
+                          "nullable": true
                         },
                         "intervalMinutes": {
                           "type": "integer"
+                        },
+                        "scheduleType": {
+                          "type": "string",
+                          "enum": ["interval", "cron"]
+                        },
+                        "cronExpression": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "timezone": {
+                          "type": "string"
                         },
                         "enabled": {
                           "type": "boolean"
@@ -5123,6 +8649,9 @@
                             },
                             "perplexity": {
                               "type": "string"
+                            },
+                            "grok": {
+                              "type": "string"
                             }
                           }
                         },
@@ -5130,16 +8659,20 @@
                           "type": "boolean"
                         },
                         "lastRunAt": {
-                          "type": ["null", "string"]
+                          "type": "string",
+                          "nullable": true
                         },
                         "nextRunAt": {
-                          "type": ["null", "string"]
+                          "type": "string",
+                          "nullable": true
                         },
                         "lastStatus": {
-                          "type": ["null", "string"]
+                          "type": "string",
+                          "nullable": true
                         },
                         "lastError": {
-                          "type": ["null", "string"]
+                          "type": "string",
+                          "nullable": true
                         },
                         "runCount": {
                           "type": "integer"
@@ -5151,6 +8684,9 @@
                           "type": "string"
                         }
                       }
+                    },
+                    "runQueued": {
+                      "type": "boolean"
                     }
                   }
                 }
@@ -5240,6 +8776,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
           }
         }
       },
@@ -5354,6 +8893,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
           }
         }
       }
@@ -5471,6 +9013,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
           }
         }
       }
@@ -5480,7 +9025,7 @@
         "operationId": "createScan",
         "summary": "Start a bulk AI visibility scan",
         "tags": ["Scans"],
-        "description": "Runs a grid of prompts × engines as a background job. Returns a scan id immediately (status 'pending'); poll GET /v1/scans/:id until 'completed'. Costs 5 credits per check (prompts × engines), +1 per check with sentiment. Charged upfront.",
+        "description": "Runs a grid of prompts × engines as a background job. Returns a scan id immediately (status 'pending'); poll GET /v1/scans/:id until 'completed'. Costs 5 credits per check (prompts × engines), +8 with web search, +1 per check with sentiment. Charged upfront.",
         "requestBody": {
           "required": true,
           "content": {
@@ -5515,7 +9060,7 @@
                       "enum": ["chatgpt", "claude", "gemini"]
                     },
                     "default": ["chatgpt"],
-                    "description": "Async-capable engines only (chatgpt, claude, gemini). Perplexity has no async mode — use /v1/visibility for it."
+                    "description": "Async-capable engines only (chatgpt, claude, gemini). Use /v1/visibility for Perplexity or Grok."
                   },
                   "competitors": {
                     "type": "array",
@@ -5541,7 +9086,7 @@
                   "models": {
                     "type": "object",
                     "additionalProperties": false,
-                    "description": "Optional per-engine model override, e.g. { \"chatgpt\": \"gpt-4o\" }. See GET /v1/models for supported models. Defaults are used for engines you omit.",
+                    "description": "Optional per-engine model override, e.g. { \"chatgpt\": \"gpt-6.2-sol\" }. See GET /v1/models for supported models. Defaults are used for engines you omit.",
                     "properties": {
                       "chatgpt": {
                         "type": "string"
@@ -5604,13 +9149,15 @@
                           "type": "string"
                         },
                         "brandId": {
-                          "type": ["null", "string"]
+                          "type": "string",
+                          "nullable": true
                         },
                         "brand": {
                           "type": "string"
                         },
                         "domain": {
-                          "type": ["null", "string"]
+                          "type": "string",
+                          "nullable": true
                         },
                         "status": {
                           "type": "string"
@@ -5678,10 +9225,12 @@
                                 "type": "string"
                               },
                               "mentioned": {
-                                "type": ["null", "boolean"]
+                                "type": "boolean",
+                                "nullable": true
                               },
                               "position": {
-                                "type": ["null", "integer"]
+                                "type": "integer",
+                                "nullable": true
                               },
                               "competitors_found": {
                                 "type": "array",
@@ -5690,13 +9239,15 @@
                                 }
                               },
                               "sentiment": {
-                                "type": ["null", "string"]
+                                "type": "string",
+                                "nullable": true
                               },
                               "sources_count": {
                                 "type": "integer"
                               },
                               "error": {
-                                "type": ["null", "string"]
+                                "type": "string",
+                                "nullable": true
                               }
                             }
                           }
@@ -5705,7 +9256,8 @@
                           "type": "string"
                         },
                         "completedAt": {
-                          "type": ["null", "string"]
+                          "type": "string",
+                          "nullable": true
                         }
                       }
                     }
@@ -5797,6 +9349,30 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["success", "message"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
           }
         }
       },
@@ -5870,13 +9446,15 @@
                                 "type": "string"
                               },
                               "brandId": {
-                                "type": ["null", "string"]
+                                "type": "string",
+                                "nullable": true
                               },
                               "brand": {
                                 "type": "string"
                               },
                               "domain": {
-                                "type": ["null", "string"]
+                                "type": "string",
+                                "nullable": true
                               },
                               "status": {
                                 "type": "string"
@@ -5944,10 +9522,12 @@
                                       "type": "string"
                                     },
                                     "mentioned": {
-                                      "type": ["null", "boolean"]
+                                      "type": "boolean",
+                                      "nullable": true
                                     },
                                     "position": {
-                                      "type": ["null", "integer"]
+                                      "type": "integer",
+                                      "nullable": true
                                     },
                                     "competitors_found": {
                                       "type": "array",
@@ -5956,13 +9536,15 @@
                                       }
                                     },
                                     "sentiment": {
-                                      "type": ["null", "string"]
+                                      "type": "string",
+                                      "nullable": true
                                     },
                                     "sources_count": {
                                       "type": "integer"
                                     },
                                     "error": {
-                                      "type": ["null", "string"]
+                                      "type": "string",
+                                      "nullable": true
                                     }
                                   }
                                 }
@@ -5971,7 +9553,8 @@
                                 "type": "string"
                               },
                               "completedAt": {
-                                "type": ["null", "string"]
+                                "type": "string",
+                                "nullable": true
                               }
                             }
                           }
@@ -6024,6 +9607,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
           }
         }
       }
@@ -6077,13 +9663,15 @@
                           "type": "string"
                         },
                         "brandId": {
-                          "type": ["null", "string"]
+                          "type": "string",
+                          "nullable": true
                         },
                         "brand": {
                           "type": "string"
                         },
                         "domain": {
-                          "type": ["null", "string"]
+                          "type": "string",
+                          "nullable": true
                         },
                         "status": {
                           "type": "string"
@@ -6151,10 +9739,12 @@
                                 "type": "string"
                               },
                               "mentioned": {
-                                "type": ["null", "boolean"]
+                                "type": "boolean",
+                                "nullable": true
                               },
                               "position": {
-                                "type": ["null", "integer"]
+                                "type": "integer",
+                                "nullable": true
                               },
                               "competitors_found": {
                                 "type": "array",
@@ -6163,13 +9753,15 @@
                                 }
                               },
                               "sentiment": {
-                                "type": ["null", "string"]
+                                "type": "string",
+                                "nullable": true
                               },
                               "sources_count": {
                                 "type": "integer"
                               },
                               "error": {
-                                "type": ["null", "string"]
+                                "type": "string",
+                                "nullable": true
                               }
                             }
                           }
@@ -6178,7 +9770,8 @@
                           "type": "string"
                         },
                         "completedAt": {
-                          "type": ["null", "string"]
+                          "type": "string",
+                          "nullable": true
                         }
                       }
                     }
@@ -6249,6 +9842,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
           }
         }
       }
@@ -6467,6 +10063,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
           }
         }
       }
@@ -6657,6 +10256,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
           }
         }
       }
@@ -6730,7 +10332,8 @@
                                 }
                               },
                               "brandId": {
-                                "type": ["null", "string"]
+                                "type": "string",
+                                "nullable": true
                               },
                               "emailRecipients": {
                                 "type": "array",
@@ -6739,16 +10342,20 @@
                                 }
                               },
                               "webhookUrl": {
-                                "type": ["null", "string"]
+                                "type": "string",
+                                "nullable": true
                               },
                               "webhookSecret": {
-                                "type": ["null", "string"]
+                                "type": "string",
+                                "nullable": true
                               },
                               "lastTestAt": {
-                                "type": ["null", "string"]
+                                "type": "string",
+                                "nullable": true
                               },
                               "lastTestStatus": {
-                                "type": ["null", "string"]
+                                "type": "string",
+                                "nullable": true
                               },
                               "createdAt": {
                                 "type": "string"
@@ -6807,6 +10414,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
           }
         }
       },
@@ -6848,8 +10458,9 @@
                     "description": "Which visibility changes to deliver."
                   },
                   "brandId": {
-                    "type": ["string", "null"],
-                    "description": "Scope to one brand, or null for every brand."
+                    "type": "string",
+                    "description": "Scope to one brand, or null for every brand.",
+                    "nullable": true
                   },
                   "emailRecipients": {
                     "type": "array",
@@ -6862,9 +10473,10 @@
                     "description": "Email addresses to notify (email channel)."
                   },
                   "webhookUrl": {
-                    "type": ["string", "null"],
+                    "type": "string",
                     "maxLength": 2048,
-                    "description": "HTTPS URL that receives signed alert payloads."
+                    "description": "HTTPS URL that receives signed alert payloads.",
+                    "nullable": true
                   }
                 }
               }
@@ -6928,7 +10540,8 @@
                           }
                         },
                         "brandId": {
-                          "type": ["null", "string"]
+                          "type": "string",
+                          "nullable": true
                         },
                         "emailRecipients": {
                           "type": "array",
@@ -6937,16 +10550,20 @@
                           }
                         },
                         "webhookUrl": {
-                          "type": ["null", "string"]
+                          "type": "string",
+                          "nullable": true
                         },
                         "webhookSecret": {
-                          "type": ["null", "string"]
+                          "type": "string",
+                          "nullable": true
                         },
                         "lastTestAt": {
-                          "type": ["null", "string"]
+                          "type": "string",
+                          "nullable": true
                         },
                         "lastTestStatus": {
-                          "type": ["null", "string"]
+                          "type": "string",
+                          "nullable": true
                         },
                         "createdAt": {
                           "type": "string"
@@ -7023,6 +10640,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
           }
         }
       }
@@ -7099,7 +10719,8 @@
                           }
                         },
                         "brandId": {
-                          "type": ["null", "string"]
+                          "type": "string",
+                          "nullable": true
                         },
                         "emailRecipients": {
                           "type": "array",
@@ -7108,16 +10729,20 @@
                           }
                         },
                         "webhookUrl": {
-                          "type": ["null", "string"]
+                          "type": "string",
+                          "nullable": true
                         },
                         "webhookSecret": {
-                          "type": ["null", "string"]
+                          "type": "string",
+                          "nullable": true
                         },
                         "lastTestAt": {
-                          "type": ["null", "string"]
+                          "type": "string",
+                          "nullable": true
                         },
                         "lastTestStatus": {
-                          "type": ["null", "string"]
+                          "type": "string",
+                          "nullable": true
                         },
                         "createdAt": {
                           "type": "string"
@@ -7194,6 +10819,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
           }
         }
       },
@@ -7229,7 +10857,8 @@
                     "description": "Which visibility changes to deliver."
                   },
                   "brandId": {
-                    "type": ["string", "null"]
+                    "type": "string",
+                    "nullable": true
                   },
                   "emailRecipients": {
                     "type": "array",
@@ -7242,8 +10871,9 @@
                     "description": "Email addresses to notify (email channel)."
                   },
                   "webhookUrl": {
-                    "type": ["string", "null"],
-                    "maxLength": 2048
+                    "type": "string",
+                    "maxLength": 2048,
+                    "nullable": true
                   }
                 }
               }
@@ -7317,7 +10947,8 @@
                           }
                         },
                         "brandId": {
-                          "type": ["null", "string"]
+                          "type": "string",
+                          "nullable": true
                         },
                         "emailRecipients": {
                           "type": "array",
@@ -7326,16 +10957,20 @@
                           }
                         },
                         "webhookUrl": {
-                          "type": ["null", "string"]
+                          "type": "string",
+                          "nullable": true
                         },
                         "webhookSecret": {
-                          "type": ["null", "string"]
+                          "type": "string",
+                          "nullable": true
                         },
                         "lastTestAt": {
-                          "type": ["null", "string"]
+                          "type": "string",
+                          "nullable": true
                         },
                         "lastTestStatus": {
-                          "type": ["null", "string"]
+                          "type": "string",
+                          "nullable": true
                         },
                         "createdAt": {
                           "type": "string"
@@ -7433,6 +11068,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
           }
         }
       },
@@ -7547,6 +11185,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
           }
         }
       }
@@ -7623,7 +11264,8 @@
                           }
                         },
                         "brandId": {
-                          "type": ["null", "string"]
+                          "type": "string",
+                          "nullable": true
                         },
                         "emailRecipients": {
                           "type": "array",
@@ -7632,16 +11274,20 @@
                           }
                         },
                         "webhookUrl": {
-                          "type": ["null", "string"]
+                          "type": "string",
+                          "nullable": true
                         },
                         "webhookSecret": {
-                          "type": ["null", "string"]
+                          "type": "string",
+                          "nullable": true
                         },
                         "lastTestAt": {
-                          "type": ["null", "string"]
+                          "type": "string",
+                          "nullable": true
                         },
                         "lastTestStatus": {
-                          "type": ["null", "string"]
+                          "type": "string",
+                          "nullable": true
                         },
                         "createdAt": {
                           "type": "string"
@@ -7718,6 +11364,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
           }
         }
       }
@@ -7833,6 +11482,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
           }
         }
       }
@@ -7915,22 +11567,28 @@
                           "type": "integer"
                         },
                         "referring_main_domains": {
-                          "type": ["null", "integer"]
+                          "type": "integer",
+                          "nullable": true
                         },
                         "referring_pages": {
-                          "type": ["null", "integer"]
+                          "type": "integer",
+                          "nullable": true
                         },
                         "broken_backlinks": {
-                          "type": ["null", "integer"]
+                          "type": "integer",
+                          "nullable": true
                         },
                         "broken_pages": {
-                          "type": ["null", "integer"]
+                          "type": "integer",
+                          "nullable": true
                         },
                         "rank": {
-                          "type": ["null", "integer"]
+                          "type": "integer",
+                          "nullable": true
                         },
                         "spam_score": {
-                          "type": ["null", "integer"]
+                          "type": "integer",
+                          "nullable": true
                         },
                         "link_types": {
                           "type": "object",
@@ -8030,6 +11688,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
           }
         }
       }
@@ -8120,7 +11781,8 @@
                           "type": "number"
                         },
                         "estimated_traffic_cost": {
-                          "type": ["null", "number"]
+                          "type": "number",
+                          "nullable": true
                         },
                         "positions": {
                           "type": "object",
@@ -8267,6 +11929,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
           }
         }
       }
@@ -8353,7 +12018,8 @@
                           "type": "string"
                         },
                         "total": {
-                          "type": ["null", "integer"]
+                          "type": "integer",
+                          "nullable": true
                         },
                         "keywords": {
                           "type": "array",
@@ -8369,22 +12035,28 @@
                                 "type": "string"
                               },
                               "position": {
-                                "type": ["null", "integer"]
+                                "type": "integer",
+                                "nullable": true
                               },
                               "search_volume": {
-                                "type": ["null", "integer"]
+                                "type": "integer",
+                                "nullable": true
                               },
                               "cpc": {
-                                "type": ["null", "number"]
+                                "type": "number",
+                                "nullable": true
                               },
                               "difficulty": {
-                                "type": ["null", "integer"]
+                                "type": "integer",
+                                "nullable": true
                               },
                               "etv": {
-                                "type": ["null", "number"]
+                                "type": "number",
+                                "nullable": true
                               },
                               "url": {
-                                "type": ["null", "string"]
+                                "type": "string",
+                                "nullable": true
                               }
                             }
                           }
@@ -8500,6 +12172,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
           }
         }
       }
@@ -8567,7 +12242,8 @@
                           "type": "string"
                         },
                         "status_code": {
-                          "type": ["null", "integer"]
+                          "type": "integer",
+                          "nullable": true
                         },
                         "onpage_score": {
                           "type": "number"
@@ -8676,6 +12352,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
           }
         }
       }
@@ -8707,15 +12386,15 @@
                     "type": "string",
                     "enum": ["google", "chat_gpt"],
                     "default": "google",
-                    "description": "Which AI surface to search. `google` = Google AI Overviews (all locales). `chat_gpt` = ChatGPT (US + English only)."
+                    "description": "`google` = Google AI Overviews. `chat_gpt` = ChatGPT. If you provide both location and language, the pair must be supported. Omit both for US English."
                   },
                   "location": {
                     "type": "string",
-                    "default": "United States"
+                    "description": "Country name. If only language is given, the first supported country is used."
                   },
                   "language": {
                     "type": "string",
-                    "default": "English"
+                    "description": "Search language. Defaults to the first supported language for the country. Answers may be in another language."
                   },
                   "scope": {
                     "type": "array",
@@ -8808,22 +12487,28 @@
                                 "type": "string"
                               },
                               "model": {
-                                "type": ["null", "string"]
+                                "type": "string",
+                                "nullable": true
                               },
                               "question": {
-                                "type": ["null", "string"]
+                                "type": "string",
+                                "nullable": true
                               },
                               "answer": {
-                                "type": ["null", "string"]
+                                "type": "string",
+                                "nullable": true
                               },
                               "ai_search_volume": {
-                                "type": ["null", "integer"]
+                                "type": "integer",
+                                "nullable": true
                               },
                               "first_response_at": {
-                                "type": ["null", "string"]
+                                "type": "string",
+                                "nullable": true
                               },
                               "last_response_at": {
-                                "type": ["null", "string"]
+                                "type": "string",
+                                "nullable": true
                               },
                               "sources": {
                                 "type": "array",
@@ -8831,22 +12516,28 @@
                                   "type": "object",
                                   "properties": {
                                     "url": {
-                                      "type": ["null", "string"]
+                                      "type": "string",
+                                      "nullable": true
                                     },
                                     "domain": {
-                                      "type": ["null", "string"]
+                                      "type": "string",
+                                      "nullable": true
                                     },
                                     "title": {
-                                      "type": ["null", "string"]
+                                      "type": "string",
+                                      "nullable": true
                                     },
                                     "snippet": {
-                                      "type": ["null", "string"]
+                                      "type": "string",
+                                      "nullable": true
                                     },
                                     "source_name": {
-                                      "type": ["null", "string"]
+                                      "type": "string",
+                                      "nullable": true
                                     },
                                     "position": {
-                                      "type": ["null", "integer"]
+                                      "type": "integer",
+                                      "nullable": true
                                     }
                                   }
                                 }
@@ -8857,13 +12548,16 @@
                                   "type": "object",
                                   "properties": {
                                     "position": {
-                                      "type": ["null", "integer"]
+                                      "type": "integer",
+                                      "nullable": true
                                     },
                                     "title": {
-                                      "type": ["null", "string"]
+                                      "type": "string",
+                                      "nullable": true
                                     },
                                     "category": {
-                                      "type": ["null", "string"]
+                                      "type": "string",
+                                      "nullable": true
                                     }
                                   }
                                 }
@@ -8961,6 +12655,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
           }
         }
       }
@@ -8991,15 +12688,16 @@
                   "platform": {
                     "type": "string",
                     "enum": ["google", "chat_gpt"],
-                    "default": "google"
+                    "default": "google",
+                    "description": "`google` = Google AI Overviews. `chat_gpt` = ChatGPT. If you provide both location and language, the pair must be supported. Omit both for US English."
                   },
                   "location": {
                     "type": "string",
-                    "default": "United States"
+                    "description": "Country name. If only language is given, the first supported country is used."
                   },
                   "language": {
                     "type": "string",
-                    "default": "English"
+                    "description": "Search language. Defaults to the first supported language for the country. Answers may be in another language."
                   },
                   "scope": {
                     "type": "array",
@@ -9178,6 +12876,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
           }
         }
       }
@@ -9215,15 +12916,15 @@
                     "type": "string",
                     "enum": ["google", "chat_gpt"],
                     "default": "google",
-                    "description": "`google` = Google AI Overviews (all locales). `chat_gpt` = ChatGPT (US + English only)."
+                    "description": "`google` = Google AI Overviews. `chat_gpt` = ChatGPT. If you provide both location and language, the pair must be supported. Omit both for US English."
                   },
                   "location": {
                     "type": "string",
-                    "default": "United States"
+                    "description": "Country name. If only language is given, the first supported country is used."
                   },
                   "language": {
                     "type": "string",
-                    "default": "English"
+                    "description": "Search language. Defaults to the first supported language for the country. Answers may be in another language."
                   },
                   "scope": {
                     "type": "array",
@@ -9419,6 +13120,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
           }
         }
       }
@@ -9515,7 +13219,8 @@
                           "type": "string"
                         },
                         "total": {
-                          "type": ["null", "integer"]
+                          "type": "integer",
+                          "nullable": true
                         },
                         "competitors": {
                           "type": "array",
@@ -9533,16 +13238,20 @@
                                 "type": "string"
                               },
                               "avg_position": {
-                                "type": ["null", "number"]
+                                "type": "number",
+                                "nullable": true
                               },
                               "visibility": {
-                                "type": ["null", "number"]
+                                "type": "number",
+                                "nullable": true
                               },
                               "etv": {
-                                "type": ["null", "number"]
+                                "type": "number",
+                                "nullable": true
                               },
                               "keywords_count": {
-                                "type": ["null", "integer"]
+                                "type": "integer",
+                                "nullable": true
                               }
                             }
                           }
@@ -9637,6 +13346,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
           }
         }
       }

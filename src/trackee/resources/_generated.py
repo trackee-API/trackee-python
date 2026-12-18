@@ -35,13 +35,13 @@ class SyncHealthResource(_SyncResource):
     ) -> _models.HealthCheckResponse:
         """Health check"""
         path = '/v1/health'
-        query = None
+        query_params = None
         body = None
         return self._transport.request(
             'GET',
             path,
             response_model=_models.HealthCheckResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -53,13 +53,13 @@ class SyncHealthResource(_SyncResource):
     ) -> _models.HealthCheckAuthResponse:
         """Verify that the provided access key is valid"""
         path = '/v1/health/auth'
-        query = None
+        query_params = None
         body = None
         return self._transport.request(
             'GET',
             path,
             response_model=_models.HealthCheckAuthResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -76,7 +76,7 @@ class SyncUsageResource(_SyncResource):
     ) -> _models.GetUsageResponse:
         """Get credit usage"""
         path = '/v1/usage/'
-        query = _models.GetUsageQuery.model_validate(
+        query_params = _models.GetUsageQuery.model_validate(
             _provided({'from': (UNSET if from_ is None else from_), 'to': (UNSET if to is None else to), 'days': (UNSET if days is None else days)})
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
         body = None
@@ -84,7 +84,7 @@ class SyncUsageResource(_SyncResource):
             'GET',
             path,
             response_model=_models.GetUsageResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -103,13 +103,13 @@ class SyncBrandsPromptsResource(_SyncResource):
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
         path = '/v1/brands/{id}/prompts'
         path = path.replace('{id}', quote(str(path_values['id']), safe=''))
-        query = None
+        query_params = None
         body = None
         return self._transport.request(
             'GET',
             path,
             response_model=_models.GetBrandPromptsResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -127,7 +127,7 @@ class SyncBrandsPromptsResource(_SyncResource):
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
         path = '/v1/brands/{id}/prompts'
         path = path.replace('{id}', quote(str(path_values['id']), safe=''))
-        query = None
+        query_params = None
         body = _models.SetBrandPromptsBody.model_validate(
             _provided({'prompts': prompts})
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
@@ -135,7 +135,7 @@ class SyncBrandsPromptsResource(_SyncResource):
             'PUT',
             path,
             response_model=_models.SetBrandPromptsResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -154,13 +154,13 @@ class SyncBrandsCompetitorsResource(_SyncResource):
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
         path = '/v1/brands/{id}/competitors'
         path = path.replace('{id}', quote(str(path_values['id']), safe=''))
-        query = None
+        query_params = None
         body = None
         return self._transport.request(
             'GET',
             path,
             response_model=_models.GetBrandCompetitorsResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -178,7 +178,7 @@ class SyncBrandsCompetitorsResource(_SyncResource):
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
         path = '/v1/brands/{id}/competitors'
         path = path.replace('{id}', quote(str(path_values['id']), safe=''))
-        query = None
+        query_params = None
         body = _models.SetBrandCompetitorsBody.model_validate(
             _provided({'competitors': competitors})
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
@@ -186,7 +186,7 @@ class SyncBrandsCompetitorsResource(_SyncResource):
             'PUT',
             path,
             response_model=_models.SetBrandCompetitorsResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -205,13 +205,13 @@ class SyncBrandsKeywordsResource(_SyncResource):
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
         path = '/v1/brands/{id}/keywords'
         path = path.replace('{id}', quote(str(path_values['id']), safe=''))
-        query = None
+        query_params = None
         body = None
         return self._transport.request(
             'GET',
             path,
             response_model=_models.GetBrandKeywordsResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -229,7 +229,7 @@ class SyncBrandsKeywordsResource(_SyncResource):
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
         path = '/v1/brands/{id}/keywords'
         path = path.replace('{id}', quote(str(path_values['id']), safe=''))
-        query = None
+        query_params = None
         body = _models.SetBrandKeywordsBody.model_validate(
             _provided({'keywords': keywords})
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
@@ -237,7 +237,7 @@ class SyncBrandsKeywordsResource(_SyncResource):
             'PUT',
             path,
             response_model=_models.SetBrandKeywordsResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -260,7 +260,7 @@ class SyncBrandsResource(_SyncResource):
     ) -> _models.CreateBrandResponse:
         """Create a brand to track"""
         path = '/v1/brands/'
-        query = None
+        query_params = None
         body = _models.CreateBrandBody.model_validate(
             _provided({'name': name, 'domain': (UNSET if domain is None else domain), 'aliases': (UNSET if aliases is None else aliases), 'category': (UNSET if category is None else category), 'location': (UNSET if location is None else location), 'engines': (UNSET if engines is None else engines), 'prompts': (UNSET if prompts is None else prompts), 'competitors': (UNSET if competitors is None else competitors), 'keywords': (UNSET if keywords is None else keywords)})
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
@@ -268,7 +268,7 @@ class SyncBrandsResource(_SyncResource):
             'POST',
             path,
             response_model=_models.CreateBrandResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -285,13 +285,13 @@ class SyncBrandsResource(_SyncResource):
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
         path = '/v1/brands/{id}'
         path = path.replace('{id}', quote(str(path_values['id']), safe=''))
-        query = None
+        query_params = None
         body = None
         return self._transport.request(
             'DELETE',
             path,
             response_model=_models.DeleteBrandResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -308,13 +308,13 @@ class SyncBrandsResource(_SyncResource):
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
         path = '/v1/brands/{id}'
         path = path.replace('{id}', quote(str(path_values['id']), safe=''))
-        query = None
+        query_params = None
         body = None
         return self._transport.request(
             'GET',
             path,
             response_model=_models.GetBrandResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -326,13 +326,13 @@ class SyncBrandsResource(_SyncResource):
     ) -> _models.ListBrandsResponse:
         """List tracked brands"""
         path = '/v1/brands/'
-        query = None
+        query_params = None
         body = None
         return self._transport.request(
             'GET',
             path,
             response_model=_models.ListBrandsResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -352,7 +352,7 @@ class SyncBrandsResource(_SyncResource):
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
         path = '/v1/brands/{id}/overview'
         path = path.replace('{id}', quote(str(path_values['id']), safe=''))
-        query = _models.GetBrandOverviewQuery.model_validate(
+        query_params = _models.GetBrandOverviewQuery.model_validate(
             _provided({'engine': (UNSET if engine is None else engine), 'from': (UNSET if from_ is None else from_), 'to': (UNSET if to is None else to)})
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
         body = None
@@ -360,7 +360,7 @@ class SyncBrandsResource(_SyncResource):
             'GET',
             path,
             response_model=_models.GetBrandOverviewResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -380,7 +380,7 @@ class SyncBrandsResource(_SyncResource):
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
         path = '/v1/brands/{id}/timeline'
         path = path.replace('{id}', quote(str(path_values['id']), safe=''))
-        query = _models.GetBrandTimelineQuery.model_validate(
+        query_params = _models.GetBrandTimelineQuery.model_validate(
             _provided({'engine': (UNSET if engine is None else engine), 'from': (UNSET if from_ is None else from_), 'to': (UNSET if to is None else to)})
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
         body = None
@@ -388,7 +388,7 @@ class SyncBrandsResource(_SyncResource):
             'GET',
             path,
             response_model=_models.GetBrandTimelineResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -414,7 +414,7 @@ class SyncBrandsResource(_SyncResource):
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
         path = '/v1/brands/{id}'
         path = path.replace('{id}', quote(str(path_values['id']), safe=''))
-        query = None
+        query_params = None
         body = _models.UpdateBrandBody.model_validate(
             _provided({'name': (UNSET if name is None else name), 'domain': (UNSET if domain is None else domain), 'aliases': (UNSET if aliases is None else aliases), 'category': (UNSET if category is None else category), 'location': (UNSET if location is None else location), 'engines': (UNSET if engines is None else engines), 'prompts': (UNSET if prompts is None else prompts), 'competitors': (UNSET if competitors is None else competitors), 'keywords': (UNSET if keywords is None else keywords)})
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
@@ -422,7 +422,7 @@ class SyncBrandsResource(_SyncResource):
             'PATCH',
             path,
             response_model=_models.UpdateBrandResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -440,6 +440,363 @@ class SyncBrandsResource(_SyncResource):
         return SyncBrandsPromptsResource(self._transport)
 
 
+class SyncBrandDiscoveriesResource(_SyncResource):
+    def create(
+        self,
+        brand_id: str,
+        *,
+        max_prompts: int | None = None,
+        max_competitors: int | None = None,
+        _request_options: RequestOptions | None = None,
+    ) -> _models.CreateBrandDiscoveryResponse:
+        """Discover starter prompts for a saved brand"""
+        path = '/v1/brand-discoveries/'
+        query_params = None
+        body = _models.CreateBrandDiscoveryBody.model_validate(
+            _provided({'brand_id': brand_id, 'max_prompts': (UNSET if max_prompts is None else max_prompts), 'max_competitors': (UNSET if max_competitors is None else max_competitors)})
+        ).model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(
+            'POST',
+            path,
+            response_model=_models.CreateBrandDiscoveryResponse,
+            query=query_params,
+            body=body,
+            options=_request_options,
+        )
+
+    def get(
+        self,
+        id: str,
+        *,
+        _request_options: RequestOptions | None = None,
+    ) -> _models.GetBrandDiscoveryResponse:
+        """Get brand discovery status and suggestions"""
+        path_values = _models.GetBrandDiscoveryPath.model_validate(
+            _provided({'id': id})
+        ).model_dump(mode="json", by_alias=True, exclude_unset=True)
+        path = '/v1/brand-discoveries/{id}'
+        path = path.replace('{id}', quote(str(path_values['id']), safe=''))
+        query_params = None
+        body = None
+        return self._transport.request(
+            'GET',
+            path,
+            response_model=_models.GetBrandDiscoveryResponse,
+            query=query_params,
+            body=body,
+            options=_request_options,
+        )
+
+
+class SyncIntegrationsGa4Resource(_SyncResource):
+    def list_properties(
+        self,
+        id: str,
+        *,
+        _request_options: RequestOptions | None = None,
+    ) -> _models.ListGa4PropertiesResponse:
+        """List GA4 properties the connected account can access"""
+        path_values = _models.ListGa4PropertiesPath.model_validate(
+            _provided({'id': id})
+        ).model_dump(mode="json", by_alias=True, exclude_unset=True)
+        path = '/v1/integrations/{id}/ga4/properties'
+        path = path.replace('{id}', quote(str(path_values['id']), safe=''))
+        query_params = None
+        body = None
+        return self._transport.request(
+            'GET',
+            path,
+            response_model=_models.ListGa4PropertiesResponse,
+            query=query_params,
+            body=body,
+            options=_request_options,
+        )
+
+    def traffic(
+        self,
+        id: str,
+        *,
+        start_date: str | None = None,
+        end_date: str | None = None,
+        _request_options: RequestOptions | None = None,
+    ) -> _models.GetGa4AiTrafficResponse:
+        """AI-assistant traffic from GA4"""
+        path_values = _models.GetGa4AiTrafficPath.model_validate(
+            _provided({'id': id})
+        ).model_dump(mode="json", by_alias=True, exclude_unset=True)
+        path = '/v1/integrations/{id}/ga4/traffic'
+        path = path.replace('{id}', quote(str(path_values['id']), safe=''))
+        query_params = _models.GetGa4AiTrafficQuery.model_validate(
+            _provided({'startDate': (UNSET if start_date is None else start_date), 'endDate': (UNSET if end_date is None else end_date)})
+        ).model_dump(mode="json", by_alias=True, exclude_unset=True)
+        body = None
+        return self._transport.request(
+            'GET',
+            path,
+            response_model=_models.GetGa4AiTrafficResponse,
+            query=query_params,
+            body=body,
+            options=_request_options,
+        )
+
+
+class SyncIntegrationsGscResource(_SyncResource):
+    def list_sitemaps(
+        self,
+        id: str,
+        *,
+        _request_options: RequestOptions | None = None,
+    ) -> _models.ListGscSitemapsResponse:
+        """List Search Console sitemaps + indexing status for the brand"""
+        path_values = _models.ListGscSitemapsPath.model_validate(
+            _provided({'id': id})
+        ).model_dump(mode="json", by_alias=True, exclude_unset=True)
+        path = '/v1/integrations/{id}/gsc/sitemaps'
+        path = path.replace('{id}', quote(str(path_values['id']), safe=''))
+        query_params = None
+        body = None
+        return self._transport.request(
+            'GET',
+            path,
+            response_model=_models.ListGscSitemapsResponse,
+            query=query_params,
+            body=body,
+            options=_request_options,
+        )
+
+    def list_sites(
+        self,
+        id: str,
+        *,
+        _request_options: RequestOptions | None = None,
+    ) -> _models.ListGscSitesResponse:
+        """List Search Console sites the connected account can access"""
+        path_values = _models.ListGscSitesPath.model_validate(
+            _provided({'id': id})
+        ).model_dump(mode="json", by_alias=True, exclude_unset=True)
+        path = '/v1/integrations/{id}/gsc/sites'
+        path = path.replace('{id}', quote(str(path_values['id']), safe=''))
+        query_params = None
+        body = None
+        return self._transport.request(
+            'GET',
+            path,
+            response_model=_models.ListGscSitesResponse,
+            query=query_params,
+            body=body,
+            options=_request_options,
+        )
+
+    def queries(
+        self,
+        id: str,
+        *,
+        start_date: str | None = None,
+        end_date: str | None = None,
+        segment: _models.GetGscQueriesSegment | str | None = None,
+        _request_options: RequestOptions | None = None,
+    ) -> _models.GetGscQueriesResponse:
+        """Search Console queries next to your brand"""
+        path_values = _models.GetGscQueriesPath.model_validate(
+            _provided({'id': id})
+        ).model_dump(mode="json", by_alias=True, exclude_unset=True)
+        path = '/v1/integrations/{id}/gsc/queries'
+        path = path.replace('{id}', quote(str(path_values['id']), safe=''))
+        query_params = _models.GetGscQueriesQuery.model_validate(
+            _provided({'startDate': (UNSET if start_date is None else start_date), 'endDate': (UNSET if end_date is None else end_date), 'segment': (UNSET if segment is None else segment)})
+        ).model_dump(mode="json", by_alias=True, exclude_unset=True)
+        body = None
+        return self._transport.request(
+            'GET',
+            path,
+            response_model=_models.GetGscQueriesResponse,
+            query=query_params,
+            body=body,
+            options=_request_options,
+        )
+
+    def track_as_keyword(
+        self,
+        id: str,
+        query: str,
+        *,
+        _request_options: RequestOptions | None = None,
+    ) -> _models.TrackQueryAsKeywordResponse:
+        """Track a Search Console query as a brand keyword"""
+        path_values = _models.TrackQueryAsKeywordPath.model_validate(
+            _provided({'id': id})
+        ).model_dump(mode="json", by_alias=True, exclude_unset=True)
+        path = '/v1/integrations/{id}/gsc/track-as-keyword'
+        path = path.replace('{id}', quote(str(path_values['id']), safe=''))
+        query_params = None
+        body = _models.TrackQueryAsKeywordBody.model_validate(
+            _provided({'query': query})
+        ).model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(
+            'POST',
+            path,
+            response_model=_models.TrackQueryAsKeywordResponse,
+            query=query_params,
+            body=body,
+            options=_request_options,
+        )
+
+    def track_as_prompt(
+        self,
+        id: str,
+        query: str,
+        *,
+        _request_options: RequestOptions | None = None,
+    ) -> _models.TrackQueryAsPromptResponse:
+        """Track a Search Console query as a brand prompt"""
+        path_values = _models.TrackQueryAsPromptPath.model_validate(
+            _provided({'id': id})
+        ).model_dump(mode="json", by_alias=True, exclude_unset=True)
+        path = '/v1/integrations/{id}/gsc/track-as-prompt'
+        path = path.replace('{id}', quote(str(path_values['id']), safe=''))
+        query_params = None
+        body = _models.TrackQueryAsPromptBody.model_validate(
+            _provided({'query': query})
+        ).model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(
+            'POST',
+            path,
+            response_model=_models.TrackQueryAsPromptResponse,
+            query=query_params,
+            body=body,
+            options=_request_options,
+        )
+
+
+class SyncIntegrationsResource(_SyncResource):
+    def create_connect_link(
+        self,
+        brand_id: str,
+        *,
+        external_customer_ref: str | None = None,
+        return_to: str | None = None,
+        services: Sequence[_models.CreateIntegrationConnectLinkServices | str] | None = None,
+        _request_options: RequestOptions | None = None,
+    ) -> _models.CreateIntegrationConnectLinkResponse:
+        """Create a hosted Google connect link for a brand"""
+        path = '/v1/integrations/connect-link'
+        query_params = None
+        body = _models.CreateIntegrationConnectLinkBody.model_validate(
+            _provided({'brandId': brand_id, 'externalCustomerRef': (UNSET if external_customer_ref is None else external_customer_ref), 'returnTo': (UNSET if return_to is None else return_to), 'services': (UNSET if services is None else services)})
+        ).model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(
+            'POST',
+            path,
+            response_model=_models.CreateIntegrationConnectLinkResponse,
+            query=query_params,
+            body=body,
+            options=_request_options,
+        )
+
+    def delete(
+        self,
+        id: str,
+        *,
+        _request_options: RequestOptions | None = None,
+    ) -> _models.DeleteIntegrationResponse:
+        """Disconnect an integration"""
+        path_values = _models.DeleteIntegrationPath.model_validate(
+            _provided({'id': id})
+        ).model_dump(mode="json", by_alias=True, exclude_unset=True)
+        path = '/v1/integrations/{id}'
+        path = path.replace('{id}', quote(str(path_values['id']), safe=''))
+        query_params = None
+        body = None
+        return self._transport.request(
+            'DELETE',
+            path,
+            response_model=_models.DeleteIntegrationResponse,
+            query=query_params,
+            body=body,
+            options=_request_options,
+        )
+
+    def get(
+        self,
+        id: str,
+        *,
+        _request_options: RequestOptions | None = None,
+    ) -> _models.GetIntegrationResponse:
+        """Get an integration"""
+        path_values = _models.GetIntegrationPath.model_validate(
+            _provided({'id': id})
+        ).model_dump(mode="json", by_alias=True, exclude_unset=True)
+        path = '/v1/integrations/{id}'
+        path = path.replace('{id}', quote(str(path_values['id']), safe=''))
+        query_params = None
+        body = None
+        return self._transport.request(
+            'GET',
+            path,
+            response_model=_models.GetIntegrationResponse,
+            query=query_params,
+            body=body,
+            options=_request_options,
+        )
+
+    def list(
+        self,
+        *,
+        brand_id: str | None = None,
+        _request_options: RequestOptions | None = None,
+    ) -> _models.ListIntegrationsResponse:
+        """List connected integrations"""
+        path = '/v1/integrations/'
+        query_params = _models.ListIntegrationsQuery.model_validate(
+            _provided({'brandId': (UNSET if brand_id is None else brand_id)})
+        ).model_dump(mode="json", by_alias=True, exclude_unset=True)
+        body = None
+        return self._transport.request(
+            'GET',
+            path,
+            response_model=_models.ListIntegrationsResponse,
+            query=query_params,
+            body=body,
+            options=_request_options,
+        )
+
+    def update(
+        self,
+        id: str,
+        *,
+        ga4_property_id: str | None = None,
+        ga4_property_name: str | None = None,
+        gsc_site_url: str | None = None,
+        _request_options: RequestOptions | None = None,
+    ) -> _models.UpdateIntegrationResponse:
+        """Select the GA4 property and/or GSC site to use"""
+        path_values = _models.UpdateIntegrationPath.model_validate(
+            _provided({'id': id})
+        ).model_dump(mode="json", by_alias=True, exclude_unset=True)
+        path = '/v1/integrations/{id}'
+        path = path.replace('{id}', quote(str(path_values['id']), safe=''))
+        query_params = None
+        body = _models.UpdateIntegrationBody.model_validate(
+            _provided({'ga4PropertyId': (UNSET if ga4_property_id is None else ga4_property_id), 'ga4PropertyName': (UNSET if ga4_property_name is None else ga4_property_name), 'gscSiteUrl': (UNSET if gsc_site_url is None else gsc_site_url)})
+        ).model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(
+            'PATCH',
+            path,
+            response_model=_models.UpdateIntegrationResponse,
+            query=query_params,
+            body=body,
+            options=_request_options,
+        )
+
+    @cached_property
+    def ga4(self) -> SyncIntegrationsGa4Resource:
+        return SyncIntegrationsGa4Resource(self._transport)
+
+    @cached_property
+    def gsc(self) -> SyncIntegrationsGscResource:
+        return SyncIntegrationsGscResource(self._transport)
+
+
 class SyncRankResource(_SyncResource):
     def get(
         self,
@@ -453,7 +810,7 @@ class SyncRankResource(_SyncResource):
     ) -> _models.GetRankResponse:
         """Google rank and AI Overview presence for a keyword"""
         path = '/v1/rank/'
-        query = None
+        query_params = None
         body = _models.GetRankBody.model_validate(
             _provided({'keyword': keyword, 'domain': (UNSET if domain is None else domain), 'brandId': (UNSET if brand_id is None else brand_id), 'location': (UNSET if location is None else location), 'device': (UNSET if device is None else device)})
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
@@ -461,7 +818,7 @@ class SyncRankResource(_SyncResource):
             'POST',
             path,
             response_model=_models.GetRankResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -479,7 +836,7 @@ class SyncKeywordsResource(_SyncResource):
     ) -> _models.GetKeywordsResponse:
         """Search volume and metrics for a list of keywords"""
         path = '/v1/keywords/'
-        query = None
+        query_params = None
         body = _models.GetKeywordsBody.model_validate(
             _provided({'keywords': (UNSET if keywords is None else keywords), 'brandId': (UNSET if brand_id is None else brand_id), 'location': (UNSET if location is None else location), 'language': (UNSET if language is None else language)})
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
@@ -487,7 +844,7 @@ class SyncKeywordsResource(_SyncResource):
             'POST',
             path,
             response_model=_models.GetKeywordsResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -506,7 +863,7 @@ class SyncKeywordIdeasResource(_SyncResource):
     ) -> _models.GetKeywordIdeasResponse:
         """Related keyword ideas for a seed keyword"""
         path = '/v1/keyword-ideas/'
-        query = None
+        query_params = None
         body = _models.GetKeywordIdeasBody.model_validate(
             _provided({'keyword': keyword, 'mode': (UNSET if mode is None else mode), 'location': (UNSET if location is None else location), 'language': (UNSET if language is None else language), 'limit': (UNSET if limit is None else limit)})
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
@@ -514,7 +871,7 @@ class SyncKeywordIdeasResource(_SyncResource):
             'POST',
             path,
             response_model=_models.GetKeywordIdeasResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -531,7 +888,7 @@ class SyncAiKeywordVolumeResource(_SyncResource):
     ) -> _models.GetAiKeywordVolumeResponse:
         """AI search volume for a list of keywords"""
         path = '/v1/ai-keyword-volume/'
-        query = None
+        query_params = None
         body = _models.GetAiKeywordVolumeBody.model_validate(
             _provided({'keywords': keywords, 'location': (UNSET if location is None else location), 'language': (UNSET if language is None else language)})
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
@@ -539,7 +896,7 @@ class SyncAiKeywordVolumeResource(_SyncResource):
             'POST',
             path,
             response_model=_models.GetAiKeywordVolumeResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -561,7 +918,7 @@ class SyncVisibilityResource(_SyncResource):
     ) -> _models.GetVisibilityResponse:
         """Check whether AI models mention a brand for a prompt"""
         path = '/v1/visibility/'
-        query = None
+        query_params = None
         body = _models.GetVisibilityBody.model_validate(
             _provided({'brand': brand, 'prompt': prompt, 'engines': (UNSET if engines is None else engines), 'web_search': (UNSET if web_search is None else web_search), 'competitors': (UNSET if competitors is None else competitors), 'sentiment': (UNSET if sentiment is None else sentiment), 'brandId': (UNSET if brand_id is None else brand_id), 'models': (UNSET if models is None else models)})
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
@@ -569,7 +926,7 @@ class SyncVisibilityResource(_SyncResource):
             'POST',
             path,
             response_model=_models.GetVisibilityResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -587,7 +944,7 @@ class SyncPromptsResource(_SyncResource):
     ) -> _models.RunPromptResponse:
         """Run a prompt across AI models and get their answers"""
         path = '/v1/prompts/run'
-        query = None
+        query_params = None
         body = _models.RunPromptBody.model_validate(
             _provided({'prompt': prompt, 'engines': (UNSET if engines is None else engines), 'web_search': (UNSET if web_search is None else web_search), 'models': (UNSET if models is None else models)})
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
@@ -595,7 +952,7 @@ class SyncPromptsResource(_SyncResource):
             'POST',
             path,
             response_model=_models.RunPromptResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -609,13 +966,13 @@ class SyncModelsResource(_SyncResource):
     ) -> _models.ListModelsResponse:
         """List the AI models available per engine"""
         path = '/v1/models/'
-        query = None
+        query_params = None
         body = None
         return self._transport.request(
             'GET',
             path,
             response_model=_models.ListModelsResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -637,7 +994,7 @@ class SyncSnapshotsResource(_SyncResource):
     ) -> _models.QuerySnapshotsResponse:
         """Query stored visibility snapshots"""
         path = '/v1/snapshots/'
-        query = _models.QuerySnapshotsQuery.model_validate(
+        query_params = _models.QuerySnapshotsQuery.model_validate(
             _provided({'brand_id': (UNSET if brand_id is None else brand_id), 'engine': (UNSET if engine is None else engine), 'prompt': (UNSET if prompt is None else prompt), 'mentioned': (UNSET if mentioned is None else mentioned), 'from': (UNSET if from_ is None else from_), 'to': (UNSET if to is None else to), 'limit': (UNSET if limit is None else limit), 'offset': (UNSET if offset is None else offset)})
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
         body = None
@@ -645,7 +1002,7 @@ class SyncSnapshotsResource(_SyncResource):
             'GET',
             path,
             response_model=_models.QuerySnapshotsResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -655,9 +1012,12 @@ class SyncTrackersResource(_SyncResource):
     def create(
         self,
         brand_id: str,
-        interval_minutes: int,
         *,
         name: str | None = None,
+        interval_minutes: int | None = None,
+        cron_expression: str | None = None,
+        timezone: str | None = None,
+        run_now: bool | None = None,
         enabled: bool | None = None,
         prompts: Sequence[str] | None = None,
         engines: Sequence[_models.CreateTrackerEngines | str] | None = None,
@@ -667,15 +1027,15 @@ class SyncTrackersResource(_SyncResource):
     ) -> _models.CreateTrackerResponse:
         """Schedule a recurring visibility scan for a brand"""
         path = '/v1/trackers/'
-        query = None
+        query_params = None
         body = _models.CreateTrackerBody.model_validate(
-            _provided({'brandId': brand_id, 'name': (UNSET if name is None else name), 'intervalMinutes': interval_minutes, 'enabled': (UNSET if enabled is None else enabled), 'prompts': (UNSET if prompts is None else prompts), 'engines': (UNSET if engines is None else engines), 'models': (UNSET if models is None else models), 'captureSentiment': (UNSET if capture_sentiment is None else capture_sentiment)})
+            _provided({'brandId': brand_id, 'name': (UNSET if name is None else name), 'intervalMinutes': (UNSET if interval_minutes is None else interval_minutes), 'cronExpression': (UNSET if cron_expression is None else cron_expression), 'timezone': (UNSET if timezone is None else timezone), 'runNow': (UNSET if run_now is None else run_now), 'enabled': (UNSET if enabled is None else enabled), 'prompts': (UNSET if prompts is None else prompts), 'engines': (UNSET if engines is None else engines), 'models': (UNSET if models is None else models), 'captureSentiment': (UNSET if capture_sentiment is None else capture_sentiment)})
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(
             'POST',
             path,
             response_model=_models.CreateTrackerResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -692,13 +1052,13 @@ class SyncTrackersResource(_SyncResource):
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
         path = '/v1/trackers/{id}'
         path = path.replace('{id}', quote(str(path_values['id']), safe=''))
-        query = None
+        query_params = None
         body = None
         return self._transport.request(
             'DELETE',
             path,
             response_model=_models.DeleteTrackerResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -715,13 +1075,13 @@ class SyncTrackersResource(_SyncResource):
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
         path = '/v1/trackers/{id}'
         path = path.replace('{id}', quote(str(path_values['id']), safe=''))
-        query = None
+        query_params = None
         body = None
         return self._transport.request(
             'GET',
             path,
             response_model=_models.GetTrackerResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -733,13 +1093,13 @@ class SyncTrackersResource(_SyncResource):
     ) -> _models.ListTrackersResponse:
         """List scheduled trackers"""
         path = '/v1/trackers/'
-        query = None
+        query_params = None
         body = None
         return self._transport.request(
             'GET',
             path,
             response_model=_models.ListTrackersResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -756,13 +1116,13 @@ class SyncTrackersResource(_SyncResource):
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
         path = '/v1/trackers/{id}/run'
         path = path.replace('{id}', quote(str(path_values['id']), safe=''))
-        query = None
+        query_params = None
         body = None
         return self._transport.request(
             'POST',
             path,
             response_model=_models.RunTrackerResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -771,8 +1131,10 @@ class SyncTrackersResource(_SyncResource):
         self,
         id: str,
         *,
-        name: str | None = None,
+        name: str | None | Unset = UNSET,
         interval_minutes: int | None = None,
+        cron_expression: str | None | Unset = UNSET,
+        timezone: str | None = None,
         enabled: bool | None = None,
         prompts: Sequence[str] | None = None,
         engines: Sequence[_models.UpdateTrackerEngines | str] | None = None,
@@ -786,15 +1148,15 @@ class SyncTrackersResource(_SyncResource):
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
         path = '/v1/trackers/{id}'
         path = path.replace('{id}', quote(str(path_values['id']), safe=''))
-        query = None
+        query_params = None
         body = _models.UpdateTrackerBody.model_validate(
-            _provided({'name': (UNSET if name is None else name), 'intervalMinutes': (UNSET if interval_minutes is None else interval_minutes), 'enabled': (UNSET if enabled is None else enabled), 'prompts': (UNSET if prompts is None else prompts), 'engines': (UNSET if engines is None else engines), 'models': (UNSET if models is None else models), 'captureSentiment': (UNSET if capture_sentiment is None else capture_sentiment)})
+            _provided({'name': name, 'intervalMinutes': (UNSET if interval_minutes is None else interval_minutes), 'cronExpression': cron_expression, 'timezone': (UNSET if timezone is None else timezone), 'enabled': (UNSET if enabled is None else enabled), 'prompts': (UNSET if prompts is None else prompts), 'engines': (UNSET if engines is None else engines), 'models': (UNSET if models is None else models), 'captureSentiment': (UNSET if capture_sentiment is None else capture_sentiment)})
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(
             'PATCH',
             path,
             response_model=_models.UpdateTrackerResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -817,7 +1179,7 @@ class SyncScansResource(_SyncResource):
     ) -> _models.CreateScanResponse:
         """Start a bulk AI visibility scan"""
         path = '/v1/scans/'
-        query = None
+        query_params = None
         body = _models.CreateScanBody.model_validate(
             _provided({'brand': brand, 'domain': (UNSET if domain is None else domain), 'prompts': prompts, 'engines': (UNSET if engines is None else engines), 'competitors': (UNSET if competitors is None else competitors), 'sentiment': (UNSET if sentiment is None else sentiment), 'web_search': (UNSET if web_search is None else web_search), 'brandId': (UNSET if brand_id is None else brand_id), 'models': (UNSET if models is None else models)})
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
@@ -825,7 +1187,7 @@ class SyncScansResource(_SyncResource):
             'POST',
             path,
             response_model=_models.CreateScanResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -842,13 +1204,13 @@ class SyncScansResource(_SyncResource):
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
         path = '/v1/scans/{id}'
         path = path.replace('{id}', quote(str(path_values['id']), safe=''))
-        query = None
+        query_params = None
         body = None
         return self._transport.request(
             'GET',
             path,
             response_model=_models.GetScanResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -862,7 +1224,7 @@ class SyncScansResource(_SyncResource):
     ) -> _models.ListScansResponse:
         """List recent scans"""
         path = '/v1/scans/'
-        query = _models.ListScansQuery.model_validate(
+        query_params = _models.ListScansQuery.model_validate(
             _provided({'limit': (UNSET if limit is None else limit), 'offset': (UNSET if offset is None else offset)})
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
         body = None
@@ -870,7 +1232,7 @@ class SyncScansResource(_SyncResource):
             'GET',
             path,
             response_model=_models.ListScansResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -890,7 +1252,7 @@ class SyncAlertsResource(_SyncResource):
     ) -> _models.GetAlertsResponse:
         """Visibility change alerts from your trackers"""
         path = '/v1/alerts/'
-        query = _models.GetAlertsQuery.model_validate(
+        query_params = _models.GetAlertsQuery.model_validate(
             _provided({'brand_id': (UNSET if brand_id is None else brand_id), 'type': (UNSET if type is None else type), 'from': (UNSET if from_ is None else from_), 'to': (UNSET if to is None else to), 'limit': (UNSET if limit is None else limit), 'offset': (UNSET if offset is None else offset)})
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
         body = None
@@ -898,7 +1260,7 @@ class SyncAlertsResource(_SyncResource):
             'GET',
             path,
             response_model=_models.GetAlertsResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -915,7 +1277,7 @@ class SyncRecommendationsResource(_SyncResource):
     ) -> _models.GetRecommendationsResponse:
         """Actionable recommendations to improve AI visibility"""
         path = '/v1/recommendations/'
-        query = None
+        query_params = None
         body = _models.GetRecommendationsBody.model_validate(
             _provided({'brandId': brand_id, 'from': (UNSET if from_ is None else from_), 'to': (UNSET if to is None else to)})
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
@@ -923,7 +1285,7 @@ class SyncRecommendationsResource(_SyncResource):
             'POST',
             path,
             response_model=_models.GetRecommendationsResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -943,7 +1305,7 @@ class SyncNotificationsResource(_SyncResource):
     ) -> _models.CreateNotificationResponse:
         """Create a notification subscription"""
         path = '/v1/notifications/'
-        query = None
+        query_params = None
         body = _models.CreateNotificationBody.model_validate(
             _provided({'channel': channel, 'enabled': (UNSET if enabled is None else enabled), 'eventTypes': (UNSET if event_types is None else event_types), 'brandId': brand_id, 'emailRecipients': (UNSET if email_recipients is None else email_recipients), 'webhookUrl': webhook_url})
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
@@ -951,7 +1313,7 @@ class SyncNotificationsResource(_SyncResource):
             'POST',
             path,
             response_model=_models.CreateNotificationResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -968,13 +1330,13 @@ class SyncNotificationsResource(_SyncResource):
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
         path = '/v1/notifications/{id}'
         path = path.replace('{id}', quote(str(path_values['id']), safe=''))
-        query = None
+        query_params = None
         body = None
         return self._transport.request(
             'DELETE',
             path,
             response_model=_models.DeleteNotificationResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -991,13 +1353,13 @@ class SyncNotificationsResource(_SyncResource):
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
         path = '/v1/notifications/{id}'
         path = path.replace('{id}', quote(str(path_values['id']), safe=''))
-        query = None
+        query_params = None
         body = None
         return self._transport.request(
             'GET',
             path,
             response_model=_models.GetNotificationResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -1009,13 +1371,13 @@ class SyncNotificationsResource(_SyncResource):
     ) -> _models.ListNotificationsResponse:
         """List notification subscriptions"""
         path = '/v1/notifications/'
-        query = None
+        query_params = None
         body = None
         return self._transport.request(
             'GET',
             path,
             response_model=_models.ListNotificationsResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -1032,13 +1394,13 @@ class SyncNotificationsResource(_SyncResource):
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
         path = '/v1/notifications/{id}/rotate-secret'
         path = path.replace('{id}', quote(str(path_values['id']), safe=''))
-        query = None
+        query_params = None
         body = None
         return self._transport.request(
             'POST',
             path,
             response_model=_models.RotateNotificationSecretResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -1055,13 +1417,13 @@ class SyncNotificationsResource(_SyncResource):
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
         path = '/v1/notifications/{id}/test'
         path = path.replace('{id}', quote(str(path_values['id']), safe=''))
-        query = None
+        query_params = None
         body = None
         return self._transport.request(
             'POST',
             path,
             response_model=_models.TestNotificationResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -1083,7 +1445,7 @@ class SyncNotificationsResource(_SyncResource):
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
         path = '/v1/notifications/{id}'
         path = path.replace('{id}', quote(str(path_values['id']), safe=''))
-        query = None
+        query_params = None
         body = _models.UpdateNotificationBody.model_validate(
             _provided({'enabled': (UNSET if enabled is None else enabled), 'eventTypes': (UNSET if event_types is None else event_types), 'brandId': brand_id, 'emailRecipients': (UNSET if email_recipients is None else email_recipients), 'webhookUrl': webhook_url})
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
@@ -1091,7 +1453,7 @@ class SyncNotificationsResource(_SyncResource):
             'PATCH',
             path,
             response_model=_models.UpdateNotificationResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -1107,7 +1469,7 @@ class SyncBacklinksResource(_SyncResource):
     ) -> _models.GetBacklinksResponse:
         """Backlink profile summary for a domain"""
         path = '/v1/backlinks/'
-        query = None
+        query_params = None
         body = _models.GetBacklinksBody.model_validate(
             _provided({'target': target, 'include_subdomains': (UNSET if include_subdomains is None else include_subdomains)})
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
@@ -1115,7 +1477,7 @@ class SyncBacklinksResource(_SyncResource):
             'POST',
             path,
             response_model=_models.GetBacklinksResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -1133,7 +1495,7 @@ class SyncDomainOverviewResource(_SyncResource):
     ) -> _models.GetDomainOverviewResponse:
         """Organic search overview for a domain"""
         path = '/v1/domain-overview/'
-        query = None
+        query_params = None
         body = _models.GetDomainOverviewBody.model_validate(
             _provided({'domain': (UNSET if domain is None else domain), 'brandId': (UNSET if brand_id is None else brand_id), 'location': (UNSET if location is None else location), 'language': (UNSET if language is None else language)})
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
@@ -1141,7 +1503,7 @@ class SyncDomainOverviewResource(_SyncResource):
             'POST',
             path,
             response_model=_models.GetDomainOverviewResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -1160,7 +1522,7 @@ class SyncRankedKeywordsResource(_SyncResource):
     ) -> _models.GetRankedKeywordsResponse:
         """Keywords a domain ranks for in Google"""
         path = '/v1/ranked-keywords/'
-        query = None
+        query_params = None
         body = _models.GetRankedKeywordsBody.model_validate(
             _provided({'domain': (UNSET if domain is None else domain), 'brandId': (UNSET if brand_id is None else brand_id), 'location': (UNSET if location is None else location), 'language': (UNSET if language is None else language), 'limit': (UNSET if limit is None else limit)})
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
@@ -1168,7 +1530,7 @@ class SyncRankedKeywordsResource(_SyncResource):
             'POST',
             path,
             response_model=_models.GetRankedKeywordsResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -1183,7 +1545,7 @@ class SyncAuditResource(_SyncResource):
     ) -> _models.GetAuditResponse:
         """On-page SEO audit for a URL"""
         path = '/v1/audit/'
-        query = None
+        query_params = None
         body = _models.GetAuditBody.model_validate(
             _provided({'url': url})
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
@@ -1191,7 +1553,7 @@ class SyncAuditResource(_SyncResource):
             'POST',
             path,
             response_model=_models.GetAuditResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -1212,7 +1574,7 @@ class SyncMentionsResource(_SyncResource):
     ) -> _models.GetMentionsResponse:
         """Real AI answers that mention a brand"""
         path = '/v1/mentions/'
-        query = None
+        query_params = None
         body = _models.GetMentionsBody.model_validate(
             _provided({'brand': brand, 'domain': (UNSET if domain is None else domain), 'platform': (UNSET if platform is None else platform), 'location': (UNSET if location is None else location), 'language': (UNSET if language is None else language), 'scope': (UNSET if scope is None else scope), 'limit': (UNSET if limit is None else limit)})
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
@@ -1220,7 +1582,7 @@ class SyncMentionsResource(_SyncResource):
             'POST',
             path,
             response_model=_models.GetMentionsResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -1238,7 +1600,7 @@ class SyncMentionsResource(_SyncResource):
     ) -> _models.GetMentionsHistoryResponse:
         """Month-by-month AI mention history for a brand"""
         path = '/v1/mentions/history'
-        query = None
+        query_params = None
         body = _models.GetMentionsHistoryBody.model_validate(
             _provided({'brand': brand, 'domain': (UNSET if domain is None else domain), 'platform': (UNSET if platform is None else platform), 'location': (UNSET if location is None else location), 'language': (UNSET if language is None else language), 'scope': (UNSET if scope is None else scope)})
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
@@ -1246,7 +1608,7 @@ class SyncMentionsResource(_SyncResource):
             'POST',
             path,
             response_model=_models.GetMentionsHistoryResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -1268,7 +1630,7 @@ class SyncCitationsResource(_SyncResource):
     ) -> _models.GetCitationsResponse:
         """Pages and domains AI models cite about a brand"""
         path = '/v1/citations/'
-        query = None
+        query_params = None
         body = _models.GetCitationsBody.model_validate(
             _provided({'brand': brand, 'domain': (UNSET if domain is None else domain), 'group_by': (UNSET if group_by is None else group_by), 'platform': (UNSET if platform is None else platform), 'location': (UNSET if location is None else location), 'language': (UNSET if language is None else language), 'scope': (UNSET if scope is None else scope), 'limit': (UNSET if limit is None else limit)})
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
@@ -1276,7 +1638,7 @@ class SyncCitationsResource(_SyncResource):
             'POST',
             path,
             response_model=_models.GetCitationsResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -1294,7 +1656,7 @@ class SyncCompetitorsResource(_SyncResource):
     ) -> _models.GetCompetitorsResponse:
         """SERP competitors for a set of keywords"""
         path = '/v1/competitors/'
-        query = None
+        query_params = None
         body = _models.GetCompetitorsBody.model_validate(
             _provided({'keywords': keywords, 'location': (UNSET if location is None else location), 'language': (UNSET if language is None else language), 'limit': (UNSET if limit is None else limit)})
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
@@ -1302,7 +1664,7 @@ class SyncCompetitorsResource(_SyncResource):
             'POST',
             path,
             response_model=_models.GetCompetitorsResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -1326,6 +1688,10 @@ class SyncTrackeeResources(_SyncResource):
         return SyncBacklinksResource(self._transport)
 
     @cached_property
+    def brand_discoveries(self) -> SyncBrandDiscoveriesResource:
+        return SyncBrandDiscoveriesResource(self._transport)
+
+    @cached_property
     def brands(self) -> SyncBrandsResource:
         return SyncBrandsResource(self._transport)
 
@@ -1344,6 +1710,10 @@ class SyncTrackeeResources(_SyncResource):
     @cached_property
     def health(self) -> SyncHealthResource:
         return SyncHealthResource(self._transport)
+
+    @cached_property
+    def integrations(self) -> SyncIntegrationsResource:
+        return SyncIntegrationsResource(self._transport)
 
     @cached_property
     def keyword_ideas(self) -> SyncKeywordIdeasResource:
@@ -1410,13 +1780,13 @@ class AsyncHealthResource(_AsyncResource):
     ) -> _models.HealthCheckResponse:
         """Health check"""
         path = '/v1/health'
-        query = None
+        query_params = None
         body = None
         return await self._transport.request(
             'GET',
             path,
             response_model=_models.HealthCheckResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -1428,13 +1798,13 @@ class AsyncHealthResource(_AsyncResource):
     ) -> _models.HealthCheckAuthResponse:
         """Verify that the provided access key is valid"""
         path = '/v1/health/auth'
-        query = None
+        query_params = None
         body = None
         return await self._transport.request(
             'GET',
             path,
             response_model=_models.HealthCheckAuthResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -1451,7 +1821,7 @@ class AsyncUsageResource(_AsyncResource):
     ) -> _models.GetUsageResponse:
         """Get credit usage"""
         path = '/v1/usage/'
-        query = _models.GetUsageQuery.model_validate(
+        query_params = _models.GetUsageQuery.model_validate(
             _provided({'from': (UNSET if from_ is None else from_), 'to': (UNSET if to is None else to), 'days': (UNSET if days is None else days)})
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
         body = None
@@ -1459,7 +1829,7 @@ class AsyncUsageResource(_AsyncResource):
             'GET',
             path,
             response_model=_models.GetUsageResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -1478,13 +1848,13 @@ class AsyncBrandsPromptsResource(_AsyncResource):
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
         path = '/v1/brands/{id}/prompts'
         path = path.replace('{id}', quote(str(path_values['id']), safe=''))
-        query = None
+        query_params = None
         body = None
         return await self._transport.request(
             'GET',
             path,
             response_model=_models.GetBrandPromptsResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -1502,7 +1872,7 @@ class AsyncBrandsPromptsResource(_AsyncResource):
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
         path = '/v1/brands/{id}/prompts'
         path = path.replace('{id}', quote(str(path_values['id']), safe=''))
-        query = None
+        query_params = None
         body = _models.SetBrandPromptsBody.model_validate(
             _provided({'prompts': prompts})
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
@@ -1510,7 +1880,7 @@ class AsyncBrandsPromptsResource(_AsyncResource):
             'PUT',
             path,
             response_model=_models.SetBrandPromptsResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -1529,13 +1899,13 @@ class AsyncBrandsCompetitorsResource(_AsyncResource):
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
         path = '/v1/brands/{id}/competitors'
         path = path.replace('{id}', quote(str(path_values['id']), safe=''))
-        query = None
+        query_params = None
         body = None
         return await self._transport.request(
             'GET',
             path,
             response_model=_models.GetBrandCompetitorsResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -1553,7 +1923,7 @@ class AsyncBrandsCompetitorsResource(_AsyncResource):
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
         path = '/v1/brands/{id}/competitors'
         path = path.replace('{id}', quote(str(path_values['id']), safe=''))
-        query = None
+        query_params = None
         body = _models.SetBrandCompetitorsBody.model_validate(
             _provided({'competitors': competitors})
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
@@ -1561,7 +1931,7 @@ class AsyncBrandsCompetitorsResource(_AsyncResource):
             'PUT',
             path,
             response_model=_models.SetBrandCompetitorsResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -1580,13 +1950,13 @@ class AsyncBrandsKeywordsResource(_AsyncResource):
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
         path = '/v1/brands/{id}/keywords'
         path = path.replace('{id}', quote(str(path_values['id']), safe=''))
-        query = None
+        query_params = None
         body = None
         return await self._transport.request(
             'GET',
             path,
             response_model=_models.GetBrandKeywordsResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -1604,7 +1974,7 @@ class AsyncBrandsKeywordsResource(_AsyncResource):
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
         path = '/v1/brands/{id}/keywords'
         path = path.replace('{id}', quote(str(path_values['id']), safe=''))
-        query = None
+        query_params = None
         body = _models.SetBrandKeywordsBody.model_validate(
             _provided({'keywords': keywords})
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
@@ -1612,7 +1982,7 @@ class AsyncBrandsKeywordsResource(_AsyncResource):
             'PUT',
             path,
             response_model=_models.SetBrandKeywordsResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -1635,7 +2005,7 @@ class AsyncBrandsResource(_AsyncResource):
     ) -> _models.CreateBrandResponse:
         """Create a brand to track"""
         path = '/v1/brands/'
-        query = None
+        query_params = None
         body = _models.CreateBrandBody.model_validate(
             _provided({'name': name, 'domain': (UNSET if domain is None else domain), 'aliases': (UNSET if aliases is None else aliases), 'category': (UNSET if category is None else category), 'location': (UNSET if location is None else location), 'engines': (UNSET if engines is None else engines), 'prompts': (UNSET if prompts is None else prompts), 'competitors': (UNSET if competitors is None else competitors), 'keywords': (UNSET if keywords is None else keywords)})
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
@@ -1643,7 +2013,7 @@ class AsyncBrandsResource(_AsyncResource):
             'POST',
             path,
             response_model=_models.CreateBrandResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -1660,13 +2030,13 @@ class AsyncBrandsResource(_AsyncResource):
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
         path = '/v1/brands/{id}'
         path = path.replace('{id}', quote(str(path_values['id']), safe=''))
-        query = None
+        query_params = None
         body = None
         return await self._transport.request(
             'DELETE',
             path,
             response_model=_models.DeleteBrandResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -1683,13 +2053,13 @@ class AsyncBrandsResource(_AsyncResource):
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
         path = '/v1/brands/{id}'
         path = path.replace('{id}', quote(str(path_values['id']), safe=''))
-        query = None
+        query_params = None
         body = None
         return await self._transport.request(
             'GET',
             path,
             response_model=_models.GetBrandResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -1701,13 +2071,13 @@ class AsyncBrandsResource(_AsyncResource):
     ) -> _models.ListBrandsResponse:
         """List tracked brands"""
         path = '/v1/brands/'
-        query = None
+        query_params = None
         body = None
         return await self._transport.request(
             'GET',
             path,
             response_model=_models.ListBrandsResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -1727,7 +2097,7 @@ class AsyncBrandsResource(_AsyncResource):
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
         path = '/v1/brands/{id}/overview'
         path = path.replace('{id}', quote(str(path_values['id']), safe=''))
-        query = _models.GetBrandOverviewQuery.model_validate(
+        query_params = _models.GetBrandOverviewQuery.model_validate(
             _provided({'engine': (UNSET if engine is None else engine), 'from': (UNSET if from_ is None else from_), 'to': (UNSET if to is None else to)})
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
         body = None
@@ -1735,7 +2105,7 @@ class AsyncBrandsResource(_AsyncResource):
             'GET',
             path,
             response_model=_models.GetBrandOverviewResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -1755,7 +2125,7 @@ class AsyncBrandsResource(_AsyncResource):
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
         path = '/v1/brands/{id}/timeline'
         path = path.replace('{id}', quote(str(path_values['id']), safe=''))
-        query = _models.GetBrandTimelineQuery.model_validate(
+        query_params = _models.GetBrandTimelineQuery.model_validate(
             _provided({'engine': (UNSET if engine is None else engine), 'from': (UNSET if from_ is None else from_), 'to': (UNSET if to is None else to)})
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
         body = None
@@ -1763,7 +2133,7 @@ class AsyncBrandsResource(_AsyncResource):
             'GET',
             path,
             response_model=_models.GetBrandTimelineResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -1789,7 +2159,7 @@ class AsyncBrandsResource(_AsyncResource):
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
         path = '/v1/brands/{id}'
         path = path.replace('{id}', quote(str(path_values['id']), safe=''))
-        query = None
+        query_params = None
         body = _models.UpdateBrandBody.model_validate(
             _provided({'name': (UNSET if name is None else name), 'domain': (UNSET if domain is None else domain), 'aliases': (UNSET if aliases is None else aliases), 'category': (UNSET if category is None else category), 'location': (UNSET if location is None else location), 'engines': (UNSET if engines is None else engines), 'prompts': (UNSET if prompts is None else prompts), 'competitors': (UNSET if competitors is None else competitors), 'keywords': (UNSET if keywords is None else keywords)})
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
@@ -1797,7 +2167,7 @@ class AsyncBrandsResource(_AsyncResource):
             'PATCH',
             path,
             response_model=_models.UpdateBrandResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -1815,6 +2185,363 @@ class AsyncBrandsResource(_AsyncResource):
         return AsyncBrandsPromptsResource(self._transport)
 
 
+class AsyncBrandDiscoveriesResource(_AsyncResource):
+    async def create(
+        self,
+        brand_id: str,
+        *,
+        max_prompts: int | None = None,
+        max_competitors: int | None = None,
+        _request_options: RequestOptions | None = None,
+    ) -> _models.CreateBrandDiscoveryResponse:
+        """Discover starter prompts for a saved brand"""
+        path = '/v1/brand-discoveries/'
+        query_params = None
+        body = _models.CreateBrandDiscoveryBody.model_validate(
+            _provided({'brand_id': brand_id, 'max_prompts': (UNSET if max_prompts is None else max_prompts), 'max_competitors': (UNSET if max_competitors is None else max_competitors)})
+        ).model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(
+            'POST',
+            path,
+            response_model=_models.CreateBrandDiscoveryResponse,
+            query=query_params,
+            body=body,
+            options=_request_options,
+        )
+
+    async def get(
+        self,
+        id: str,
+        *,
+        _request_options: RequestOptions | None = None,
+    ) -> _models.GetBrandDiscoveryResponse:
+        """Get brand discovery status and suggestions"""
+        path_values = _models.GetBrandDiscoveryPath.model_validate(
+            _provided({'id': id})
+        ).model_dump(mode="json", by_alias=True, exclude_unset=True)
+        path = '/v1/brand-discoveries/{id}'
+        path = path.replace('{id}', quote(str(path_values['id']), safe=''))
+        query_params = None
+        body = None
+        return await self._transport.request(
+            'GET',
+            path,
+            response_model=_models.GetBrandDiscoveryResponse,
+            query=query_params,
+            body=body,
+            options=_request_options,
+        )
+
+
+class AsyncIntegrationsGa4Resource(_AsyncResource):
+    async def list_properties(
+        self,
+        id: str,
+        *,
+        _request_options: RequestOptions | None = None,
+    ) -> _models.ListGa4PropertiesResponse:
+        """List GA4 properties the connected account can access"""
+        path_values = _models.ListGa4PropertiesPath.model_validate(
+            _provided({'id': id})
+        ).model_dump(mode="json", by_alias=True, exclude_unset=True)
+        path = '/v1/integrations/{id}/ga4/properties'
+        path = path.replace('{id}', quote(str(path_values['id']), safe=''))
+        query_params = None
+        body = None
+        return await self._transport.request(
+            'GET',
+            path,
+            response_model=_models.ListGa4PropertiesResponse,
+            query=query_params,
+            body=body,
+            options=_request_options,
+        )
+
+    async def traffic(
+        self,
+        id: str,
+        *,
+        start_date: str | None = None,
+        end_date: str | None = None,
+        _request_options: RequestOptions | None = None,
+    ) -> _models.GetGa4AiTrafficResponse:
+        """AI-assistant traffic from GA4"""
+        path_values = _models.GetGa4AiTrafficPath.model_validate(
+            _provided({'id': id})
+        ).model_dump(mode="json", by_alias=True, exclude_unset=True)
+        path = '/v1/integrations/{id}/ga4/traffic'
+        path = path.replace('{id}', quote(str(path_values['id']), safe=''))
+        query_params = _models.GetGa4AiTrafficQuery.model_validate(
+            _provided({'startDate': (UNSET if start_date is None else start_date), 'endDate': (UNSET if end_date is None else end_date)})
+        ).model_dump(mode="json", by_alias=True, exclude_unset=True)
+        body = None
+        return await self._transport.request(
+            'GET',
+            path,
+            response_model=_models.GetGa4AiTrafficResponse,
+            query=query_params,
+            body=body,
+            options=_request_options,
+        )
+
+
+class AsyncIntegrationsGscResource(_AsyncResource):
+    async def list_sitemaps(
+        self,
+        id: str,
+        *,
+        _request_options: RequestOptions | None = None,
+    ) -> _models.ListGscSitemapsResponse:
+        """List Search Console sitemaps + indexing status for the brand"""
+        path_values = _models.ListGscSitemapsPath.model_validate(
+            _provided({'id': id})
+        ).model_dump(mode="json", by_alias=True, exclude_unset=True)
+        path = '/v1/integrations/{id}/gsc/sitemaps'
+        path = path.replace('{id}', quote(str(path_values['id']), safe=''))
+        query_params = None
+        body = None
+        return await self._transport.request(
+            'GET',
+            path,
+            response_model=_models.ListGscSitemapsResponse,
+            query=query_params,
+            body=body,
+            options=_request_options,
+        )
+
+    async def list_sites(
+        self,
+        id: str,
+        *,
+        _request_options: RequestOptions | None = None,
+    ) -> _models.ListGscSitesResponse:
+        """List Search Console sites the connected account can access"""
+        path_values = _models.ListGscSitesPath.model_validate(
+            _provided({'id': id})
+        ).model_dump(mode="json", by_alias=True, exclude_unset=True)
+        path = '/v1/integrations/{id}/gsc/sites'
+        path = path.replace('{id}', quote(str(path_values['id']), safe=''))
+        query_params = None
+        body = None
+        return await self._transport.request(
+            'GET',
+            path,
+            response_model=_models.ListGscSitesResponse,
+            query=query_params,
+            body=body,
+            options=_request_options,
+        )
+
+    async def queries(
+        self,
+        id: str,
+        *,
+        start_date: str | None = None,
+        end_date: str | None = None,
+        segment: _models.GetGscQueriesSegment | str | None = None,
+        _request_options: RequestOptions | None = None,
+    ) -> _models.GetGscQueriesResponse:
+        """Search Console queries next to your brand"""
+        path_values = _models.GetGscQueriesPath.model_validate(
+            _provided({'id': id})
+        ).model_dump(mode="json", by_alias=True, exclude_unset=True)
+        path = '/v1/integrations/{id}/gsc/queries'
+        path = path.replace('{id}', quote(str(path_values['id']), safe=''))
+        query_params = _models.GetGscQueriesQuery.model_validate(
+            _provided({'startDate': (UNSET if start_date is None else start_date), 'endDate': (UNSET if end_date is None else end_date), 'segment': (UNSET if segment is None else segment)})
+        ).model_dump(mode="json", by_alias=True, exclude_unset=True)
+        body = None
+        return await self._transport.request(
+            'GET',
+            path,
+            response_model=_models.GetGscQueriesResponse,
+            query=query_params,
+            body=body,
+            options=_request_options,
+        )
+
+    async def track_as_keyword(
+        self,
+        id: str,
+        query: str,
+        *,
+        _request_options: RequestOptions | None = None,
+    ) -> _models.TrackQueryAsKeywordResponse:
+        """Track a Search Console query as a brand keyword"""
+        path_values = _models.TrackQueryAsKeywordPath.model_validate(
+            _provided({'id': id})
+        ).model_dump(mode="json", by_alias=True, exclude_unset=True)
+        path = '/v1/integrations/{id}/gsc/track-as-keyword'
+        path = path.replace('{id}', quote(str(path_values['id']), safe=''))
+        query_params = None
+        body = _models.TrackQueryAsKeywordBody.model_validate(
+            _provided({'query': query})
+        ).model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(
+            'POST',
+            path,
+            response_model=_models.TrackQueryAsKeywordResponse,
+            query=query_params,
+            body=body,
+            options=_request_options,
+        )
+
+    async def track_as_prompt(
+        self,
+        id: str,
+        query: str,
+        *,
+        _request_options: RequestOptions | None = None,
+    ) -> _models.TrackQueryAsPromptResponse:
+        """Track a Search Console query as a brand prompt"""
+        path_values = _models.TrackQueryAsPromptPath.model_validate(
+            _provided({'id': id})
+        ).model_dump(mode="json", by_alias=True, exclude_unset=True)
+        path = '/v1/integrations/{id}/gsc/track-as-prompt'
+        path = path.replace('{id}', quote(str(path_values['id']), safe=''))
+        query_params = None
+        body = _models.TrackQueryAsPromptBody.model_validate(
+            _provided({'query': query})
+        ).model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(
+            'POST',
+            path,
+            response_model=_models.TrackQueryAsPromptResponse,
+            query=query_params,
+            body=body,
+            options=_request_options,
+        )
+
+
+class AsyncIntegrationsResource(_AsyncResource):
+    async def create_connect_link(
+        self,
+        brand_id: str,
+        *,
+        external_customer_ref: str | None = None,
+        return_to: str | None = None,
+        services: Sequence[_models.CreateIntegrationConnectLinkServices | str] | None = None,
+        _request_options: RequestOptions | None = None,
+    ) -> _models.CreateIntegrationConnectLinkResponse:
+        """Create a hosted Google connect link for a brand"""
+        path = '/v1/integrations/connect-link'
+        query_params = None
+        body = _models.CreateIntegrationConnectLinkBody.model_validate(
+            _provided({'brandId': brand_id, 'externalCustomerRef': (UNSET if external_customer_ref is None else external_customer_ref), 'returnTo': (UNSET if return_to is None else return_to), 'services': (UNSET if services is None else services)})
+        ).model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(
+            'POST',
+            path,
+            response_model=_models.CreateIntegrationConnectLinkResponse,
+            query=query_params,
+            body=body,
+            options=_request_options,
+        )
+
+    async def delete(
+        self,
+        id: str,
+        *,
+        _request_options: RequestOptions | None = None,
+    ) -> _models.DeleteIntegrationResponse:
+        """Disconnect an integration"""
+        path_values = _models.DeleteIntegrationPath.model_validate(
+            _provided({'id': id})
+        ).model_dump(mode="json", by_alias=True, exclude_unset=True)
+        path = '/v1/integrations/{id}'
+        path = path.replace('{id}', quote(str(path_values['id']), safe=''))
+        query_params = None
+        body = None
+        return await self._transport.request(
+            'DELETE',
+            path,
+            response_model=_models.DeleteIntegrationResponse,
+            query=query_params,
+            body=body,
+            options=_request_options,
+        )
+
+    async def get(
+        self,
+        id: str,
+        *,
+        _request_options: RequestOptions | None = None,
+    ) -> _models.GetIntegrationResponse:
+        """Get an integration"""
+        path_values = _models.GetIntegrationPath.model_validate(
+            _provided({'id': id})
+        ).model_dump(mode="json", by_alias=True, exclude_unset=True)
+        path = '/v1/integrations/{id}'
+        path = path.replace('{id}', quote(str(path_values['id']), safe=''))
+        query_params = None
+        body = None
+        return await self._transport.request(
+            'GET',
+            path,
+            response_model=_models.GetIntegrationResponse,
+            query=query_params,
+            body=body,
+            options=_request_options,
+        )
+
+    async def list(
+        self,
+        *,
+        brand_id: str | None = None,
+        _request_options: RequestOptions | None = None,
+    ) -> _models.ListIntegrationsResponse:
+        """List connected integrations"""
+        path = '/v1/integrations/'
+        query_params = _models.ListIntegrationsQuery.model_validate(
+            _provided({'brandId': (UNSET if brand_id is None else brand_id)})
+        ).model_dump(mode="json", by_alias=True, exclude_unset=True)
+        body = None
+        return await self._transport.request(
+            'GET',
+            path,
+            response_model=_models.ListIntegrationsResponse,
+            query=query_params,
+            body=body,
+            options=_request_options,
+        )
+
+    async def update(
+        self,
+        id: str,
+        *,
+        ga4_property_id: str | None = None,
+        ga4_property_name: str | None = None,
+        gsc_site_url: str | None = None,
+        _request_options: RequestOptions | None = None,
+    ) -> _models.UpdateIntegrationResponse:
+        """Select the GA4 property and/or GSC site to use"""
+        path_values = _models.UpdateIntegrationPath.model_validate(
+            _provided({'id': id})
+        ).model_dump(mode="json", by_alias=True, exclude_unset=True)
+        path = '/v1/integrations/{id}'
+        path = path.replace('{id}', quote(str(path_values['id']), safe=''))
+        query_params = None
+        body = _models.UpdateIntegrationBody.model_validate(
+            _provided({'ga4PropertyId': (UNSET if ga4_property_id is None else ga4_property_id), 'ga4PropertyName': (UNSET if ga4_property_name is None else ga4_property_name), 'gscSiteUrl': (UNSET if gsc_site_url is None else gsc_site_url)})
+        ).model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(
+            'PATCH',
+            path,
+            response_model=_models.UpdateIntegrationResponse,
+            query=query_params,
+            body=body,
+            options=_request_options,
+        )
+
+    @cached_property
+    def ga4(self) -> AsyncIntegrationsGa4Resource:
+        return AsyncIntegrationsGa4Resource(self._transport)
+
+    @cached_property
+    def gsc(self) -> AsyncIntegrationsGscResource:
+        return AsyncIntegrationsGscResource(self._transport)
+
+
 class AsyncRankResource(_AsyncResource):
     async def get(
         self,
@@ -1828,7 +2555,7 @@ class AsyncRankResource(_AsyncResource):
     ) -> _models.GetRankResponse:
         """Google rank and AI Overview presence for a keyword"""
         path = '/v1/rank/'
-        query = None
+        query_params = None
         body = _models.GetRankBody.model_validate(
             _provided({'keyword': keyword, 'domain': (UNSET if domain is None else domain), 'brandId': (UNSET if brand_id is None else brand_id), 'location': (UNSET if location is None else location), 'device': (UNSET if device is None else device)})
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
@@ -1836,7 +2563,7 @@ class AsyncRankResource(_AsyncResource):
             'POST',
             path,
             response_model=_models.GetRankResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -1854,7 +2581,7 @@ class AsyncKeywordsResource(_AsyncResource):
     ) -> _models.GetKeywordsResponse:
         """Search volume and metrics for a list of keywords"""
         path = '/v1/keywords/'
-        query = None
+        query_params = None
         body = _models.GetKeywordsBody.model_validate(
             _provided({'keywords': (UNSET if keywords is None else keywords), 'brandId': (UNSET if brand_id is None else brand_id), 'location': (UNSET if location is None else location), 'language': (UNSET if language is None else language)})
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
@@ -1862,7 +2589,7 @@ class AsyncKeywordsResource(_AsyncResource):
             'POST',
             path,
             response_model=_models.GetKeywordsResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -1881,7 +2608,7 @@ class AsyncKeywordIdeasResource(_AsyncResource):
     ) -> _models.GetKeywordIdeasResponse:
         """Related keyword ideas for a seed keyword"""
         path = '/v1/keyword-ideas/'
-        query = None
+        query_params = None
         body = _models.GetKeywordIdeasBody.model_validate(
             _provided({'keyword': keyword, 'mode': (UNSET if mode is None else mode), 'location': (UNSET if location is None else location), 'language': (UNSET if language is None else language), 'limit': (UNSET if limit is None else limit)})
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
@@ -1889,7 +2616,7 @@ class AsyncKeywordIdeasResource(_AsyncResource):
             'POST',
             path,
             response_model=_models.GetKeywordIdeasResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -1906,7 +2633,7 @@ class AsyncAiKeywordVolumeResource(_AsyncResource):
     ) -> _models.GetAiKeywordVolumeResponse:
         """AI search volume for a list of keywords"""
         path = '/v1/ai-keyword-volume/'
-        query = None
+        query_params = None
         body = _models.GetAiKeywordVolumeBody.model_validate(
             _provided({'keywords': keywords, 'location': (UNSET if location is None else location), 'language': (UNSET if language is None else language)})
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
@@ -1914,7 +2641,7 @@ class AsyncAiKeywordVolumeResource(_AsyncResource):
             'POST',
             path,
             response_model=_models.GetAiKeywordVolumeResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -1936,7 +2663,7 @@ class AsyncVisibilityResource(_AsyncResource):
     ) -> _models.GetVisibilityResponse:
         """Check whether AI models mention a brand for a prompt"""
         path = '/v1/visibility/'
-        query = None
+        query_params = None
         body = _models.GetVisibilityBody.model_validate(
             _provided({'brand': brand, 'prompt': prompt, 'engines': (UNSET if engines is None else engines), 'web_search': (UNSET if web_search is None else web_search), 'competitors': (UNSET if competitors is None else competitors), 'sentiment': (UNSET if sentiment is None else sentiment), 'brandId': (UNSET if brand_id is None else brand_id), 'models': (UNSET if models is None else models)})
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
@@ -1944,7 +2671,7 @@ class AsyncVisibilityResource(_AsyncResource):
             'POST',
             path,
             response_model=_models.GetVisibilityResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -1962,7 +2689,7 @@ class AsyncPromptsResource(_AsyncResource):
     ) -> _models.RunPromptResponse:
         """Run a prompt across AI models and get their answers"""
         path = '/v1/prompts/run'
-        query = None
+        query_params = None
         body = _models.RunPromptBody.model_validate(
             _provided({'prompt': prompt, 'engines': (UNSET if engines is None else engines), 'web_search': (UNSET if web_search is None else web_search), 'models': (UNSET if models is None else models)})
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
@@ -1970,7 +2697,7 @@ class AsyncPromptsResource(_AsyncResource):
             'POST',
             path,
             response_model=_models.RunPromptResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -1984,13 +2711,13 @@ class AsyncModelsResource(_AsyncResource):
     ) -> _models.ListModelsResponse:
         """List the AI models available per engine"""
         path = '/v1/models/'
-        query = None
+        query_params = None
         body = None
         return await self._transport.request(
             'GET',
             path,
             response_model=_models.ListModelsResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -2012,7 +2739,7 @@ class AsyncSnapshotsResource(_AsyncResource):
     ) -> _models.QuerySnapshotsResponse:
         """Query stored visibility snapshots"""
         path = '/v1/snapshots/'
-        query = _models.QuerySnapshotsQuery.model_validate(
+        query_params = _models.QuerySnapshotsQuery.model_validate(
             _provided({'brand_id': (UNSET if brand_id is None else brand_id), 'engine': (UNSET if engine is None else engine), 'prompt': (UNSET if prompt is None else prompt), 'mentioned': (UNSET if mentioned is None else mentioned), 'from': (UNSET if from_ is None else from_), 'to': (UNSET if to is None else to), 'limit': (UNSET if limit is None else limit), 'offset': (UNSET if offset is None else offset)})
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
         body = None
@@ -2020,7 +2747,7 @@ class AsyncSnapshotsResource(_AsyncResource):
             'GET',
             path,
             response_model=_models.QuerySnapshotsResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -2030,9 +2757,12 @@ class AsyncTrackersResource(_AsyncResource):
     async def create(
         self,
         brand_id: str,
-        interval_minutes: int,
         *,
         name: str | None = None,
+        interval_minutes: int | None = None,
+        cron_expression: str | None = None,
+        timezone: str | None = None,
+        run_now: bool | None = None,
         enabled: bool | None = None,
         prompts: Sequence[str] | None = None,
         engines: Sequence[_models.CreateTrackerEngines | str] | None = None,
@@ -2042,15 +2772,15 @@ class AsyncTrackersResource(_AsyncResource):
     ) -> _models.CreateTrackerResponse:
         """Schedule a recurring visibility scan for a brand"""
         path = '/v1/trackers/'
-        query = None
+        query_params = None
         body = _models.CreateTrackerBody.model_validate(
-            _provided({'brandId': brand_id, 'name': (UNSET if name is None else name), 'intervalMinutes': interval_minutes, 'enabled': (UNSET if enabled is None else enabled), 'prompts': (UNSET if prompts is None else prompts), 'engines': (UNSET if engines is None else engines), 'models': (UNSET if models is None else models), 'captureSentiment': (UNSET if capture_sentiment is None else capture_sentiment)})
+            _provided({'brandId': brand_id, 'name': (UNSET if name is None else name), 'intervalMinutes': (UNSET if interval_minutes is None else interval_minutes), 'cronExpression': (UNSET if cron_expression is None else cron_expression), 'timezone': (UNSET if timezone is None else timezone), 'runNow': (UNSET if run_now is None else run_now), 'enabled': (UNSET if enabled is None else enabled), 'prompts': (UNSET if prompts is None else prompts), 'engines': (UNSET if engines is None else engines), 'models': (UNSET if models is None else models), 'captureSentiment': (UNSET if capture_sentiment is None else capture_sentiment)})
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(
             'POST',
             path,
             response_model=_models.CreateTrackerResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -2067,13 +2797,13 @@ class AsyncTrackersResource(_AsyncResource):
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
         path = '/v1/trackers/{id}'
         path = path.replace('{id}', quote(str(path_values['id']), safe=''))
-        query = None
+        query_params = None
         body = None
         return await self._transport.request(
             'DELETE',
             path,
             response_model=_models.DeleteTrackerResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -2090,13 +2820,13 @@ class AsyncTrackersResource(_AsyncResource):
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
         path = '/v1/trackers/{id}'
         path = path.replace('{id}', quote(str(path_values['id']), safe=''))
-        query = None
+        query_params = None
         body = None
         return await self._transport.request(
             'GET',
             path,
             response_model=_models.GetTrackerResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -2108,13 +2838,13 @@ class AsyncTrackersResource(_AsyncResource):
     ) -> _models.ListTrackersResponse:
         """List scheduled trackers"""
         path = '/v1/trackers/'
-        query = None
+        query_params = None
         body = None
         return await self._transport.request(
             'GET',
             path,
             response_model=_models.ListTrackersResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -2131,13 +2861,13 @@ class AsyncTrackersResource(_AsyncResource):
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
         path = '/v1/trackers/{id}/run'
         path = path.replace('{id}', quote(str(path_values['id']), safe=''))
-        query = None
+        query_params = None
         body = None
         return await self._transport.request(
             'POST',
             path,
             response_model=_models.RunTrackerResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -2146,8 +2876,10 @@ class AsyncTrackersResource(_AsyncResource):
         self,
         id: str,
         *,
-        name: str | None = None,
+        name: str | None | Unset = UNSET,
         interval_minutes: int | None = None,
+        cron_expression: str | None | Unset = UNSET,
+        timezone: str | None = None,
         enabled: bool | None = None,
         prompts: Sequence[str] | None = None,
         engines: Sequence[_models.UpdateTrackerEngines | str] | None = None,
@@ -2161,15 +2893,15 @@ class AsyncTrackersResource(_AsyncResource):
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
         path = '/v1/trackers/{id}'
         path = path.replace('{id}', quote(str(path_values['id']), safe=''))
-        query = None
+        query_params = None
         body = _models.UpdateTrackerBody.model_validate(
-            _provided({'name': (UNSET if name is None else name), 'intervalMinutes': (UNSET if interval_minutes is None else interval_minutes), 'enabled': (UNSET if enabled is None else enabled), 'prompts': (UNSET if prompts is None else prompts), 'engines': (UNSET if engines is None else engines), 'models': (UNSET if models is None else models), 'captureSentiment': (UNSET if capture_sentiment is None else capture_sentiment)})
+            _provided({'name': name, 'intervalMinutes': (UNSET if interval_minutes is None else interval_minutes), 'cronExpression': cron_expression, 'timezone': (UNSET if timezone is None else timezone), 'enabled': (UNSET if enabled is None else enabled), 'prompts': (UNSET if prompts is None else prompts), 'engines': (UNSET if engines is None else engines), 'models': (UNSET if models is None else models), 'captureSentiment': (UNSET if capture_sentiment is None else capture_sentiment)})
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(
             'PATCH',
             path,
             response_model=_models.UpdateTrackerResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -2192,7 +2924,7 @@ class AsyncScansResource(_AsyncResource):
     ) -> _models.CreateScanResponse:
         """Start a bulk AI visibility scan"""
         path = '/v1/scans/'
-        query = None
+        query_params = None
         body = _models.CreateScanBody.model_validate(
             _provided({'brand': brand, 'domain': (UNSET if domain is None else domain), 'prompts': prompts, 'engines': (UNSET if engines is None else engines), 'competitors': (UNSET if competitors is None else competitors), 'sentiment': (UNSET if sentiment is None else sentiment), 'web_search': (UNSET if web_search is None else web_search), 'brandId': (UNSET if brand_id is None else brand_id), 'models': (UNSET if models is None else models)})
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
@@ -2200,7 +2932,7 @@ class AsyncScansResource(_AsyncResource):
             'POST',
             path,
             response_model=_models.CreateScanResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -2217,13 +2949,13 @@ class AsyncScansResource(_AsyncResource):
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
         path = '/v1/scans/{id}'
         path = path.replace('{id}', quote(str(path_values['id']), safe=''))
-        query = None
+        query_params = None
         body = None
         return await self._transport.request(
             'GET',
             path,
             response_model=_models.GetScanResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -2237,7 +2969,7 @@ class AsyncScansResource(_AsyncResource):
     ) -> _models.ListScansResponse:
         """List recent scans"""
         path = '/v1/scans/'
-        query = _models.ListScansQuery.model_validate(
+        query_params = _models.ListScansQuery.model_validate(
             _provided({'limit': (UNSET if limit is None else limit), 'offset': (UNSET if offset is None else offset)})
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
         body = None
@@ -2245,7 +2977,7 @@ class AsyncScansResource(_AsyncResource):
             'GET',
             path,
             response_model=_models.ListScansResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -2265,7 +2997,7 @@ class AsyncAlertsResource(_AsyncResource):
     ) -> _models.GetAlertsResponse:
         """Visibility change alerts from your trackers"""
         path = '/v1/alerts/'
-        query = _models.GetAlertsQuery.model_validate(
+        query_params = _models.GetAlertsQuery.model_validate(
             _provided({'brand_id': (UNSET if brand_id is None else brand_id), 'type': (UNSET if type is None else type), 'from': (UNSET if from_ is None else from_), 'to': (UNSET if to is None else to), 'limit': (UNSET if limit is None else limit), 'offset': (UNSET if offset is None else offset)})
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
         body = None
@@ -2273,7 +3005,7 @@ class AsyncAlertsResource(_AsyncResource):
             'GET',
             path,
             response_model=_models.GetAlertsResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -2290,7 +3022,7 @@ class AsyncRecommendationsResource(_AsyncResource):
     ) -> _models.GetRecommendationsResponse:
         """Actionable recommendations to improve AI visibility"""
         path = '/v1/recommendations/'
-        query = None
+        query_params = None
         body = _models.GetRecommendationsBody.model_validate(
             _provided({'brandId': brand_id, 'from': (UNSET if from_ is None else from_), 'to': (UNSET if to is None else to)})
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
@@ -2298,7 +3030,7 @@ class AsyncRecommendationsResource(_AsyncResource):
             'POST',
             path,
             response_model=_models.GetRecommendationsResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -2318,7 +3050,7 @@ class AsyncNotificationsResource(_AsyncResource):
     ) -> _models.CreateNotificationResponse:
         """Create a notification subscription"""
         path = '/v1/notifications/'
-        query = None
+        query_params = None
         body = _models.CreateNotificationBody.model_validate(
             _provided({'channel': channel, 'enabled': (UNSET if enabled is None else enabled), 'eventTypes': (UNSET if event_types is None else event_types), 'brandId': brand_id, 'emailRecipients': (UNSET if email_recipients is None else email_recipients), 'webhookUrl': webhook_url})
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
@@ -2326,7 +3058,7 @@ class AsyncNotificationsResource(_AsyncResource):
             'POST',
             path,
             response_model=_models.CreateNotificationResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -2343,13 +3075,13 @@ class AsyncNotificationsResource(_AsyncResource):
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
         path = '/v1/notifications/{id}'
         path = path.replace('{id}', quote(str(path_values['id']), safe=''))
-        query = None
+        query_params = None
         body = None
         return await self._transport.request(
             'DELETE',
             path,
             response_model=_models.DeleteNotificationResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -2366,13 +3098,13 @@ class AsyncNotificationsResource(_AsyncResource):
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
         path = '/v1/notifications/{id}'
         path = path.replace('{id}', quote(str(path_values['id']), safe=''))
-        query = None
+        query_params = None
         body = None
         return await self._transport.request(
             'GET',
             path,
             response_model=_models.GetNotificationResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -2384,13 +3116,13 @@ class AsyncNotificationsResource(_AsyncResource):
     ) -> _models.ListNotificationsResponse:
         """List notification subscriptions"""
         path = '/v1/notifications/'
-        query = None
+        query_params = None
         body = None
         return await self._transport.request(
             'GET',
             path,
             response_model=_models.ListNotificationsResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -2407,13 +3139,13 @@ class AsyncNotificationsResource(_AsyncResource):
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
         path = '/v1/notifications/{id}/rotate-secret'
         path = path.replace('{id}', quote(str(path_values['id']), safe=''))
-        query = None
+        query_params = None
         body = None
         return await self._transport.request(
             'POST',
             path,
             response_model=_models.RotateNotificationSecretResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -2430,13 +3162,13 @@ class AsyncNotificationsResource(_AsyncResource):
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
         path = '/v1/notifications/{id}/test'
         path = path.replace('{id}', quote(str(path_values['id']), safe=''))
-        query = None
+        query_params = None
         body = None
         return await self._transport.request(
             'POST',
             path,
             response_model=_models.TestNotificationResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -2458,7 +3190,7 @@ class AsyncNotificationsResource(_AsyncResource):
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
         path = '/v1/notifications/{id}'
         path = path.replace('{id}', quote(str(path_values['id']), safe=''))
-        query = None
+        query_params = None
         body = _models.UpdateNotificationBody.model_validate(
             _provided({'enabled': (UNSET if enabled is None else enabled), 'eventTypes': (UNSET if event_types is None else event_types), 'brandId': brand_id, 'emailRecipients': (UNSET if email_recipients is None else email_recipients), 'webhookUrl': webhook_url})
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
@@ -2466,7 +3198,7 @@ class AsyncNotificationsResource(_AsyncResource):
             'PATCH',
             path,
             response_model=_models.UpdateNotificationResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -2482,7 +3214,7 @@ class AsyncBacklinksResource(_AsyncResource):
     ) -> _models.GetBacklinksResponse:
         """Backlink profile summary for a domain"""
         path = '/v1/backlinks/'
-        query = None
+        query_params = None
         body = _models.GetBacklinksBody.model_validate(
             _provided({'target': target, 'include_subdomains': (UNSET if include_subdomains is None else include_subdomains)})
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
@@ -2490,7 +3222,7 @@ class AsyncBacklinksResource(_AsyncResource):
             'POST',
             path,
             response_model=_models.GetBacklinksResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -2508,7 +3240,7 @@ class AsyncDomainOverviewResource(_AsyncResource):
     ) -> _models.GetDomainOverviewResponse:
         """Organic search overview for a domain"""
         path = '/v1/domain-overview/'
-        query = None
+        query_params = None
         body = _models.GetDomainOverviewBody.model_validate(
             _provided({'domain': (UNSET if domain is None else domain), 'brandId': (UNSET if brand_id is None else brand_id), 'location': (UNSET if location is None else location), 'language': (UNSET if language is None else language)})
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
@@ -2516,7 +3248,7 @@ class AsyncDomainOverviewResource(_AsyncResource):
             'POST',
             path,
             response_model=_models.GetDomainOverviewResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -2535,7 +3267,7 @@ class AsyncRankedKeywordsResource(_AsyncResource):
     ) -> _models.GetRankedKeywordsResponse:
         """Keywords a domain ranks for in Google"""
         path = '/v1/ranked-keywords/'
-        query = None
+        query_params = None
         body = _models.GetRankedKeywordsBody.model_validate(
             _provided({'domain': (UNSET if domain is None else domain), 'brandId': (UNSET if brand_id is None else brand_id), 'location': (UNSET if location is None else location), 'language': (UNSET if language is None else language), 'limit': (UNSET if limit is None else limit)})
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
@@ -2543,7 +3275,7 @@ class AsyncRankedKeywordsResource(_AsyncResource):
             'POST',
             path,
             response_model=_models.GetRankedKeywordsResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -2558,7 +3290,7 @@ class AsyncAuditResource(_AsyncResource):
     ) -> _models.GetAuditResponse:
         """On-page SEO audit for a URL"""
         path = '/v1/audit/'
-        query = None
+        query_params = None
         body = _models.GetAuditBody.model_validate(
             _provided({'url': url})
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
@@ -2566,7 +3298,7 @@ class AsyncAuditResource(_AsyncResource):
             'POST',
             path,
             response_model=_models.GetAuditResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -2587,7 +3319,7 @@ class AsyncMentionsResource(_AsyncResource):
     ) -> _models.GetMentionsResponse:
         """Real AI answers that mention a brand"""
         path = '/v1/mentions/'
-        query = None
+        query_params = None
         body = _models.GetMentionsBody.model_validate(
             _provided({'brand': brand, 'domain': (UNSET if domain is None else domain), 'platform': (UNSET if platform is None else platform), 'location': (UNSET if location is None else location), 'language': (UNSET if language is None else language), 'scope': (UNSET if scope is None else scope), 'limit': (UNSET if limit is None else limit)})
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
@@ -2595,7 +3327,7 @@ class AsyncMentionsResource(_AsyncResource):
             'POST',
             path,
             response_model=_models.GetMentionsResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -2613,7 +3345,7 @@ class AsyncMentionsResource(_AsyncResource):
     ) -> _models.GetMentionsHistoryResponse:
         """Month-by-month AI mention history for a brand"""
         path = '/v1/mentions/history'
-        query = None
+        query_params = None
         body = _models.GetMentionsHistoryBody.model_validate(
             _provided({'brand': brand, 'domain': (UNSET if domain is None else domain), 'platform': (UNSET if platform is None else platform), 'location': (UNSET if location is None else location), 'language': (UNSET if language is None else language), 'scope': (UNSET if scope is None else scope)})
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
@@ -2621,7 +3353,7 @@ class AsyncMentionsResource(_AsyncResource):
             'POST',
             path,
             response_model=_models.GetMentionsHistoryResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -2643,7 +3375,7 @@ class AsyncCitationsResource(_AsyncResource):
     ) -> _models.GetCitationsResponse:
         """Pages and domains AI models cite about a brand"""
         path = '/v1/citations/'
-        query = None
+        query_params = None
         body = _models.GetCitationsBody.model_validate(
             _provided({'brand': brand, 'domain': (UNSET if domain is None else domain), 'group_by': (UNSET if group_by is None else group_by), 'platform': (UNSET if platform is None else platform), 'location': (UNSET if location is None else location), 'language': (UNSET if language is None else language), 'scope': (UNSET if scope is None else scope), 'limit': (UNSET if limit is None else limit)})
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
@@ -2651,7 +3383,7 @@ class AsyncCitationsResource(_AsyncResource):
             'POST',
             path,
             response_model=_models.GetCitationsResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -2669,7 +3401,7 @@ class AsyncCompetitorsResource(_AsyncResource):
     ) -> _models.GetCompetitorsResponse:
         """SERP competitors for a set of keywords"""
         path = '/v1/competitors/'
-        query = None
+        query_params = None
         body = _models.GetCompetitorsBody.model_validate(
             _provided({'keywords': keywords, 'location': (UNSET if location is None else location), 'language': (UNSET if language is None else language), 'limit': (UNSET if limit is None else limit)})
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
@@ -2677,7 +3409,7 @@ class AsyncCompetitorsResource(_AsyncResource):
             'POST',
             path,
             response_model=_models.GetCompetitorsResponse,
-            query=query,
+            query=query_params,
             body=body,
             options=_request_options,
         )
@@ -2701,6 +3433,10 @@ class AsyncTrackeeResources(_AsyncResource):
         return AsyncBacklinksResource(self._transport)
 
     @cached_property
+    def brand_discoveries(self) -> AsyncBrandDiscoveriesResource:
+        return AsyncBrandDiscoveriesResource(self._transport)
+
+    @cached_property
     def brands(self) -> AsyncBrandsResource:
         return AsyncBrandsResource(self._transport)
 
@@ -2719,6 +3455,10 @@ class AsyncTrackeeResources(_AsyncResource):
     @cached_property
     def health(self) -> AsyncHealthResource:
         return AsyncHealthResource(self._transport)
+
+    @cached_property
+    def integrations(self) -> AsyncIntegrationsResource:
+        return AsyncIntegrationsResource(self._transport)
 
     @cached_property
     def keyword_ideas(self) -> AsyncKeywordIdeasResource:

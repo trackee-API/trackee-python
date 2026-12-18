@@ -263,6 +263,16 @@ async def test_nullable_fields_and_model_overrides(asynchronous: bool) -> None:
             {"brand_id": "id", "interval_minutes": 60, "capture_sentiment": False},
         ),
         (client.brands.timeline, {"id": "id", "from_": "2026-09-01"}),
+        (
+            client.trackers.create,
+            {
+                "brand_id": "id",
+                "cron_expression": "0 9 * * *",
+                "engines": ["grok"],
+                "run_now": True,
+            },
+        ),
+        (client.integrations.gsc.queries, {"id": "site", "segment": "climbing"}),
     ]
     for method, kwargs in calls:
         with pytest.raises(APIResponseValidationError):
@@ -284,6 +294,13 @@ async def test_nullable_fields_and_model_overrides(asynchronous: bool) -> None:
         "captureSentiment": False,
     }
     assert requests[4].url.params["from"] == "2026-09-01"
+    assert json.loads(requests[5].content) == {
+        "brandId": "id",
+        "cronExpression": "0 9 * * *",
+        "engines": ["grok"],
+        "runNow": True,
+    }
+    assert requests[6].url.params["segment"] == "climbing"
     if asynchronous:
         await raw.aclose()
     else:

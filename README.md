@@ -41,11 +41,15 @@ asyncio.run(main())
 
 ## Resources
 
-All 50 operations in the checked-in Trackee contract are available. Resource names match the Node SDK using Python snake_case:
+All 64 operations in the checked-in Trackee contract are available. Resource names match the Node SDK using Python snake_case:
 
 - `health.check()`, `health.verify_access_key()`, `usage.get()`
 - `brands.create()`, `list()`, `get()`, `update()`, `delete()`, `timeline()`, `overview()`
 - `brands.prompts.get()` / `set()`, `brands.competitors.get()` / `set()`, `brands.keywords.get()` / `set()`
+- `brand_discoveries.create()`, `get()`
+- `integrations.create_connect_link()`, `list()`, `get()`, `update()`, `delete()`
+- `integrations.ga4.list_properties()`, `traffic()`
+- `integrations.gsc.list_sites()`, `queries()`, `track_as_prompt()`, `track_as_keyword()`, `list_sitemaps()`
 - `trackers.create()`, `list()`, `get()`, `update()`, `delete()`, `run()`
 - `scans.create()`, `list()`, `get()`
 - `notifications.create()`, `list()`, `get()`, `update()`, `delete()`, `rotate_secret()`, `test()`
