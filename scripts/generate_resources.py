@@ -35,6 +35,20 @@ OPERATION_PATHS: dict[str, tuple[str, ...]] = {
     "setBrandKeywords": ("brands", "keywords", "set"),
     "getBrandTimeline": ("brands", "timeline"),
     "getBrandOverview": ("brands", "overview"),
+    "createBrandDiscovery": ("brand_discoveries", "create"),
+    "getBrandDiscovery": ("brand_discoveries", "get"),
+    "createIntegrationConnectLink": ("integrations", "create_connect_link"),
+    "listIntegrations": ("integrations", "list"),
+    "getIntegration": ("integrations", "get"),
+    "deleteIntegration": ("integrations", "delete"),
+    "updateIntegration": ("integrations", "update"),
+    "listGa4Properties": ("integrations", "ga4", "list_properties"),
+    "listGscSites": ("integrations", "gsc", "list_sites"),
+    "getGa4AiTraffic": ("integrations", "ga4", "traffic"),
+    "getGscQueries": ("integrations", "gsc", "queries"),
+    "trackQueryAsPrompt": ("integrations", "gsc", "track_as_prompt"),
+    "trackQueryAsKeyword": ("integrations", "gsc", "track_as_keyword"),
+    "listGscSitemaps": ("integrations", "gsc", "list_sitemaps"),
     "getRank": ("rank", "get"),
     "getKeywords": ("keywords", "get"),
     "getKeywordIdeas": ("keyword_ideas", "get"),
@@ -383,13 +397,13 @@ def emit_method(operation: Operation, *, asynchronous: bool) -> list[str]:
     if operation.query_model:
         lines.extend(
             [
-                f"        query = _models.{operation.query_model}.model_validate(",
+                f"        query_params = _models.{operation.query_model}.model_validate(",
                 f"            {dict_literal(operation.parameters, 'query')}",
                 '        ).model_dump(mode="json", by_alias=True, exclude_unset=True)',
             ]
         )
     else:
-        lines.append("        query = None")
+        lines.append("        query_params = None")
 
     if operation.body_model:
         lines.extend(
@@ -409,7 +423,7 @@ def emit_method(operation: Operation, *, asynchronous: bool) -> list[str]:
             f"            {operation.method!r},",
             "            path,",
             f"            response_model={response_model},",
-            "            query=query,",
+            "            query=query_params,",
             "            body=body,",
             "            options=_request_options,",
             "        )",

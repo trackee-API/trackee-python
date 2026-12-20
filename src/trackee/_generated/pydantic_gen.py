@@ -123,6 +123,7 @@ class CreateBrandEngines(str, Enum):
     CLAUDE = "claude"
     GEMINI = "gemini"
     PERPLEXITY = "perplexity"
+    GROK = "grok"
 
 
 class CreateBrandBody(BaseModel):
@@ -219,6 +220,7 @@ class UpdateBrandEngines(str, Enum):
     CLAUDE = "claude"
     GEMINI = "gemini"
     PERPLEXITY = "perplexity"
+    GROK = "grok"
 
 
 class UpdateBrandBody(BaseModel):
@@ -408,6 +410,7 @@ class GetBrandTimelineEngine(str, Enum):
     CLAUDE = "claude"
     GEMINI = "gemini"
     PERPLEXITY = "perplexity"
+    GROK = "grok"
 
 
 class GetBrandTimelineQuery(BaseModel):
@@ -458,6 +461,7 @@ class GetBrandOverviewEngine(str, Enum):
     CLAUDE = "claude"
     GEMINI = "gemini"
     PERPLEXITY = "perplexity"
+    GROK = "grok"
 
 
 class GetBrandOverviewQuery(BaseModel):
@@ -509,6 +513,653 @@ class GetBrandOverviewResponse(BaseModel):
 
     success: GetBrandOverviewSuccess
     data: GetBrandOverviewData
+
+
+class CreateBrandDiscoveryBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    brand_id: Annotated[str, Field(min_length=1)]
+    max_prompts: Optional[Annotated[int, Field(ge=5, le=30)]] = 10
+    max_competitors: Optional[Annotated[int, Field(ge=3, le=15)]] = 10
+
+
+class CreateBrandDiscoverySuccess(Enum):
+    TRUE = True
+
+
+class CreateBrandDiscoveryCredits(BaseModel):
+    charged: int
+    remaining: int
+
+
+class CreateBrandDiscoveryDataStatus(str, Enum):
+    PENDING = "pending"
+    RUNNING = "running"
+    COMPLETED = "completed"
+    FAILED = "failed"
+
+
+class CreateBrandDiscoveryDataProfileProvenance(str, Enum):
+    WEBSITE = "website"
+    BRAND_PROFILE = "brand_profile"
+
+
+class CreateBrandDiscoveryDataProfile(BaseModel):
+    category: str
+    summary: str
+    audiences: list[str]
+    capabilities: list[str]
+    problems: list[str]
+    provenance: CreateBrandDiscoveryDataProfileProvenance
+
+
+class CreateBrandDiscoveryDataPromptsIntent(str, Enum):
+    CATEGORY = "category"
+    RECOMMENDATION = "recommendation"
+    COMPARISON = "comparison"
+    ALTERNATIVES = "alternatives"
+    PROBLEM = "problem"
+    PRICING = "pricing"
+    TRUST = "trust"
+
+
+class CreateBrandDiscoveryDataPromptsProvenance(str, Enum):
+    SEO_DATA = "seo_data"
+    GENERATED = "generated"
+
+
+class CreateBrandDiscoveryDataPrompts(BaseModel):
+    text: str
+    topic: str
+    intent: CreateBrandDiscoveryDataPromptsIntent
+    provenance: CreateBrandDiscoveryDataPromptsProvenance
+    confidence: Optional[float] = None
+    reason_codes: list[str]
+
+
+class CreateBrandDiscoveryDataCompetitorsType(str, Enum):
+    DIRECT = "direct"
+    INDIRECT = "indirect"
+    PUBLISHER = "publisher"
+    PLATFORM = "platform"
+    OTHER = "other"
+
+
+class CreateBrandDiscoveryDataCompetitorsProvenance(str, Enum):
+    SEO_DATA = "seo_data"
+    GENERATED = "generated"
+
+
+class CreateBrandDiscoveryDataCompetitors(BaseModel):
+    name: str
+    domain: Optional[str] = None
+    type: CreateBrandDiscoveryDataCompetitorsType
+    provenance: CreateBrandDiscoveryDataCompetitorsProvenance
+    confidence: float
+    intersections: Optional[int] = None
+    reason_codes: list[str]
+
+
+class CreateBrandDiscoveryData(BaseModel):
+    id: str
+    brand_id: str = Field(..., alias="brandId")
+    status: CreateBrandDiscoveryDataStatus
+    done: bool
+    max_prompts: int = Field(..., alias="maxPrompts")
+    max_competitors: int = Field(..., alias="maxCompetitors")
+    profile: Optional[CreateBrandDiscoveryDataProfile] = None
+    prompts: list[CreateBrandDiscoveryDataPrompts]
+    competitors: list[CreateBrandDiscoveryDataCompetitors]
+    warnings: list[str]
+    error: Optional[str] = None
+    credits_charged: int = Field(..., alias="creditsCharged")
+    created_at: str = Field(..., alias="createdAt")
+    started_at: Optional[str] = Field(default=None, alias="startedAt")
+    completed_at: Optional[str] = Field(default=None, alias="completedAt")
+
+
+class CreateBrandDiscoveryResponse(BaseModel):
+    """Default Response"""
+
+    success: CreateBrandDiscoverySuccess
+    credits: CreateBrandDiscoveryCredits
+    cost: int
+    reused: bool
+    data: CreateBrandDiscoveryData
+
+
+class GetBrandDiscoveryPath(BaseModel):
+    id: str
+
+
+class GetBrandDiscoverySuccess(Enum):
+    TRUE = True
+
+
+class GetBrandDiscoveryDataStatus(str, Enum):
+    PENDING = "pending"
+    RUNNING = "running"
+    COMPLETED = "completed"
+    FAILED = "failed"
+
+
+class GetBrandDiscoveryDataProfileProvenance(str, Enum):
+    WEBSITE = "website"
+    BRAND_PROFILE = "brand_profile"
+
+
+class GetBrandDiscoveryDataProfile(BaseModel):
+    category: str
+    summary: str
+    audiences: list[str]
+    capabilities: list[str]
+    problems: list[str]
+    provenance: GetBrandDiscoveryDataProfileProvenance
+
+
+class GetBrandDiscoveryDataPromptsIntent(str, Enum):
+    CATEGORY = "category"
+    RECOMMENDATION = "recommendation"
+    COMPARISON = "comparison"
+    ALTERNATIVES = "alternatives"
+    PROBLEM = "problem"
+    PRICING = "pricing"
+    TRUST = "trust"
+
+
+class GetBrandDiscoveryDataPromptsProvenance(str, Enum):
+    SEO_DATA = "seo_data"
+    GENERATED = "generated"
+
+
+class GetBrandDiscoveryDataPrompts(BaseModel):
+    text: str
+    topic: str
+    intent: GetBrandDiscoveryDataPromptsIntent
+    provenance: GetBrandDiscoveryDataPromptsProvenance
+    confidence: Optional[float] = None
+    reason_codes: list[str]
+
+
+class GetBrandDiscoveryDataCompetitorsType(str, Enum):
+    DIRECT = "direct"
+    INDIRECT = "indirect"
+    PUBLISHER = "publisher"
+    PLATFORM = "platform"
+    OTHER = "other"
+
+
+class GetBrandDiscoveryDataCompetitorsProvenance(str, Enum):
+    SEO_DATA = "seo_data"
+    GENERATED = "generated"
+
+
+class GetBrandDiscoveryDataCompetitors(BaseModel):
+    name: str
+    domain: Optional[str] = None
+    type: GetBrandDiscoveryDataCompetitorsType
+    provenance: GetBrandDiscoveryDataCompetitorsProvenance
+    confidence: float
+    intersections: Optional[int] = None
+    reason_codes: list[str]
+
+
+class GetBrandDiscoveryData(BaseModel):
+    id: str
+    brand_id: str = Field(..., alias="brandId")
+    status: GetBrandDiscoveryDataStatus
+    done: bool
+    max_prompts: int = Field(..., alias="maxPrompts")
+    max_competitors: int = Field(..., alias="maxCompetitors")
+    profile: Optional[GetBrandDiscoveryDataProfile] = None
+    prompts: list[GetBrandDiscoveryDataPrompts]
+    competitors: list[GetBrandDiscoveryDataCompetitors]
+    warnings: list[str]
+    error: Optional[str] = None
+    credits_charged: int = Field(..., alias="creditsCharged")
+    created_at: str = Field(..., alias="createdAt")
+    started_at: Optional[str] = Field(default=None, alias="startedAt")
+    completed_at: Optional[str] = Field(default=None, alias="completedAt")
+
+
+class GetBrandDiscoveryResponse(BaseModel):
+    """Default Response"""
+
+    success: GetBrandDiscoverySuccess
+    data: GetBrandDiscoveryData
+
+
+class CreateIntegrationConnectLinkServices(str, Enum):
+    GA4 = "ga4"
+    GSC = "gsc"
+
+
+class CreateIntegrationConnectLinkBody(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    brand_id: str = Field(..., alias="brandId")
+    external_customer_ref: Optional[Annotated[str, Field(max_length=256)]] = Field(default=None, alias="externalCustomerRef")
+    return_to: Optional[Annotated[str, Field(max_length=2000)]] = Field(default=None, alias="returnTo", description="Absolute URL to send the user back to after connecting.")
+    services: Optional[Annotated[list[CreateIntegrationConnectLinkServices], Field(min_length=1, max_length=2)]] = Field(default=None, description="Which services to offer on the page. Defaults to both.")
+
+
+class CreateIntegrationConnectLinkSuccess(Enum):
+    TRUE = True
+
+
+class CreateIntegrationConnectLinkData(BaseModel):
+    url: str
+    expires_at: str = Field(..., alias="expiresAt")
+
+
+class CreateIntegrationConnectLinkResponse(BaseModel):
+    """Default Response"""
+
+    success: CreateIntegrationConnectLinkSuccess
+    data: CreateIntegrationConnectLinkData
+
+
+class ListIntegrationsQuery(BaseModel):
+    brand_id: Optional[str] = Field(default=None, alias="brandId")
+
+
+class ListIntegrationsSuccess(Enum):
+    TRUE = True
+
+
+class ListIntegrationsDataIntegrationsProvider(str, Enum):
+    GOOGLE_ANALYTICS = "google_analytics"
+    GOOGLE_SEARCH_CONSOLE = "google_search_console"
+
+
+class ListIntegrationsDataIntegrationsService(str, Enum):
+    GA4 = "ga4"
+    GSC = "gsc"
+
+
+class ListIntegrationsDataIntegrations(BaseModel):
+    id: str
+    brand_id: str = Field(..., alias="brandId")
+    provider: ListIntegrationsDataIntegrationsProvider
+    service: ListIntegrationsDataIntegrationsService
+    google_account_email: Optional[str] = Field(default=None, alias="googleAccountEmail")
+    status: str
+    granted_scopes: list[str] = Field(..., alias="grantedScopes")
+    ga4_connected: bool = Field(..., alias="ga4Connected")
+    ga4_property_id: Optional[str] = Field(default=None, alias="ga4PropertyId")
+    ga4_property_name: Optional[str] = Field(default=None, alias="ga4PropertyName")
+    gsc_connected: bool = Field(..., alias="gscConnected")
+    gsc_site_url: Optional[str] = Field(default=None, alias="gscSiteUrl")
+    needs_resource_selection: bool = Field(..., alias="needsResourceSelection")
+    external_customer_ref: Optional[str] = Field(default=None, alias="externalCustomerRef")
+    last_synced_at: Optional[str] = Field(default=None, alias="lastSyncedAt")
+    created_at: str = Field(..., alias="createdAt")
+    updated_at: str = Field(..., alias="updatedAt")
+
+
+class ListIntegrationsData(BaseModel):
+    integrations: list[ListIntegrationsDataIntegrations]
+
+
+class ListIntegrationsResponse(BaseModel):
+    """Default Response"""
+
+    success: ListIntegrationsSuccess
+    data: ListIntegrationsData
+
+
+class DeleteIntegrationPath(BaseModel):
+    id: str
+
+
+class DeleteIntegrationSuccess(Enum):
+    TRUE = True
+
+
+class DeleteIntegrationData(BaseModel):
+    id: str
+    deleted: bool
+
+
+class DeleteIntegrationResponse(BaseModel):
+    """Default Response"""
+
+    success: DeleteIntegrationSuccess
+    data: DeleteIntegrationData
+
+
+class GetIntegrationPath(BaseModel):
+    id: str
+
+
+class GetIntegrationSuccess(Enum):
+    TRUE = True
+
+
+class GetIntegrationDataProvider(str, Enum):
+    GOOGLE_ANALYTICS = "google_analytics"
+    GOOGLE_SEARCH_CONSOLE = "google_search_console"
+
+
+class GetIntegrationDataService(str, Enum):
+    GA4 = "ga4"
+    GSC = "gsc"
+
+
+class GetIntegrationData(BaseModel):
+    id: str
+    brand_id: str = Field(..., alias="brandId")
+    provider: GetIntegrationDataProvider
+    service: GetIntegrationDataService
+    google_account_email: Optional[str] = Field(default=None, alias="googleAccountEmail")
+    status: str
+    granted_scopes: list[str] = Field(..., alias="grantedScopes")
+    ga4_connected: bool = Field(..., alias="ga4Connected")
+    ga4_property_id: Optional[str] = Field(default=None, alias="ga4PropertyId")
+    ga4_property_name: Optional[str] = Field(default=None, alias="ga4PropertyName")
+    gsc_connected: bool = Field(..., alias="gscConnected")
+    gsc_site_url: Optional[str] = Field(default=None, alias="gscSiteUrl")
+    needs_resource_selection: bool = Field(..., alias="needsResourceSelection")
+    external_customer_ref: Optional[str] = Field(default=None, alias="externalCustomerRef")
+    last_synced_at: Optional[str] = Field(default=None, alias="lastSyncedAt")
+    created_at: str = Field(..., alias="createdAt")
+    updated_at: str = Field(..., alias="updatedAt")
+
+
+class GetIntegrationResponse(BaseModel):
+    """Default Response"""
+
+    success: GetIntegrationSuccess
+    data: GetIntegrationData
+
+
+class UpdateIntegrationBody(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    ga4_property_id: Optional[str] = Field(default=None, alias="ga4PropertyId")
+    ga4_property_name: Optional[str] = Field(default=None, alias="ga4PropertyName")
+    gsc_site_url: Optional[str] = Field(default=None, alias="gscSiteUrl")
+
+
+class UpdateIntegrationPath(BaseModel):
+    id: str
+
+
+class UpdateIntegrationSuccess(Enum):
+    TRUE = True
+
+
+class UpdateIntegrationDataProvider(str, Enum):
+    GOOGLE_ANALYTICS = "google_analytics"
+    GOOGLE_SEARCH_CONSOLE = "google_search_console"
+
+
+class UpdateIntegrationDataService(str, Enum):
+    GA4 = "ga4"
+    GSC = "gsc"
+
+
+class UpdateIntegrationData(BaseModel):
+    id: str
+    brand_id: str = Field(..., alias="brandId")
+    provider: UpdateIntegrationDataProvider
+    service: UpdateIntegrationDataService
+    google_account_email: Optional[str] = Field(default=None, alias="googleAccountEmail")
+    status: str
+    granted_scopes: list[str] = Field(..., alias="grantedScopes")
+    ga4_connected: bool = Field(..., alias="ga4Connected")
+    ga4_property_id: Optional[str] = Field(default=None, alias="ga4PropertyId")
+    ga4_property_name: Optional[str] = Field(default=None, alias="ga4PropertyName")
+    gsc_connected: bool = Field(..., alias="gscConnected")
+    gsc_site_url: Optional[str] = Field(default=None, alias="gscSiteUrl")
+    needs_resource_selection: bool = Field(..., alias="needsResourceSelection")
+    external_customer_ref: Optional[str] = Field(default=None, alias="externalCustomerRef")
+    last_synced_at: Optional[str] = Field(default=None, alias="lastSyncedAt")
+    created_at: str = Field(..., alias="createdAt")
+    updated_at: str = Field(..., alias="updatedAt")
+
+
+class UpdateIntegrationResponse(BaseModel):
+    """Default Response"""
+
+    success: UpdateIntegrationSuccess
+    data: UpdateIntegrationData
+
+
+class ListGa4PropertiesPath(BaseModel):
+    id: str
+
+
+class ListGa4PropertiesSuccess(Enum):
+    TRUE = True
+
+
+class ListGa4PropertiesDataProperties(BaseModel):
+    property: str
+    display_name: str = Field(..., alias="displayName")
+    account: Optional[str] = None
+    account_name: Optional[str] = Field(default=None, alias="accountName")
+
+
+class ListGa4PropertiesData(BaseModel):
+    properties: list[ListGa4PropertiesDataProperties]
+
+
+class ListGa4PropertiesResponse(BaseModel):
+    """Default Response"""
+
+    success: ListGa4PropertiesSuccess
+    data: ListGa4PropertiesData
+
+
+class ListGscSitesPath(BaseModel):
+    id: str
+
+
+class ListGscSitesSuccess(Enum):
+    TRUE = True
+
+
+class ListGscSitesDataSites(BaseModel):
+    site_url: str = Field(..., alias="siteUrl")
+    permission_level: str = Field(..., alias="permissionLevel")
+
+
+class ListGscSitesData(BaseModel):
+    sites: list[ListGscSitesDataSites]
+
+
+class ListGscSitesResponse(BaseModel):
+    """Default Response"""
+
+    success: ListGscSitesSuccess
+    data: ListGscSitesData
+
+
+class GetGa4AiTrafficPath(BaseModel):
+    id: str
+
+
+class GetGa4AiTrafficQuery(BaseModel):
+    start_date: Optional[str] = Field(default=None, alias="startDate", description="YYYY-MM-DD (inclusive)")
+    end_date: Optional[str] = Field(default=None, alias="endDate", description="YYYY-MM-DD (inclusive)")
+
+
+class GetGa4AiTrafficSuccess(Enum):
+    TRUE = True
+
+
+class GetGa4AiTrafficDataRange(BaseModel):
+    start_date: Optional[str] = Field(default=None, alias="startDate")
+    end_date: Optional[str] = Field(default=None, alias="endDate")
+
+
+class GetGa4AiTrafficDataTotals(BaseModel):
+    sessions: Optional[int] = None
+    total_users: Optional[int] = Field(default=None, alias="totalUsers")
+    page_views: Optional[int] = Field(default=None, alias="pageViews")
+
+
+class GetGa4AiTrafficDataRows(BaseModel):
+    source: Optional[str] = None
+    channel: Optional[str] = None
+    landing_page: Optional[str] = Field(default=None, alias="landingPage")
+    sessions: Optional[int] = None
+    total_users: Optional[int] = Field(default=None, alias="totalUsers")
+    page_views: Optional[int] = Field(default=None, alias="pageViews")
+
+
+class GetGa4AiTrafficDataByLandingPage(BaseModel):
+    landing_page: Optional[str] = Field(default=None, alias="landingPage")
+    sessions: Optional[int] = None
+    total_users: Optional[int] = Field(default=None, alias="totalUsers")
+    page_views: Optional[int] = Field(default=None, alias="pageViews")
+
+
+class GetGa4AiTrafficData(BaseModel):
+    range: GetGa4AiTrafficDataRange
+    totals: GetGa4AiTrafficDataTotals
+    rows: list[GetGa4AiTrafficDataRows]
+    by_landing_page: list[GetGa4AiTrafficDataByLandingPage] = Field(..., alias="byLandingPage")
+
+
+class GetGa4AiTrafficResponse(BaseModel):
+    """Default Response"""
+
+    success: GetGa4AiTrafficSuccess
+    data: GetGa4AiTrafficData
+
+
+class GetGscQueriesPath(BaseModel):
+    id: str
+
+
+class GetGscQueriesSegment(str, Enum):
+    PAGE_TWO = "pageTwo"
+    IMPRESSIONS_NO_CLICK = "impressionsNoClick"
+    CLIMBING = "climbing"
+
+
+class GetGscQueriesQuery(BaseModel):
+    start_date: Optional[str] = Field(default=None, alias="startDate")
+    end_date: Optional[str] = Field(default=None, alias="endDate")
+    segment: Optional[GetGscQueriesSegment] = None
+
+
+class GetGscQueriesSuccess(Enum):
+    TRUE = True
+
+
+class GetGscQueriesDataRange(BaseModel):
+    start_date: Optional[str] = Field(default=None, alias="startDate")
+    end_date: Optional[str] = Field(default=None, alias="endDate")
+
+
+class GetGscQueriesDataRows(BaseModel):
+    query: Optional[str] = None
+    page: Optional[str] = None
+    clicks: Optional[float] = None
+    impressions: Optional[float] = None
+    ctr: Optional[float] = None
+    position: Optional[float] = None
+    previous_position: Optional[float] = Field(default=None, alias="previousPosition")
+    position_delta: Optional[float] = Field(default=None, alias="positionDelta")
+
+
+class GetGscQueriesData(BaseModel):
+    range: GetGscQueriesDataRange
+    segment: Optional[str] = None
+    rows: list[GetGscQueriesDataRows]
+
+
+class GetGscQueriesResponse(BaseModel):
+    """Default Response"""
+
+    success: GetGscQueriesSuccess
+    data: GetGscQueriesData
+
+
+class TrackQueryAsPromptBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    query: Annotated[str, Field(min_length=1, max_length=500)]
+
+
+class TrackQueryAsPromptPath(BaseModel):
+    id: str
+
+
+class TrackQueryAsPromptSuccess(Enum):
+    TRUE = True
+
+
+class TrackQueryAsPromptData(BaseModel):
+    brand_id: str = Field(..., alias="brandId")
+    prompts: list[str]
+
+
+class TrackQueryAsPromptResponse(BaseModel):
+    """Default Response"""
+
+    success: TrackQueryAsPromptSuccess
+    data: TrackQueryAsPromptData
+
+
+class TrackQueryAsKeywordBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    query: Annotated[str, Field(min_length=1, max_length=500)]
+
+
+class TrackQueryAsKeywordPath(BaseModel):
+    id: str
+
+
+class TrackQueryAsKeywordSuccess(Enum):
+    TRUE = True
+
+
+class TrackQueryAsKeywordData(BaseModel):
+    brand_id: str = Field(..., alias="brandId")
+    keywords: list[str]
+
+
+class TrackQueryAsKeywordResponse(BaseModel):
+    """Default Response"""
+
+    success: TrackQueryAsKeywordSuccess
+    data: TrackQueryAsKeywordData
+
+
+class ListGscSitemapsPath(BaseModel):
+    id: str
+
+
+class ListGscSitemapsSuccess(Enum):
+    TRUE = True
+
+
+class ListGscSitemapsDataSitemapsContents(BaseModel):
+    type: str
+    submitted: int
+    indexed: int
+
+
+class ListGscSitemapsDataSitemaps(BaseModel):
+    path: str
+    last_submitted: Optional[str] = Field(default=None, alias="lastSubmitted")
+    last_downloaded: Optional[str] = Field(default=None, alias="lastDownloaded")
+    is_pending: bool = Field(..., alias="isPending")
+    is_sitemaps_index: bool = Field(..., alias="isSitemapsIndex")
+    errors: int
+    warnings: int
+    contents: list[ListGscSitemapsDataSitemapsContents]
+
+
+class ListGscSitemapsData(BaseModel):
+    sitemaps: list[ListGscSitemapsDataSitemaps]
+
+
+class ListGscSitemapsResponse(BaseModel):
+    """Default Response"""
+
+    success: ListGscSitemapsSuccess
+    data: ListGscSitemapsData
 
 
 class GetRankDevice(str, Enum):
@@ -699,28 +1350,30 @@ class GetVisibilityEngines(str, Enum):
     CLAUDE = "claude"
     GEMINI = "gemini"
     PERPLEXITY = "perplexity"
+    GROK = "grok"
 
 
 class GetVisibilityModels(BaseModel):
-    """Optional per-engine model override, e.g. { "chatgpt": "gpt-4o" }. See GET /v1/models for the supported models per engine. Defaults are used for engines you omit."""
+    """Optional per-engine model override, e.g. { "chatgpt": "gpt-6.2-sol" }. See GET /v1/models for the supported models per engine. Defaults are used for engines you omit."""
 
     model_config = ConfigDict(extra="forbid")
     chatgpt: Optional[str] = None
     claude: Optional[str] = None
     gemini: Optional[str] = None
     perplexity: Optional[str] = None
+    grok: Optional[str] = None
 
 
 class GetVisibilityBody(BaseModel):
     model_config = ConfigDict(populate_by_name=True, extra="forbid")
     brand: Annotated[str, Field(min_length=1)]
-    prompt: Annotated[str, Field(min_length=1)]
+    prompt: Annotated[str, Field(min_length=1)] = Field(..., description="Grok accepts up to 500 characters per prompt.")
     engines: Optional[Annotated[list[GetVisibilityEngines], Field(min_length=1)]] = Field(default=['chatgpt'], validate_default=True)
     web_search: Optional[bool] = False
     competitors: Optional[Annotated[list[str], Field(max_length=10)]] = Field(default=None, description="Competitor names to detect alongside your brand. Enables `competitors_found` per engine and the `share_of_voice` rollup.")
     sentiment: Optional[bool] = Field(default=False, description="Classify how each engine that mentions the brand portrays it (positive/neutral/negative). Adds 1 credit per engine.")
     brand_id: Optional[str] = Field(default=None, alias="brandId", description="Optional saved brand id. When set, the result is stored as a snapshot for history and timeline queries.")
-    models: Optional[GetVisibilityModels] = Field(default=None, description='Optional per-engine model override, e.g. { "chatgpt": "gpt-4o" }. See GET /v1/models for the supported models per engine. Defaults are used for engines you omit.')
+    models: Optional[GetVisibilityModels] = Field(default=None, description='Optional per-engine model override, e.g. { "chatgpt": "gpt-6.2-sol" }. See GET /v1/models for the supported models per engine. Defaults are used for engines you omit.')
 
 
 class GetVisibilitySuccess(Enum):
@@ -752,6 +1405,7 @@ class GetVisibilityDataResults(BaseModel):
     mentioned: bool
     position: Optional[int] = None
     competitors_found: list[str]
+    competitor_candidates_found: list[str]
     sentiment: Optional[str] = None
     sources: list[str]
     answer: Optional[str] = None
@@ -778,25 +1432,27 @@ class RunPromptEngines(str, Enum):
     CHATGPT = "chatgpt"
     CLAUDE = "claude"
     GEMINI = "gemini"
+    GROK = "grok"
     PERPLEXITY = "perplexity"
 
 
 class RunPromptModels(BaseModel):
-    """Optional per-engine model override, e.g. { "chatgpt": "gpt-4o" }. See GET /v1/models for the supported models per engine."""
+    """Optional per-engine model override, e.g. { "chatgpt": "gpt-6.2-sol" }. See GET /v1/models for the supported models per engine."""
 
     model_config = ConfigDict(extra="forbid")
     chatgpt: Optional[str] = None
     claude: Optional[str] = None
     gemini: Optional[str] = None
     perplexity: Optional[str] = None
+    grok: Optional[str] = None
 
 
 class RunPromptBody(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    prompt: Annotated[str, Field(min_length=1, max_length=2000)]
+    prompt: Annotated[str, Field(min_length=1, max_length=2000)] = Field(..., description="Grok accepts up to 500 characters per prompt.")
     engines: Optional[Annotated[list[RunPromptEngines], Field(min_length=1)]] = Field(default=['chatgpt'], validate_default=True)
     web_search: Optional[bool] = False
-    models: Optional[RunPromptModels] = Field(default=None, description='Optional per-engine model override, e.g. { "chatgpt": "gpt-4o" }. See GET /v1/models for the supported models per engine.')
+    models: Optional[RunPromptModels] = Field(default=None, description='Optional per-engine model override, e.g. { "chatgpt": "gpt-6.2-sol" }. See GET /v1/models for the supported models per engine.')
 
 
 class RunPromptSuccess(Enum):
@@ -855,6 +1511,7 @@ class QuerySnapshotsEngine(str, Enum):
     CLAUDE = "claude"
     GEMINI = "gemini"
     PERPLEXITY = "perplexity"
+    GROK = "grok"
 
 
 class QuerySnapshotsQuery(BaseModel):
@@ -883,7 +1540,8 @@ class QuerySnapshotsDataSnapshots(BaseModel):
     position: Optional[int] = None
     sources_count: int
     sentiment: Optional[str] = None
-    competitors_found: Optional[list[str]] = None
+    competitors_found: list[str]
+    competitor_candidates_found: list[str]
     checked_at: str = Field(..., alias="checkedAt")
 
 
@@ -905,12 +1563,18 @@ class ListTrackersSuccess(Enum):
     TRUE = True
 
 
+class ListTrackersDataTrackersScheduleType(str, Enum):
+    INTERVAL = "interval"
+    CRON = "cron"
+
+
 class ListTrackersDataTrackersModels(BaseModel):
     model_config = ConfigDict(extra="forbid")
     chatgpt: Optional[str] = None
     claude: Optional[str] = None
     gemini: Optional[str] = None
     perplexity: Optional[str] = None
+    grok: Optional[str] = None
 
 
 class ListTrackersDataTrackers(BaseModel):
@@ -919,6 +1583,9 @@ class ListTrackersDataTrackers(BaseModel):
     brand_id: str = Field(..., alias="brandId")
     name: Optional[str] = None
     interval_minutes: int = Field(..., alias="intervalMinutes")
+    schedule_type: ListTrackersDataTrackersScheduleType = Field(..., alias="scheduleType")
+    cron_expression: Optional[str] = Field(default=None, alias="cronExpression")
+    timezone: str
     enabled: bool
     prompts: Optional[list[str]] = None
     engines: Optional[list[str]] = None
@@ -949,32 +1616,42 @@ class CreateTrackerEngines(str, Enum):
     CLAUDE = "claude"
     GEMINI = "gemini"
     PERPLEXITY = "perplexity"
+    GROK = "grok"
 
 
 class CreateTrackerModels(BaseModel):
-    """Optional per-engine model override, e.g. { "chatgpt": "gpt-4o" }. See GET /v1/models for supported models. Defaults are used for engines you omit."""
+    """Optional per-engine model override, e.g. { "chatgpt": "gpt-6.2-sol" }. See GET /v1/models for supported models. Defaults are used for engines you omit."""
 
     model_config = ConfigDict(extra="forbid")
     chatgpt: Optional[str] = None
     claude: Optional[str] = None
     gemini: Optional[str] = None
     perplexity: Optional[str] = None
+    grok: Optional[str] = None
 
 
 class CreateTrackerBody(BaseModel):
     model_config = ConfigDict(populate_by_name=True, extra="forbid")
     brand_id: Annotated[str, Field(min_length=1)] = Field(..., alias="brandId")
     name: Optional[Annotated[str, Field(min_length=1, max_length=200)]] = None
-    interval_minutes: Annotated[int, Field(ge=60)] = Field(..., alias="intervalMinutes")
+    interval_minutes: Optional[Annotated[int, Field(ge=60)]] = Field(default=None, alias="intervalMinutes", description="Recurring interval in minutes. Omit when using cronExpression. Defaults to daily (1440).")
+    cron_expression: Optional[Annotated[str, Field(min_length=1, max_length=100)]] = Field(default=None, alias="cronExpression", description='Cron schedule, for example "0 9 * * 1-5" for weekdays at 09:00. Minimum cadence is hourly.')
+    timezone: Optional[Annotated[str, Field(min_length=1, max_length=100)]] = Field(default="UTC", description='IANA timezone used by cronExpression, for example "America/New_York".')
+    run_now: Optional[bool] = Field(default=False, alias="runNow", description="Also enqueue the first scan immediately after creation.")
     enabled: Optional[bool] = True
-    prompts: Optional[list[str]] = Field(default=None, description="Override the brand's prompts for this tracker (empty = use the brand's).")
+    prompts: Optional[list[str]] = Field(default=None, description="Override the brand's prompts for this tracker (empty = use the brand's). Grok accepts up to 500 characters per prompt.")
     engines: Optional[list[CreateTrackerEngines]] = Field(default=None, description="Override the brand's engines for this tracker (empty = use the brand's).")
-    models: Optional[CreateTrackerModels] = Field(default=None, description='Optional per-engine model override, e.g. { "chatgpt": "gpt-4o" }. See GET /v1/models for supported models. Defaults are used for engines you omit.')
+    models: Optional[CreateTrackerModels] = Field(default=None, description='Optional per-engine model override, e.g. { "chatgpt": "gpt-6.2-sol" }. See GET /v1/models for supported models. Defaults are used for engines you omit.')
     capture_sentiment: Optional[bool] = Field(default=False, alias="captureSentiment", description="Classify sentiment on each run. Adds 1 credit per engine per prompt.")
 
 
 class CreateTrackerSuccess(Enum):
     TRUE = True
+
+
+class CreateTrackerDataScheduleType(str, Enum):
+    INTERVAL = "interval"
+    CRON = "cron"
 
 
 class CreateTrackerDataModels(BaseModel):
@@ -983,6 +1660,7 @@ class CreateTrackerDataModels(BaseModel):
     claude: Optional[str] = None
     gemini: Optional[str] = None
     perplexity: Optional[str] = None
+    grok: Optional[str] = None
 
 
 class CreateTrackerData(BaseModel):
@@ -991,6 +1669,9 @@ class CreateTrackerData(BaseModel):
     brand_id: str = Field(..., alias="brandId")
     name: Optional[str] = None
     interval_minutes: int = Field(..., alias="intervalMinutes")
+    schedule_type: CreateTrackerDataScheduleType = Field(..., alias="scheduleType")
+    cron_expression: Optional[str] = Field(default=None, alias="cronExpression")
+    timezone: str
     enabled: bool
     prompts: Optional[list[str]] = None
     engines: Optional[list[str]] = None
@@ -1010,6 +1691,7 @@ class CreateTrackerResponse(BaseModel):
 
     success: CreateTrackerSuccess
     data: CreateTrackerData
+    run_queued: Optional[bool] = Field(default=None, alias="runQueued")
 
 
 class DeleteTrackerPath(BaseModel):
@@ -1040,12 +1722,18 @@ class GetTrackerSuccess(Enum):
     TRUE = True
 
 
+class GetTrackerDataScheduleType(str, Enum):
+    INTERVAL = "interval"
+    CRON = "cron"
+
+
 class GetTrackerDataModels(BaseModel):
     model_config = ConfigDict(extra="forbid")
     chatgpt: Optional[str] = None
     claude: Optional[str] = None
     gemini: Optional[str] = None
     perplexity: Optional[str] = None
+    grok: Optional[str] = None
 
 
 class GetTrackerData(BaseModel):
@@ -1054,6 +1742,9 @@ class GetTrackerData(BaseModel):
     brand_id: str = Field(..., alias="brandId")
     name: Optional[str] = None
     interval_minutes: int = Field(..., alias="intervalMinutes")
+    schedule_type: GetTrackerDataScheduleType = Field(..., alias="scheduleType")
+    cron_expression: Optional[str] = Field(default=None, alias="cronExpression")
+    timezone: str
     enabled: bool
     prompts: Optional[list[str]] = None
     engines: Optional[list[str]] = None
@@ -1073,6 +1764,7 @@ class GetTrackerResponse(BaseModel):
 
     success: GetTrackerSuccess
     data: GetTrackerData
+    run_queued: Optional[bool] = Field(default=None, alias="runQueued")
 
 
 class UpdateTrackerEngines(str, Enum):
@@ -1080,26 +1772,30 @@ class UpdateTrackerEngines(str, Enum):
     CLAUDE = "claude"
     GEMINI = "gemini"
     PERPLEXITY = "perplexity"
+    GROK = "grok"
 
 
 class UpdateTrackerModels(BaseModel):
-    """Optional per-engine model override, e.g. { "chatgpt": "gpt-4o" }. See GET /v1/models for supported models. Defaults are used for engines you omit."""
+    """Optional per-engine model override, e.g. { "chatgpt": "gpt-6.2-sol" }. See GET /v1/models for supported models. Defaults are used for engines you omit."""
 
     model_config = ConfigDict(extra="forbid")
     chatgpt: Optional[str] = None
     claude: Optional[str] = None
     gemini: Optional[str] = None
     perplexity: Optional[str] = None
+    grok: Optional[str] = None
 
 
 class UpdateTrackerBody(BaseModel):
     model_config = ConfigDict(populate_by_name=True, extra="forbid")
     name: Optional[Annotated[str, Field(min_length=1, max_length=200)]] = None
     interval_minutes: Optional[Annotated[int, Field(ge=60)]] = Field(default=None, alias="intervalMinutes")
+    cron_expression: Optional[Annotated[str, Field(min_length=1, max_length=100)]] = Field(default=None, alias="cronExpression", description="Set a cron expression to switch to cron scheduling, or null to switch back to interval scheduling.")
+    timezone: Optional[Annotated[str, Field(min_length=1, max_length=100)]] = None
     enabled: Optional[bool] = None
-    prompts: Optional[list[str]] = None
+    prompts: Optional[list[str]] = Field(default=None, description="Grok accepts up to 500 characters per prompt.")
     engines: Optional[list[UpdateTrackerEngines]] = None
-    models: Optional[UpdateTrackerModels] = Field(default=None, description='Optional per-engine model override, e.g. { "chatgpt": "gpt-4o" }. See GET /v1/models for supported models. Defaults are used for engines you omit.')
+    models: Optional[UpdateTrackerModels] = Field(default=None, description='Optional per-engine model override, e.g. { "chatgpt": "gpt-6.2-sol" }. See GET /v1/models for supported models. Defaults are used for engines you omit.')
     capture_sentiment: Optional[bool] = Field(default=None, alias="captureSentiment")
 
 
@@ -1111,12 +1807,18 @@ class UpdateTrackerSuccess(Enum):
     TRUE = True
 
 
+class UpdateTrackerDataScheduleType(str, Enum):
+    INTERVAL = "interval"
+    CRON = "cron"
+
+
 class UpdateTrackerDataModels(BaseModel):
     model_config = ConfigDict(extra="forbid")
     chatgpt: Optional[str] = None
     claude: Optional[str] = None
     gemini: Optional[str] = None
     perplexity: Optional[str] = None
+    grok: Optional[str] = None
 
 
 class UpdateTrackerData(BaseModel):
@@ -1125,6 +1827,9 @@ class UpdateTrackerData(BaseModel):
     brand_id: str = Field(..., alias="brandId")
     name: Optional[str] = None
     interval_minutes: int = Field(..., alias="intervalMinutes")
+    schedule_type: UpdateTrackerDataScheduleType = Field(..., alias="scheduleType")
+    cron_expression: Optional[str] = Field(default=None, alias="cronExpression")
+    timezone: str
     enabled: bool
     prompts: Optional[list[str]] = None
     engines: Optional[list[str]] = None
@@ -1144,6 +1849,7 @@ class UpdateTrackerResponse(BaseModel):
 
     success: UpdateTrackerSuccess
     data: UpdateTrackerData
+    run_queued: Optional[bool] = Field(default=None, alias="runQueued")
 
 
 class RunTrackerPath(BaseModel):
@@ -1236,7 +1942,7 @@ class CreateScanEngines(str, Enum):
 
 
 class CreateScanModels(BaseModel):
-    """Optional per-engine model override, e.g. { "chatgpt": "gpt-4o" }. See GET /v1/models for supported models. Defaults are used for engines you omit."""
+    """Optional per-engine model override, e.g. { "chatgpt": "gpt-6.2-sol" }. See GET /v1/models for supported models. Defaults are used for engines you omit."""
 
     model_config = ConfigDict(extra="forbid")
     chatgpt: Optional[str] = None
@@ -1249,12 +1955,12 @@ class CreateScanBody(BaseModel):
     brand: Annotated[str, Field(min_length=1)]
     domain: Optional[str] = None
     prompts: Annotated[list[str], Field(min_length=1, max_length=25)]
-    engines: Optional[Annotated[list[CreateScanEngines], Field(min_length=1)]] = Field(default=['chatgpt'], description="Async-capable engines only (chatgpt, claude, gemini). Perplexity has no async mode — use /v1/visibility for it.", validate_default=True)
+    engines: Optional[Annotated[list[CreateScanEngines], Field(min_length=1)]] = Field(default=['chatgpt'], description="Async-capable engines only (chatgpt, claude, gemini). Use /v1/visibility for Perplexity or Grok.", validate_default=True)
     competitors: Optional[Annotated[list[str], Field(max_length=10)]] = None
     sentiment: Optional[bool] = False
     web_search: Optional[bool] = False
     brand_id: Optional[str] = Field(default=None, alias="brandId", description="Optional saved brand id. Completed checks are stored as snapshots for history and timeline.")
-    models: Optional[CreateScanModels] = Field(default=None, description='Optional per-engine model override, e.g. { "chatgpt": "gpt-4o" }. See GET /v1/models for supported models. Defaults are used for engines you omit.')
+    models: Optional[CreateScanModels] = Field(default=None, description='Optional per-engine model override, e.g. { "chatgpt": "gpt-6.2-sol" }. See GET /v1/models for supported models. Defaults are used for engines you omit.')
 
 
 class CreateScanSuccess(Enum):
@@ -1909,7 +2615,7 @@ class GetAuditResponse(BaseModel):
 
 
 class GetMentionsPlatform(str, Enum):
-    """Which AI surface to search. `google` = Google AI Overviews (all locales). `chat_gpt` = ChatGPT (US + English only)."""
+    """`google` = Google AI Overviews. `chat_gpt` = ChatGPT. If you provide both location and language, the pair must be supported. Omit both for US English."""
 
     GOOGLE = "google"
     CHAT_GPT = "chat_gpt"
@@ -1927,9 +2633,9 @@ class GetMentionsBody(BaseModel):
     model_config = ConfigDict(extra="forbid")
     brand: Annotated[str, Field(min_length=1)]
     domain: Optional[str] = Field(default=None, description="The brand's domain (e.g. 'polar.sh'). Strongly recommended — scopes results to answers that actually cite your site, which disambiguates common-word brand names. Without it, matching falls back to the brand name in the answer text.")
-    platform: Optional[GetMentionsPlatform] = Field(default=None, description="Which AI surface to search. `google` = Google AI Overviews (all locales). `chat_gpt` = ChatGPT (US + English only).")
-    location: Optional[str] = "United States"
-    language: Optional[str] = "English"
+    platform: Optional[GetMentionsPlatform] = Field(default=None, description="`google` = Google AI Overviews. `chat_gpt` = ChatGPT. If you provide both location and language, the pair must be supported. Omit both for US English.")
+    location: Optional[str] = Field(default=None, description="Country name. If only language is given, the first supported country is used.")
+    language: Optional[str] = Field(default=None, description="Search language. Defaults to the first supported language for the country. Answers may be in another language.")
     scope: Optional[Annotated[list[GetMentionsScope], Field(min_length=1)]] = Field(default=['answer'], description="Where in the AI response to look for the brand.", validate_default=True)
     limit: Optional[Annotated[int, Field(ge=1, le=100)]] = 20
 
@@ -1986,6 +2692,8 @@ class GetMentionsResponse(BaseModel):
 
 
 class GetMentionsHistoryPlatform(str, Enum):
+    """`google` = Google AI Overviews. `chat_gpt` = ChatGPT. If you provide both location and language, the pair must be supported. Omit both for US English."""
+
     GOOGLE = "google"
     CHAT_GPT = "chat_gpt"
 
@@ -2002,9 +2710,9 @@ class GetMentionsHistoryBody(BaseModel):
     model_config = ConfigDict(extra="forbid")
     brand: Annotated[str, Field(min_length=1)]
     domain: Optional[str] = Field(default=None, description="The brand's domain (e.g. 'polar.sh'). Strongly recommended — scopes results to answers that actually cite your site, which disambiguates common-word brand names. Without it, matching falls back to the brand name in the answer text.")
-    platform: Optional[GetMentionsHistoryPlatform] = None
-    location: Optional[str] = "United States"
-    language: Optional[str] = "English"
+    platform: Optional[GetMentionsHistoryPlatform] = Field(default=None, description="`google` = Google AI Overviews. `chat_gpt` = ChatGPT. If you provide both location and language, the pair must be supported. Omit both for US English.")
+    location: Optional[str] = Field(default=None, description="Country name. If only language is given, the first supported country is used.")
+    language: Optional[str] = Field(default=None, description="Search language. Defaults to the first supported language for the country. Answers may be in another language.")
     scope: Optional[Annotated[list[GetMentionsHistoryScope], Field(min_length=1)]] = Field(default=['answer'], validate_default=True)
 
 
@@ -2046,7 +2754,7 @@ class GetCitationsGroupBy(str, Enum):
 
 
 class GetCitationsPlatform(str, Enum):
-    """`google` = Google AI Overviews (all locales). `chat_gpt` = ChatGPT (US + English only)."""
+    """`google` = Google AI Overviews. `chat_gpt` = ChatGPT. If you provide both location and language, the pair must be supported. Omit both for US English."""
 
     GOOGLE = "google"
     CHAT_GPT = "chat_gpt"
@@ -2065,9 +2773,9 @@ class GetCitationsBody(BaseModel):
     brand: Annotated[str, Field(min_length=1)]
     domain: Optional[str] = Field(default=None, description="The brand's domain (e.g. 'polar.sh'). Strongly recommended — scopes to answers that cite your site, disambiguating common-word brand names.")
     group_by: Optional[GetCitationsGroupBy] = Field(default=None, description="Return the most-cited individual `pages` or aggregate them by `domains`.")
-    platform: Optional[GetCitationsPlatform] = Field(default=None, description="`google` = Google AI Overviews (all locales). `chat_gpt` = ChatGPT (US + English only).")
-    location: Optional[str] = "United States"
-    language: Optional[str] = "English"
+    platform: Optional[GetCitationsPlatform] = Field(default=None, description="`google` = Google AI Overviews. `chat_gpt` = ChatGPT. If you provide both location and language, the pair must be supported. Omit both for US English.")
+    location: Optional[str] = Field(default=None, description="Country name. If only language is given, the first supported country is used.")
+    language: Optional[str] = Field(default=None, description="Search language. Defaults to the first supported language for the country. Answers may be in another language.")
     scope: Optional[Annotated[list[GetCitationsScope], Field(min_length=1)]] = Field(default=['answer'], validate_default=True)
     limit: Optional[Annotated[int, Field(ge=1, le=10)]] = 10
 
