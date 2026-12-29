@@ -253,8 +253,27 @@ async def test_nullable_fields_and_model_overrides(asynchronous: bool) -> None:
     )
     client = (AsyncTrackee if asynchronous else Trackee)(api_key="test", http_client=raw)
     calls = [
-        (client.notifications.update, {"id": "a/b", "brand_id": None, "webhook_url": None}),
-        (client.notifications.update, {"id": "id", "enabled": False}),
+        (
+            client.reports.create,
+            {
+                "brand_id": "acme",
+                "prompt_texts": ["Best CRM?"],
+                "models": {"chatgpt": "gpt-6-luna"},
+                "web_engines": [],
+                "schedule": None,
+                "time": "09:00",
+                "weekday": 1,
+            },
+        ),
+        (
+            client.reports.run,
+            {
+                "brand_id": "acme",
+                "id": "b53c90b9-88f1-4b6f-8031-30c42236416a",
+                "revision": 3,
+                "request_key": "6e73e9bd-e1c6-4dff-8fce-166f1a6b2d99",
+            },
+        ),
         (
             client.visibility.get,
             {
@@ -265,11 +284,8 @@ async def test_nullable_fields_and_model_overrides(asynchronous: bool) -> None:
                 "web_search": True,
             },
         ),
-        (
-            client.trackers.create,
-            {"brand_id": "id", "interval_minutes": 60, "capture_sentiment": False},
-        ),
-        (client.brands.timeline, {"id": "id", "from_": "2026-09-01"}),
+        (client.prompts.history, {"brand_id": "acme", "include_unanswered": True}),
+        (client.answers.list, {"brand_id": "acme", "from_": "2026-09-01T00:00:00Z"}),
     ]
     for method, kwargs in calls:
         with pytest.raises(APIResponseValidationError):
@@ -277,9 +293,20 @@ async def test_nullable_fields_and_model_overrides(asynchronous: bool) -> None:
                 await method(**kwargs)
             else:
                 method(**kwargs)
-    assert json.loads(requests[0].content) == {"brandId": None, "webhookUrl": None}
-    assert requests[0].url.raw_path.endswith(b"a%2Fb")
-    assert json.loads(requests[1].content) == {"enabled": False}
+    assert json.loads(requests[0].content) == {
+        "promptTexts": ["Best CRM?"],
+        "models": {"chatgpt": "gpt-6-luna"},
+        "schedule": None,
+        "webEngines": [],
+        "time": "09:00",
+        "weekday": 1,
+    }
+    assert requests[1].url.path == "/v1/reports/b53c90b9-88f1-4b6f-8031-30c42236416a/run"
+    assert requests[1].url.params["brandId"] == "acme"
+    assert json.loads(requests[1].content) == {
+        "revision": 3,
+        "requestKey": "6e73e9bd-e1c6-4dff-8fce-166f1a6b2d99",
+    }
     assert json.loads(requests[2].content) == {
         "brand": "Acme",
         "prompt": "Best tools?",
@@ -287,12 +314,8 @@ async def test_nullable_fields_and_model_overrides(asynchronous: bool) -> None:
         "models": {"grok": "grok-4.7"},
         "web_search": True,
     }
-    assert json.loads(requests[3].content) == {
-        "brandId": "id",
-        "intervalMinutes": 60,
-        "captureSentiment": False,
-    }
-    assert requests[4].url.params["from"] == "2026-09-01"
+    assert requests[3].url.params["includeUnanswered"] == "true"
+    assert requests[4].url.params["from"] == "2026-09-01T00:00:00Z"
     if asynchronous:
         await raw.aclose()
     else:
@@ -331,12 +354,12 @@ async def test_post_retry_requires_opt_in(asynchronous, monkeypatch):
 
 
 def test_generated_constraints_and_array_defaults():
-    from trackee.types import CreateBrandBody, CreateTrackerBody, GetVisibilityBody
+    from trackee.types import CreateBrandBody, CreateReportBody, GetVisibilityBody
 
     with pytest.raises(ValidationError):
         CreateBrandBody(name="")
     with pytest.raises(ValidationError):
-        CreateTrackerBody(brand_id="id", interval_minutes=1)
+        CreateReportBody(models={}, web_engines=[], schedule="hourly", time="09:00", weekday=1)
     assert GetVisibilityBody(brand="Acme", prompt="test").model_dump(mode="json")["engines"] == [
         "chatgpt"
     ]

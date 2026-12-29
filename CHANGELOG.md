@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Breaking change. Use reports for manual and recurring checks. Removed trackers, scans, notifications, snapshots, legacy brand analytics, alerts and recommendations endpoints.
+- Added report overview, prompt history, answer filters, discovery, integrations and Content resources.
+- Updated model surcharges and billing examples. Deploy the reports API before upgrading.
+
 ## 0.2.0 — 2026-12-29
 
 - Read per-model credit surcharges from `models.list()` through `model_surcharges`.

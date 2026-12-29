@@ -51,23 +51,68 @@ Count each prompt separately for visibility checks, raw prompt runs and reports.
 
 For live checks with default models, ChatGPT, Claude, Gemini and Perplexity cost 3 credits per prompt. Adding Grok brings that to 4 (2 groups + Sonnet + Grok), or 8 with search on all five. A single Opus check costs 3 before search.
 
-Budget for all selected engines. Only successful engines count toward the final live or report charge. Bulk scans charge up front and support ChatGPT, Claude and Gemini only. Two prompts across those three defaults cost 4 credits, or 8 with search.
+Budget for all selected engines. Only successful engines count toward the final live or report charge.
 
-For recurring checks, use the reports API at `/v1/reports` and check `estimatedCredits` before running. Reports support ChatGPT, Claude, Gemini and Perplexity. Perplexity requires web search in reports. The SDK's legacy `trackers` methods target retired endpoints.
+## Reports
+
+Use an existing brand ID. Check for an existing report before creating one. Saving a manual report is free. Supply either unique questions or saved prompt IDs. Reports support ChatGPT, Claude, Gemini and Perplexity. Include Perplexity in the web engines whenever selected.
+
+```python
+from trackee import Trackee
+
+brand_id = "brand-id"
+with Trackee() as client:
+    saved = client.reports.create(
+        brand_id=brand_id,
+        name="CRM comparison",
+        prompt_texts=["Best CRM for small businesses?"],
+        models={"chatgpt": "gpt-6-luna"},
+        web_engines=[],
+        schedule=None,
+        time="09:00",
+        weekday=1,
+    ).data
+    print(saved.id, saved.estimated_credits)
+```
+
+After cost approval, queue one paid run. Keep the UUID and revision for any retry of that request.
+
+```python
+from uuid import uuid4
+
+report_id = str(saved.id)
+request_key = str(uuid4())
+with Trackee() as client:
+    queued = client.reports.run(
+        brand_id=brand_id,
+        id=report_id,
+        revision=saved.revision,
+        request_key=request_key,
+    )
+    run_id = str(queued.data.run_id)
+    run = client.reports.runs.get(brand_id=brand_id, id=report_id, run_id=run_id)
+    print(run.data.status)
+```
+
+Poll the run until publication. Use `client.reports.overview(brand_id=brand_id, report_id=report_id)` for history and recommendations in `data.selected.alerts` when a report is selected. Use `client.answers.list(brand_id=brand_id, run_id=run_id)` for evidence. To track a question from `client.prompts.history`, send its text and the report's current revision to `client.reports.add_prompt`.
+
+Only complete or partial runs publish results. If settlement is blocked, check the balance before retrying the charge on the same UTC day. For recurring checks, confirm the price and frequency first. Update the full configuration with its current revision, `daily` or `weekly`, local time and weekday (Sunday is 0). The optional IANA time zone defaults to UTC. Refresh after a 409.
 
 ## Resources
 
-All 50 operations in the checked-in Trackee contract are available. Resource names match the Node SDK using Python snake_case:
+All 108 operations in the checked-in Trackee contract are available. Resource names match the Node SDK using Python snake_case:
 
 - `health.check()`, `health.verify_access_key()`, `usage.get()`
-- `brands.create()`, `list()`, `get()`, `update()`, `delete()`, `timeline()`, `overview()`
+- `brands.create()`, `list()`, `get()`, `update()`, `delete()`
 - `brands.prompts.get()` / `set()`, `brands.competitors.get()` / `set()`, `brands.keywords.get()` / `set()`
-- `trackers.create()`, `list()`, `get()`, `update()`, `delete()`, `run()`
-- `scans.create()`, `list()`, `get()`
-- `notifications.create()`, `list()`, `get()`, `update()`, `delete()`, `rotate_secret()`, `test()`
+- `reports.create()`, `list()`, `get()`, `update()`, `delete()`, `add_prompt()`, `run()`, `overview()`, `retry_settlement()`
+- `reports.runs.list()`, `reports.runs.get()`, `answers.list()`, `answers.get()`
+- `prompts.history()`, `create()`, `list()`, `get()`, `update()`, `delete()`
+- `brand_discoveries.create()`, `latest()`, `get()`, `apply()`
+- `integrations` including `ga4` and `gsc`, and `content` including `plans`, `articles` and `pages`
 - `rank.get()`, `keywords.get()`, `keyword_ideas.get()`, `ai_keyword_volume.get()`
-- `visibility.get()`, `prompts.run()`, `models.list()`, `snapshots.query()`
-- `alerts.get()`, `recommendations.get()`, `backlinks.get()`, `domain_overview.get()`
+- `visibility.get()`, `prompts.run()`, `models.list()`
+- `backlinks.get()`, `domain_overview.get()`
 - `ranked_keywords.get()`, `audit.get()`, `mentions.get()`, `mentions.history()`
 - `citations.get()`, `competitors.get()`
 
@@ -80,8 +125,6 @@ with Trackee() as client:
 ```
 
 Arguments use snake_case and serialize to the API's field names. Responses are validated Pydantic v2 models. Generated request, response, and enum types are available from `trackee.types`.
-
-For nullable notification fields, omitting an argument leaves it unchanged; explicitly passing `None` sends JSON null. For example, `client.notifications.update(id="notification-id", brand_id=None)` clears its brand scope. `UNSET` is exported for callers that need to represent omission explicitly.
 
 ## Configuration and errors
 

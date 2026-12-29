@@ -7,6 +7,14 @@ export function normalizeSpec(specification) {
       value.forEach(visit);
       return;
     }
+    // Fastify also represents nullable fields as a union with a null schema.
+    const variants = value['anyOf'];
+    if (Array.isArray(variants) && variants.length === 2 && variants[1]?.type === 'null') {
+      delete value['anyOf'];
+      Object.assign(value, variants[0], { nullable: true });
+    }
+    // Pydantic cannot apply string patterns after parsing UUID and datetime objects.
+    if (['uuid', 'date-time'].includes(value.format)) delete value.pattern;
     if (Array.isArray(value.type)) {
       const types = value.type;
       const nonNull = types.filter((type) => type !== 'null');

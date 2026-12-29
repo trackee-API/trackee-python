@@ -27,6 +27,8 @@ def sample(schema):
         for part in schema["$ref"][2:].split("/"):
             value = value[part]
         return sample(value)
+    if "anyOf" in schema:
+        return sample(schema["anyOf"][0])
     if "enum" in schema:
         return schema["enum"][0]
     kind = schema.get("type")
@@ -41,6 +43,15 @@ def sample(schema):
     if kind in {"integer", "number"}:
         return max(1, schema.get("minimum", 0))
     if kind == "string":
+        if schema.get("format") == "uuid":
+            return "b53c90b9-88f1-4b6f-8031-30c42236416a"
+        pattern = schema.get("pattern", "")
+        if "{24}" in pattern:
+            return "a" * 24
+        if "2[0-3]" in pattern and "T" not in pattern:
+            return "09:00"
+        if "1[0-2]" in pattern:
+            return "2026-09"
         if schema.get("format") == "date-time":
             return "2026-09-20T00:00:00Z"
         if schema.get("format") == "date":

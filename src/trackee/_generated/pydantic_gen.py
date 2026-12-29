@@ -2,9 +2,669 @@
 
 from datetime import date as date_, datetime
 from enum import Enum
-from typing import Annotated, Any, Optional
+from typing import Annotated, Any, Optional, TypeAlias, Union
+from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, RootModel
+
+
+class ContentJobSource(str, Enum):
+    DASHBOARD = "Dashboard"
+    API = "API"
+    MCP = "MCP"
+    SCHEDULE = "Schedule"
+
+
+class ContentJobKind(str, Enum):
+    PLAN = "plan"
+    BRIEF = "brief"
+    WRITE = "write"
+    EDIT = "edit"
+    COVER = "cover"
+    CITATIONS = "citations"
+    VOICE = "voice"
+    IMAGE = "image"
+    SETUP = "setup"
+    KNOWLEDGE = "knowledge"
+
+
+class ContentJobStatus(str, Enum):
+    PENDING = "pending"
+    RUNNING = "running"
+    COMPLETED = "completed"
+    FAILED = "failed"
+
+
+class ContentJob(BaseModel):
+    """Work that runs in the background"""
+
+    id: str
+    brand_id: str = Field(..., alias="brandId")
+    user_id: Optional[str] = Field(default=None, alias="userId")
+    source: ContentJobSource
+    kind: ContentJobKind
+    target_id: str = Field(..., alias="targetId")
+    status: ContentJobStatus
+    progress: str
+    error: Optional[str] = None
+    credits_charged: float = Field(..., alias="creditsCharged")
+    charge_claimed_at: Optional[str] = Field(default=None, alias="chargeClaimedAt", description="ISO 8601 date and time")
+    result: Optional[dict[str, Any]] = None
+    started_at: Optional[str] = Field(default=None, alias="startedAt", description="ISO 8601 date and time")
+    completed_at: Optional[str] = Field(default=None, alias="completedAt", description="ISO 8601 date and time")
+    created_at: str = Field(..., alias="createdAt", description="ISO 8601 date and time")
+    updated_at: str = Field(..., alias="updatedAt", description="ISO 8601 date and time")
+
+
+class ContentArticleType(str, Enum):
+    GUIDE = "guide"
+    LIST = "list"
+    COMPARISON = "comparison"
+    LANDING = "landing"
+
+
+class ContentArticleAction(str, Enum):
+    NEW = "new"
+    UPDATE = "update"
+
+
+class ContentArticleStatus(str, Enum):
+    PLANNED = "planned"
+    BRIEFING = "briefing"
+    BRIEF_READY = "brief_ready"
+    WRITING = "writing"
+    REVIEW = "review"
+    APPROVED = "approved"
+    SCHEDULED = "scheduled"
+    PUBLISHED = "published"
+    FAILED = "failed"
+
+
+class ContentArticleApproval(BaseModel):
+    user_id: str = Field(..., alias="userId")
+    at: str = Field(..., description="ISO 8601 date and time")
+    auto: Optional[bool] = None
+
+
+class ContentArticleSchedule(BaseModel):
+    at: str = Field(..., description="ISO 8601 date and time")
+    target_id: str = Field(..., alias="targetId")
+    live: bool
+
+
+class ContentArticlePublicationsKind(str, Enum):
+    WEBHOOK = "webhook"
+    WORDPRESS = "wordpress"
+    GITHUB = "github"
+
+
+class ContentArticlePublications(BaseModel):
+    id: str
+    target_id: str = Field(..., alias="targetId")
+    kind: ContentArticlePublicationsKind
+    live: bool
+    url: Optional[str] = None
+    external_id: Optional[str] = Field(default=None, alias="externalId")
+    at: str = Field(..., description="ISO 8601 date and time")
+
+
+class ContentArticleSource(str, Enum):
+    API = "API"
+    MCP = "MCP"
+
+
+class ContentArticleBriefOutline(BaseModel):
+    heading: str
+    points: list[str]
+
+
+class ContentArticleBriefQuestions(BaseModel):
+    id: str
+    question: str
+    answer: str
+
+
+class ContentArticleBriefSources(BaseModel):
+    url: str
+    title: str
+    facts: list[str]
+    official: Optional[str] = None
+
+
+class ContentArticleBriefInternalLinks(BaseModel):
+    url: str
+    title: str
+
+
+class ContentArticleBriefSerp(BaseModel):
+    position: float
+    url: str
+    title: str
+
+
+class ContentArticleBriefAnswers(BaseModel):
+    question: str
+    engine: str
+    mentioned: bool = Field(..., description="The answer names your brand")
+    answer: str
+    sources: list[str]
+
+
+class ContentArticleBriefProducts(BaseModel):
+    name: str
+    domain: str
+
+
+class ContentArticleBrief(BaseModel):
+    angle: str
+    gap: str
+    audience: str
+    word_target: float = Field(..., alias="wordTarget")
+    outline: list[ContentArticleBriefOutline]
+    questions: list[ContentArticleBriefQuestions] = Field(..., description="Answer these for a better article")
+    sources: list[ContentArticleBriefSources]
+    internal_links: list[ContentArticleBriefInternalLinks] = Field(..., alias="internalLinks")
+    link_from: list[str] = Field(..., alias="linkFrom")
+    serp: list[ContentArticleBriefSerp]
+    answers: list[ContentArticleBriefAnswers]
+    warnings: list[str]
+    products: Optional[list[ContentArticleBriefProducts]] = None
+
+
+class ContentArticleOriginal(BaseModel):
+    title: str
+    meta_description: str = Field(..., alias="metaDescription")
+    slug: str
+    markdown: str
+
+
+class ContentArticleContent(BaseModel):
+    title: str
+    meta_description: str = Field(..., alias="metaDescription")
+    slug: str
+    markdown: str
+
+
+class ContentArticleChecksLevel(str, Enum):
+    BLOCKER = "blocker"
+    WARNING = "warning"
+
+
+class ContentArticleChecks(BaseModel):
+    level: ContentArticleChecksLevel
+    code: str
+    message: str
+
+
+class ContentArticleUnsupported(BaseModel):
+    text: str
+    reason: str
+    personal: Optional[bool] = None
+
+
+class ContentArticleDraftsChecksLevel(str, Enum):
+    BLOCKER = "blocker"
+    WARNING = "warning"
+
+
+class ContentArticleDraftsChecks(BaseModel):
+    level: ContentArticleDraftsChecksLevel
+    code: str
+    message: str
+
+
+class ContentArticleDraftsUnsupported(BaseModel):
+    text: str
+    reason: str
+    personal: Optional[bool] = None
+
+
+class ContentArticleDraftsScores(BaseModel):
+    total: float
+    usefulness: float
+    accuracy: float
+    originality: float
+    clarity: float
+    voice: Optional[float] = None
+
+
+class ContentArticleDrafts(BaseModel):
+    id: str
+    title: str
+    meta_description: str = Field(..., alias="metaDescription")
+    slug: str
+    markdown: str
+    words: float
+    checks: list[ContentArticleDraftsChecks]
+    unsupported: list[ContentArticleDraftsUnsupported]
+    scores: Optional[ContentArticleDraftsScores] = None
+    judge_notes: list[str] = Field(..., alias="judgeNotes")
+    created_at: str = Field(..., alias="createdAt", description="ISO 8601 date and time")
+
+
+class ContentArticleVersionsUnsupported(BaseModel):
+    text: str
+    reason: str
+    personal: Optional[bool] = None
+
+
+class ContentArticleVersions(BaseModel):
+    id: str
+    title: str
+    meta_description: str = Field(..., alias="metaDescription")
+    slug: str
+    markdown: str
+    at: str = Field(..., description="ISO 8601 date and time")
+    note: str
+    unsupported: Optional[list[ContentArticleVersionsUnsupported]] = None
+
+
+class ContentArticleCover(BaseModel):
+    token: str
+    alt: str
+    url: str
+
+
+class ContentArticleImages(BaseModel):
+    token: str
+    alt: str
+    url: str
+    at: str = Field(..., description="ISO 8601 date and time")
+    page: Optional[str] = None
+
+
+class ContentArticleChatFrom(str, Enum):
+    YOU = "you"
+    AI = "ai"
+
+
+class ContentArticleChatResult(BaseModel):
+    used: float
+    of: float
+
+
+class ContentArticleChat(BaseModel):
+    id: str
+    from_: ContentArticleChatFrom = Field(..., alias="from")
+    text: str
+    about: Optional[str] = None
+    proposal_id: Optional[str] = Field(default=None, alias="proposalId")
+    result: Optional[ContentArticleChatResult] = None
+    failed: Optional[bool] = None
+    at: str = Field(..., description="ISO 8601 date and time")
+
+
+ContentArticleProposalPartsChange: TypeAlias = Any
+
+
+class ContentArticleProposalParts(BaseModel):
+    change: ContentArticleProposalPartsChange
+    html: str
+
+
+class ContentArticleProposalParts_(BaseModel):
+    change: float
+    before: str
+    after: str
+
+
+class ContentArticleProposal(BaseModel):
+    id: str
+    instruction: str
+    at: str = Field(..., description="ISO 8601 date and time")
+    parts: list[Union[ContentArticleProposalParts, ContentArticleProposalParts_]]
+
+
+class ContentArticlePrices(BaseModel):
+    """Credits for the next one of each. 0 is free."""
+
+    write: float
+    edit: float
+    cover: float
+    image: float
+
+
+class ContentArticle(BaseModel):
+    id: str
+    brand_id: str = Field(..., alias="brandId")
+    plan_id: Optional[str] = Field(default=None, alias="planId")
+    type: ContentArticleType
+    action: ContentArticleAction
+    url: Optional[str] = None
+    topic: str
+    keyword: str
+    status: ContentArticleStatus
+    auto: bool = Field(..., description="Started by autopilot")
+    approval: Optional[ContentArticleApproval] = None
+    schedule: Optional[ContentArticleSchedule] = None
+    planned_for: Optional[str] = Field(default=None, alias="plannedFor", description="The day on the calendar")
+    write_at: Optional[str] = Field(default=None, alias="writeAt", description="When a planned article is written")
+    publications: list[ContentArticlePublications]
+    error: Optional[str] = None
+    created_at: str = Field(..., alias="createdAt", description="ISO 8601 date and time")
+    updated_at: str = Field(..., alias="updatedAt", description="ISO 8601 date and time")
+    idea_id: Optional[str] = Field(default=None, alias="ideaId")
+    questions: list[str]
+    notes: str
+    source: ContentArticleSource
+    brief: Optional[ContentArticleBrief] = None
+    original: Optional[ContentArticleOriginal] = None
+    original_at: Optional[str] = Field(default=None, alias="originalAt", description="ISO 8601 date and time")
+    content: Optional[ContentArticleContent] = None
+    checks: list[ContentArticleChecks]
+    unsupported: list[ContentArticleUnsupported] = Field(..., description="Sentences without a source. Check them before you publish.")
+    drafts: list[ContentArticleDrafts]
+    selected_draft_id: Optional[str] = Field(default=None, alias="selectedDraftId")
+    versions: list[ContentArticleVersions]
+    cover: Optional[ContentArticleCover] = None
+    cover_count: float = Field(..., alias="coverCount")
+    images: list[ContentArticleImages]
+    edit_count: float = Field(..., alias="editCount")
+    chat: list[ContentArticleChat]
+    proposal: Optional[ContentArticleProposal] = Field(default=None, description="Suggested changes that wait for you")
+    publishing: Optional[str] = Field(default=None, description="ISO 8601 date and time")
+    revision: str
+    words: float
+    html: str
+    sections: list[str]
+    job: Optional[ContentJob] = Field(default=None, description="The newest work on this article")
+    prices: ContentArticlePrices = Field(..., description="Credits for the next one of each. 0 is free.")
+
+
+class ContentKnowledgeFactsGroup(str, Enum):
+    PRODUCT = "product"
+    PRICES = "prices"
+    HOW = "how"
+    CUSTOMERS = "customers"
+    PROOF = "proof"
+    COMPANY = "company"
+    POLICIES = "policies"
+
+
+class ContentKnowledgeFacts(BaseModel):
+    id: str
+    group: ContentKnowledgeFactsGroup
+    text: str
+    quote: str = Field(..., description="The words on the page")
+    url: str
+    on: bool = Field(..., description="The writer uses it")
+    edited: Optional[bool] = None
+    at: str = Field(..., description="ISO 8601 date and time")
+
+
+class ContentKnowledgePages(BaseModel):
+    url: str
+    title: str
+    facts: float
+
+
+class ContentKnowledge(BaseModel):
+    facts: list[ContentKnowledgeFacts]
+    pages: list[ContentKnowledgePages]
+    read_at: Optional[str] = Field(default=None, alias="readAt", description="ISO 8601 date and time")
+    next_read_at: Optional[str] = Field(default=None, alias="nextReadAt", description="ISO 8601 date and time")
+    job: Optional[ContentJob] = None
+
+
+class ContentPlanSearch(str, Enum):
+    ALTERNATIVES = "alternatives"
+    VERSUS = "versus"
+    BEST = "best"
+    PRICING = "pricing"
+    INTEGRATIONS = "integrations"
+    USE_CASES = "use_cases"
+
+
+class ContentPlanStatus(str, Enum):
+    RUNNING = "running"
+    READY = "ready"
+    FAILED = "failed"
+
+
+class ContentPlanIdeasAction(str, Enum):
+    NEW = "new"
+    UPDATE = "update"
+
+
+class ContentPlanIdeasType(str, Enum):
+    GUIDE = "guide"
+    LIST = "list"
+    COMPARISON = "comparison"
+    LANDING = "landing"
+
+
+class ContentPlanIdeasStatus(str, Enum):
+    SUGGESTED = "suggested"
+    ACCEPTED = "accepted"
+    DISMISSED = "dismissed"
+
+
+class ContentPlanIdeas(BaseModel):
+    id: str
+    title: str
+    action: ContentPlanIdeasAction
+    url: Optional[str] = None
+    type: ContentPlanIdeasType
+    keyword: str
+    volume: Optional[float] = Field(default=None, description="Google searches a month")
+    difficulty: Optional[float] = Field(default=None, description="0 is easy, 100 is hard")
+    questions: list[str]
+    why: str
+    evidence: list[str]
+    status: ContentPlanIdeasStatus
+    reason: Optional[str] = None
+    article_id: Optional[str] = Field(default=None, alias="articleId")
+
+
+class ContentPlanRejected(BaseModel):
+    topic: str
+    reason: str
+
+
+class ContentPlanResearchAnswers(BaseModel):
+    question: str
+    engine: str
+    mentioned: bool = Field(..., description="The answer names your brand")
+    answer: str
+    sources: list[str]
+
+
+class ContentPlanResearchTopDomains(BaseModel):
+    domain: str
+    count: float
+
+
+class ContentPlanResearchNamedBrands(BaseModel):
+    name: str
+    count: float
+
+
+class ContentPlanResearch(BaseModel):
+    answers: list[ContentPlanResearchAnswers]
+    top_domains: list[ContentPlanResearchTopDomains] = Field(..., alias="topDomains")
+    named_brands: list[ContentPlanResearchNamedBrands] = Field(..., alias="namedBrands")
+    ranked_keywords: float = Field(..., alias="rankedKeywords")
+    site_pages: float = Field(..., alias="sitePages")
+    warnings: list[str]
+
+
+class ContentPlan(BaseModel):
+    id: str
+    brand_id: str = Field(..., alias="brandId")
+    focus: str
+    search: ContentPlanSearch
+    status: ContentPlanStatus
+    ideas: list[ContentPlanIdeas]
+    rejected: list[ContentPlanRejected]
+    research: Optional[ContentPlanResearch] = None
+    created_at: str = Field(..., alias="createdAt", description="ISO 8601 date and time")
+    updated_at: str = Field(..., alias="updatedAt", description="ISO 8601 date and time")
+    job: Optional[ContentJob] = None
+
+
+class ContentSettingsKnowledge(BaseModel):
+    id: str
+    title: str
+    text: str
+    style: Optional[bool] = None
+
+
+class ContentSettingsArticleLength(str, Enum):
+    AUTO = "auto"
+    SHORT = "short"
+    MEDIUM = "medium"
+    LONG = "long"
+
+
+class ContentSettingsArticle(BaseModel):
+    instructions: str
+    length: ContentSettingsArticleLength
+    links: float
+    faq: bool
+    first_person: bool = Field(..., alias="firstPerson")
+    competitors: bool
+    screenshots: bool
+
+
+class ContentSettingsAutopilot(BaseModel):
+    enabled: bool
+    articles_per_month: float = Field(..., alias="articlesPerMonth")
+    next_run_at: Optional[str] = Field(default=None, alias="nextRunAt", description="ISO 8601 date and time")
+
+
+class ContentSettingsAutoPublish(BaseModel):
+    target_id: str = Field(..., alias="targetId")
+    user_id: str = Field(..., alias="userId")
+    at: str = Field(..., description="ISO 8601 date and time")
+
+
+class ContentSettings(BaseModel):
+    voice: str
+    language: str
+    avoid: list[str]
+    facts: list[str]
+    private_notes: list[str] = Field(..., alias="privateNotes")
+    cover_style: str = Field(..., alias="coverStyle")
+    cover_reference: str = Field(..., alias="coverReference")
+    call_to_action: str = Field(..., alias="callToAction")
+    blocked_sites: list[str] = Field(..., alias="blockedSites")
+    search_brands: list[str] = Field(..., alias="searchBrands")
+    knowledge: list[ContentSettingsKnowledge]
+    article: ContentSettingsArticle
+    autopilot: ContentSettingsAutopilot
+    auto_publish: Optional[ContentSettingsAutoPublish] = Field(default=None, alias="autoPublish")
+    emails: bool
+    email_recipients: list[str] = Field(..., alias="emailRecipients", description="Who gets the emails. Emails stay off until someone is chosen")
+    setup_hidden: bool = Field(..., alias="setupHidden")
+
+
+class WatchedPageHealth(BaseModel):
+    at: str = Field(..., description="ISO 8601 date and time")
+    ok: bool
+    status: float
+    indexable: bool
+    title: str
+    message: str
+
+
+class WatchedPageGoogleStatus(str, Enum):
+    OK = "ok"
+    NOT_CONNECTED = "not_connected"
+    RECONNECT = "reconnect"
+    ERROR = "error"
+    PENDING = "pending"
+
+
+class WatchedPageMetrics(BaseModel):
+    page_id: str = Field(..., alias="pageId")
+    date: str
+    clicks: float
+    impressions: float
+    position: float
+    ai_clicks: float = Field(..., alias="aiClicks")
+    ai_impressions: float = Field(..., alias="aiImpressions")
+
+
+class WatchedPageCitationsAnswers(BaseModel):
+    question: str
+    engine: str
+    mentioned: bool = Field(..., description="The answer names your brand")
+    answer: str
+    sources: list[str]
+    cited: bool
+    site: bool
+
+
+class WatchedPageCitations(BaseModel):
+    id: str
+    brand_id: str = Field(..., alias="brandId")
+    page_id: str = Field(..., alias="pageId")
+    answers: list[WatchedPageCitationsAnswers]
+    created_at: str = Field(..., alias="createdAt", description="ISO 8601 date and time")
+    updated_at: Optional[str] = Field(default=None, alias="updatedAt", description="ISO 8601 date and time")
+
+
+class WatchedPageChangesKind(str, Enum):
+    NEW = "new"
+    UPDATE = "update"
+    UNDO = "undo"
+
+
+class WatchedPageChangesResultVerdict(str, Enum):
+    BETTER = "better"
+    WORSE = "worse"
+    NO_CHANGE = "no_change"
+    CANT_TELL = "cant_tell"
+    NEW = "new"
+
+
+class WatchedPageChangesResult(BaseModel):
+    verdict: WatchedPageChangesResultVerdict
+    reason: str
+    numbers: dict[str, float]
+    at: str = Field(..., description="ISO 8601 date and time")
+
+
+class WatchedPageChanges(BaseModel):
+    id: str
+    brand_id: str = Field(..., alias="brandId")
+    page_id: str = Field(..., alias="pageId")
+    article_id: str = Field(..., alias="articleId")
+    kind: WatchedPageChangesKind
+    target_id: str = Field(..., alias="targetId")
+    at: str = Field(..., description="ISO 8601 date and time")
+    undone_at: Optional[str] = Field(default=None, alias="undoneAt", description="ISO 8601 date and time")
+    result: Optional[WatchedPageChangesResult] = None
+    title: str
+    can_undo: bool = Field(..., alias="canUndo")
+    created_at: Optional[str] = Field(default=None, alias="createdAt", description="ISO 8601 date and time")
+    updated_at: Optional[str] = Field(default=None, alias="updatedAt", description="ISO 8601 date and time")
+
+
+class WatchedPageSuggestion(BaseModel):
+    kind: str
+    message: str
+
+
+class WatchedPage(BaseModel):
+    id: str
+    brand_id: str = Field(..., alias="brandId")
+    url: str
+    article_id: Optional[str] = Field(default=None, alias="articleId")
+    questions: list[str]
+    check_every_days: float = Field(..., alias="checkEveryDays")
+    next_check_at: Optional[str] = Field(default=None, alias="nextCheckAt", description="ISO 8601 date and time")
+    next_sync_at: str = Field(..., alias="nextSyncAt", description="ISO 8601 date and time")
+    health: Optional[WatchedPageHealth] = None
+    google_status: WatchedPageGoogleStatus = Field(..., alias="googleStatus")
+    published_at: Optional[str] = Field(default=None, alias="publishedAt", description="ISO 8601 date and time")
+    metrics: list[WatchedPageMetrics]
+    citations: list[WatchedPageCitations]
+    changes: list[WatchedPageChanges]
+    suggestion: WatchedPageSuggestion
+    checking: bool
+    created_at: str = Field(..., alias="createdAt", description="ISO 8601 date and time")
+    updated_at: str = Field(..., alias="updatedAt", description="ISO 8601 date and time")
 
 
 class HealthCheckOk(Enum):
@@ -27,6 +687,1651 @@ class HealthCheckAuthResponse(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
     ok: HealthCheckAuthOk
+
+
+class ApplyBrandDiscoveryProfile(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    category: Annotated[str, Field(min_length=1, max_length=100)]
+    summary: Annotated[str, Field(min_length=1, max_length=400)]
+    audiences: Annotated[list[str], Field(max_length=6)]
+    capabilities: Annotated[list[str], Field(max_length=6)]
+    problems: Annotated[list[str], Field(max_length=6)]
+
+
+class ApplyBrandDiscoveryBody(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    profile: ApplyBrandDiscoveryProfile
+    prompts: Annotated[list[str], Field(max_length=200)]
+    prepare_report: Optional[bool] = Field(default=None, alias="prepareReport")
+    competitors: Annotated[list[str], Field(max_length=50)]
+
+
+class ApplyBrandDiscoveryPath(BaseModel):
+    id: Annotated[str, Field(pattern=r"^[a-fA-F0-9]{24}$")]
+
+
+class ApplyBrandDiscoveryQuery(BaseModel):
+    brand_id: Annotated[str, Field(min_length=1, max_length=128)] = Field(..., alias="brandId")
+
+
+class ApplyBrandDiscoverySuccess(Enum):
+    TRUE = True
+
+
+class ApplyBrandDiscoveryData(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    saved: bool
+
+
+class ApplyBrandDiscoveryResponse(BaseModel):
+    """Default Response"""
+
+    model_config = ConfigDict(extra="forbid")
+    success: ApplyBrandDiscoverySuccess
+    data: ApplyBrandDiscoveryData
+
+
+class ListPromptsQuery(BaseModel):
+    page: Optional[Annotated[int, Field(ge=0, le=1000000)]] = None
+    limit: Optional[Annotated[int, Field(ge=1, le=100)]] = None
+    brand_id: Annotated[str, Field(min_length=1, max_length=128)] = Field(..., alias="brandId")
+
+
+class ListPromptsSuccess(Enum):
+    TRUE = True
+
+
+class ListPromptsDataPromptsTrackingEngines(str, Enum):
+    CHATGPT = "chatgpt"
+    CLAUDE = "claude"
+    GEMINI = "gemini"
+    PERPLEXITY = "perplexity"
+    GROK = "grok"
+
+
+class ListPromptsDataPromptsTracking(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    scheduled: bool
+    engines: list[ListPromptsDataPromptsTrackingEngines]
+    last_run: Optional[str] = Field(default=None, alias="lastRun")
+
+
+class ListPromptsDataPrompts(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    id: UUID
+    revision: Annotated[int, Field(le=9007199254740991)]
+    created_at: str = Field(..., alias="createdAt")
+    updated_at: str = Field(..., alias="updatedAt")
+    text: str
+    category: Optional[str] = None
+    history_only: Optional[bool] = Field(default=None, alias="historyOnly")
+    tags: Optional[list[str]] = None
+    intent: Optional[str] = None
+    type: Optional[str] = None
+    tracking: Optional[ListPromptsDataPromptsTracking] = None
+
+
+class ListPromptsDataTotalsEngines(str, Enum):
+    CHATGPT = "chatgpt"
+    CLAUDE = "claude"
+    GEMINI = "gemini"
+    PERPLEXITY = "perplexity"
+    GROK = "grok"
+
+
+class ListPromptsDataTotalsMentionedEngines(str, Enum):
+    CHATGPT = "chatgpt"
+    CLAUDE = "claude"
+    GEMINI = "gemini"
+    PERPLEXITY = "perplexity"
+    GROK = "grok"
+
+
+class ListPromptsDataTotals(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    id: UUID
+    answers: float
+    mentions: float
+    average_position: Optional[float] = Field(default=None, alias="averagePosition")
+    citations: float
+    engines: list[ListPromptsDataTotalsEngines]
+    mentioned_engines: list[ListPromptsDataTotalsMentionedEngines] = Field(..., alias="mentionedEngines")
+    missed_competitors: list[str] = Field(..., alias="missedCompetitors")
+
+
+class ListPromptsData(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    prompts: list[ListPromptsDataPrompts]
+    totals: list[ListPromptsDataTotals]
+    page: Annotated[int, Field(ge=-9007199254740991, le=9007199254740991)]
+    limit: Annotated[int, Field(ge=-9007199254740991, le=9007199254740991)]
+    more: bool
+
+
+class ListPromptsResponse(BaseModel):
+    """Default Response"""
+
+    model_config = ConfigDict(extra="forbid")
+    success: ListPromptsSuccess
+    data: ListPromptsData
+
+
+class CreatePromptType(str, Enum):
+    ORGANIC = "organic"
+    BRANDED = "branded"
+    COMPETITOR = "competitor"
+
+
+class CreatePromptIntent(str, Enum):
+    AWARENESS = "awareness"
+    CONSIDERATION = "consideration"
+    DECISION = "decision"
+    OTHER = "other"
+
+
+class CreatePromptBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    text: Annotated[str, Field(min_length=1, max_length=500)]
+    category: Optional[Annotated[str, Field(max_length=120)]] = None
+    type: Optional[CreatePromptType] = None
+    intent: Optional[CreatePromptIntent] = None
+    tags: Optional[Annotated[list[str], Field(max_length=20)]] = None
+
+
+class CreatePromptQuery(BaseModel):
+    brand_id: Annotated[str, Field(min_length=1, max_length=128)] = Field(..., alias="brandId")
+
+
+class CreatePromptSuccess(Enum):
+    TRUE = True
+
+
+class CreatePromptDataTrackingEngines(str, Enum):
+    CHATGPT = "chatgpt"
+    CLAUDE = "claude"
+    GEMINI = "gemini"
+    PERPLEXITY = "perplexity"
+    GROK = "grok"
+
+
+class CreatePromptDataTracking(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    scheduled: bool
+    engines: list[CreatePromptDataTrackingEngines]
+    last_run: Optional[str] = Field(default=None, alias="lastRun")
+
+
+class CreatePromptData(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    id: UUID
+    revision: Annotated[int, Field(le=9007199254740991)]
+    created_at: str = Field(..., alias="createdAt")
+    updated_at: str = Field(..., alias="updatedAt")
+    text: str
+    category: Optional[str] = None
+    history_only: Optional[bool] = Field(default=None, alias="historyOnly")
+    tags: Optional[list[str]] = None
+    intent: Optional[str] = None
+    type: Optional[str] = None
+    tracking: Optional[CreatePromptDataTracking] = None
+
+
+class CreatePromptResponse(BaseModel):
+    """Default Response"""
+
+    model_config = ConfigDict(extra="forbid")
+    success: CreatePromptSuccess
+    data: CreatePromptData
+
+
+class DeletePromptPath(BaseModel):
+    id: UUID
+
+
+class DeletePromptQuery(BaseModel):
+    revision: Annotated[int, Field(le=9007199254740991)]
+    brand_id: Annotated[str, Field(min_length=1, max_length=128)] = Field(..., alias="brandId")
+
+
+class DeletePromptSuccess(Enum):
+    TRUE = True
+
+
+class DeletePromptData(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    deleted: bool
+
+
+class DeletePromptResponse(BaseModel):
+    """Default Response"""
+
+    model_config = ConfigDict(extra="forbid")
+    success: DeletePromptSuccess
+    data: DeletePromptData
+
+
+class GetPromptPath(BaseModel):
+    id: UUID
+
+
+class GetPromptQuery(BaseModel):
+    brand_id: Annotated[str, Field(min_length=1, max_length=128)] = Field(..., alias="brandId")
+
+
+class GetPromptSuccess(Enum):
+    TRUE = True
+
+
+class GetPromptDataTrackingEngines(str, Enum):
+    CHATGPT = "chatgpt"
+    CLAUDE = "claude"
+    GEMINI = "gemini"
+    PERPLEXITY = "perplexity"
+    GROK = "grok"
+
+
+class GetPromptDataTracking(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    scheduled: bool
+    engines: list[GetPromptDataTrackingEngines]
+    last_run: Optional[str] = Field(default=None, alias="lastRun")
+
+
+class GetPromptData(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    id: UUID
+    revision: Annotated[int, Field(le=9007199254740991)]
+    created_at: str = Field(..., alias="createdAt")
+    updated_at: str = Field(..., alias="updatedAt")
+    text: str
+    category: Optional[str] = None
+    history_only: Optional[bool] = Field(default=None, alias="historyOnly")
+    tags: Optional[list[str]] = None
+    intent: Optional[str] = None
+    type: Optional[str] = None
+    tracking: Optional[GetPromptDataTracking] = None
+
+
+class GetPromptResponse(BaseModel):
+    """Default Response"""
+
+    model_config = ConfigDict(extra="forbid")
+    success: GetPromptSuccess
+    data: GetPromptData
+
+
+class UpdatePromptType(str, Enum):
+    ORGANIC = "organic"
+    BRANDED = "branded"
+    COMPETITOR = "competitor"
+
+
+class UpdatePromptIntent(str, Enum):
+    AWARENESS = "awareness"
+    CONSIDERATION = "consideration"
+    DECISION = "decision"
+    OTHER = "other"
+
+
+class UpdatePromptBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    text: Annotated[str, Field(min_length=1, max_length=500)]
+    category: Optional[Annotated[str, Field(max_length=120)]] = None
+    type: Optional[UpdatePromptType] = None
+    intent: Optional[UpdatePromptIntent] = None
+    tags: Optional[Annotated[list[str], Field(max_length=20)]] = None
+    revision: Annotated[int, Field(le=9007199254740991)]
+
+
+class UpdatePromptPath(BaseModel):
+    id: UUID
+
+
+class UpdatePromptQuery(BaseModel):
+    brand_id: Annotated[str, Field(min_length=1, max_length=128)] = Field(..., alias="brandId")
+
+
+class UpdatePromptSuccess(Enum):
+    TRUE = True
+
+
+class UpdatePromptDataTrackingEngines(str, Enum):
+    CHATGPT = "chatgpt"
+    CLAUDE = "claude"
+    GEMINI = "gemini"
+    PERPLEXITY = "perplexity"
+    GROK = "grok"
+
+
+class UpdatePromptDataTracking(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    scheduled: bool
+    engines: list[UpdatePromptDataTrackingEngines]
+    last_run: Optional[str] = Field(default=None, alias="lastRun")
+
+
+class UpdatePromptData(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    id: UUID
+    revision: Annotated[int, Field(le=9007199254740991)]
+    created_at: str = Field(..., alias="createdAt")
+    updated_at: str = Field(..., alias="updatedAt")
+    text: str
+    category: Optional[str] = None
+    history_only: Optional[bool] = Field(default=None, alias="historyOnly")
+    tags: Optional[list[str]] = None
+    intent: Optional[str] = None
+    type: Optional[str] = None
+    tracking: Optional[UpdatePromptDataTracking] = None
+
+
+class UpdatePromptResponse(BaseModel):
+    """Default Response"""
+
+    model_config = ConfigDict(extra="forbid")
+    success: UpdatePromptSuccess
+    data: UpdatePromptData
+
+
+class ListPromptHistorySort(str, Enum):
+    LAST_USED = "lastUsed"
+    ANSWERS = "answers"
+
+
+class ListPromptHistoryOrder(str, Enum):
+    DESC = "desc"
+    ASC = "asc"
+
+
+class ListPromptHistoryQuery(BaseModel):
+    page: Optional[Annotated[int, Field(ge=0, le=1000000)]] = None
+    limit: Optional[Annotated[int, Field(ge=1, le=100)]] = None
+    sort: Optional[ListPromptHistorySort] = None
+    order: Optional[ListPromptHistoryOrder] = None
+    include_unanswered: Optional[bool] = Field(default=None, alias="includeUnanswered")
+    brand_id: Annotated[str, Field(min_length=1, max_length=128)] = Field(..., alias="brandId")
+
+
+class ListPromptHistorySuccess(Enum):
+    TRUE = True
+
+
+class ListPromptHistoryDataItemsReports(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    id: UUID
+    name: str
+
+
+class ListPromptHistoryDataItemsEngines(str, Enum):
+    CHATGPT = "chatgpt"
+    CLAUDE = "claude"
+    GEMINI = "gemini"
+    PERPLEXITY = "perplexity"
+    GROK = "grok"
+
+
+class ListPromptHistoryDataItems(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    history_id: Optional[UUID] = Field(default=None, alias="historyId")
+    from_api: bool = Field(..., alias="fromApi")
+    reports: Optional[list[ListPromptHistoryDataItemsReports]] = None
+    text: Optional[str] = None
+    last_used: Optional[str] = Field(default=None, alias="lastUsed")
+    answers: float
+    mentions: float
+    engines: list[ListPromptHistoryDataItemsEngines]
+    average_position: Optional[float] = Field(default=None, alias="averagePosition")
+    citations: float
+
+
+class ListPromptHistoryData(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    page: Annotated[int, Field(ge=-9007199254740991, le=9007199254740991)]
+    limit: Annotated[int, Field(ge=-9007199254740991, le=9007199254740991)]
+    more: bool
+    items: list[ListPromptHistoryDataItems]
+
+
+class ListPromptHistoryResponse(BaseModel):
+    """Default Response"""
+
+    model_config = ConfigDict(extra="forbid")
+    success: ListPromptHistorySuccess
+    data: ListPromptHistoryData
+
+
+class ListAnswersEngine(str, Enum):
+    CHATGPT = "chatgpt"
+    CLAUDE = "claude"
+    GEMINI = "gemini"
+    PERPLEXITY = "perplexity"
+    GROK = "grok"
+
+
+class ListAnswersQuery(BaseModel):
+    answer_ids: Optional[Annotated[str, Field(max_length=3699)]] = Field(default=None, alias="answerIds", description="Comma-separated UUIDs (up to 100).")
+    prompt_ids: Optional[Annotated[str, Field(max_length=3699)]] = Field(default=None, alias="promptIds", description="Comma-separated UUIDs (up to 100).")
+    page: Optional[Annotated[int, Field(ge=0, le=1000000)]] = None
+    limit: Optional[Annotated[int, Field(ge=1, le=100)]] = None
+    history_id: Optional[UUID] = Field(default=None, alias="historyId")
+    run_id: Optional[UUID] = Field(default=None, alias="runId")
+    report_id: Optional[UUID] = Field(default=None, alias="reportId")
+    engine: Optional[ListAnswersEngine] = None
+    revision: Optional[Annotated[int, Field(le=9007199254740991)]] = None
+    category: Optional[Annotated[str, Field(max_length=120)]] = None
+    from_: Optional[datetime] = Field(default=None, alias="from")
+    until: Optional[datetime] = None
+    prompt_id: Optional[UUID] = Field(default=None, alias="promptId")
+    brand_id: Annotated[str, Field(min_length=1, max_length=128)] = Field(..., alias="brandId")
+
+
+class ListAnswersSuccess(Enum):
+    TRUE = True
+
+
+class ListAnswersDataItemsEngine(str, Enum):
+    CHATGPT = "chatgpt"
+    CLAUDE = "claude"
+    GEMINI = "gemini"
+    PERPLEXITY = "perplexity"
+    GROK = "grok"
+
+
+class ListAnswersDataItemsCitations(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    url: str
+    domain: Optional[str] = None
+    title: Optional[str] = None
+    position: float
+
+
+class ListAnswersDataItemsFanOuts(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    query: str
+
+
+class ListAnswersDataItemsAnalysisMentions(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    name: str
+    position: Optional[float] = None
+    is_own_brand: bool = Field(..., alias="isOwnBrand")
+    sentiment: Optional[str] = None
+
+
+class ListAnswersDataItemsAnalysis(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    version: float
+    mentioned: bool
+    position: Optional[float] = None
+    mentions: list[ListAnswersDataItemsAnalysisMentions]
+    candidates: list[str]
+    domains: list[str]
+
+
+class ListAnswersDataItems(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    id: UUID
+    prompt_id: UUID = Field(..., alias="promptId")
+    prompt_revision: Annotated[int, Field(le=9007199254740991)] = Field(..., alias="promptRevision")
+    category: Optional[str] = None
+    prompt: Optional[str] = None
+    report: str
+    report_id: Optional[UUID] = Field(default=None, alias="reportId")
+    run_id: UUID = Field(..., alias="runId")
+    engine: ListAnswersDataItemsEngine
+    web_search: Optional[bool] = Field(default=None, alias="webSearch")
+    model: str
+    date: str
+    text: str
+    citations: list[ListAnswersDataItemsCitations]
+    fan_outs: Optional[list[ListAnswersDataItemsFanOuts]] = Field(default=None, alias="fanOuts")
+    analysis: ListAnswersDataItemsAnalysis
+
+
+class ListAnswersData(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    items: list[ListAnswersDataItems]
+    page: Annotated[int, Field(ge=-9007199254740991, le=9007199254740991)]
+    limit: Annotated[int, Field(ge=-9007199254740991, le=9007199254740991)]
+    more: bool
+
+
+class ListAnswersResponse(BaseModel):
+    """Default Response"""
+
+    model_config = ConfigDict(extra="forbid")
+    success: ListAnswersSuccess
+    data: ListAnswersData
+
+
+class GetAnswerPath(BaseModel):
+    id: UUID
+
+
+class GetAnswerQuery(BaseModel):
+    brand_id: Annotated[str, Field(min_length=1, max_length=128)] = Field(..., alias="brandId")
+
+
+class GetAnswerSuccess(Enum):
+    TRUE = True
+
+
+class GetAnswerDataEngine(str, Enum):
+    CHATGPT = "chatgpt"
+    CLAUDE = "claude"
+    GEMINI = "gemini"
+    PERPLEXITY = "perplexity"
+    GROK = "grok"
+
+
+class GetAnswerDataCitations(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    url: str
+    domain: Optional[str] = None
+    title: Optional[str] = None
+    position: float
+
+
+class GetAnswerDataFanOuts(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    query: str
+
+
+class GetAnswerDataAnalysisMentions(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    name: str
+    position: Optional[float] = None
+    is_own_brand: bool = Field(..., alias="isOwnBrand")
+    sentiment: Optional[str] = None
+
+
+class GetAnswerDataAnalysis(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    version: float
+    mentioned: bool
+    position: Optional[float] = None
+    mentions: list[GetAnswerDataAnalysisMentions]
+    candidates: list[str]
+    domains: list[str]
+
+
+class GetAnswerData(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    id: UUID
+    prompt_id: UUID = Field(..., alias="promptId")
+    prompt_revision: Annotated[int, Field(le=9007199254740991)] = Field(..., alias="promptRevision")
+    category: Optional[str] = None
+    prompt: Optional[str] = None
+    report: str
+    report_id: Optional[UUID] = Field(default=None, alias="reportId")
+    run_id: UUID = Field(..., alias="runId")
+    engine: GetAnswerDataEngine
+    web_search: Optional[bool] = Field(default=None, alias="webSearch")
+    model: str
+    date: str
+    text: str
+    citations: list[GetAnswerDataCitations]
+    fan_outs: Optional[list[GetAnswerDataFanOuts]] = Field(default=None, alias="fanOuts")
+    analysis: GetAnswerDataAnalysis
+
+
+class GetAnswerResponse(BaseModel):
+    """Default Response"""
+
+    model_config = ConfigDict(extra="forbid")
+    success: GetAnswerSuccess
+    data: GetAnswerData
+
+
+class ListReportsQuery(BaseModel):
+    page: Optional[Annotated[int, Field(ge=0, le=1000000)]] = None
+    limit: Optional[Annotated[int, Field(ge=1, le=100)]] = None
+    brand_id: Annotated[str, Field(min_length=1, max_length=128)] = Field(..., alias="brandId")
+
+
+class ListReportsSuccess(Enum):
+    TRUE = True
+
+
+class ListReportsDataReportsEngines(str, Enum):
+    CHATGPT = "chatgpt"
+    CLAUDE = "claude"
+    GEMINI = "gemini"
+    PERPLEXITY = "perplexity"
+    GROK = "grok"
+
+
+class ListReportsDataReportsModels(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    chatgpt: Optional[Annotated[str, Field(min_length=1, max_length=120)]] = None
+    claude: Optional[Annotated[str, Field(min_length=1, max_length=120)]] = None
+    gemini: Optional[Annotated[str, Field(min_length=1, max_length=120)]] = None
+    perplexity: Optional[Annotated[str, Field(min_length=1, max_length=120)]] = None
+    grok: Optional[Annotated[str, Field(min_length=1, max_length=120)]] = None
+
+
+class ListReportsDataReportsWebEngines(str, Enum):
+    CHATGPT = "chatgpt"
+    CLAUDE = "claude"
+    GEMINI = "gemini"
+    PERPLEXITY = "perplexity"
+    GROK = "grok"
+
+
+class ListReportsDataReportsSchedule(str, Enum):
+    DAILY = "daily"
+    WEEKLY = "weekly"
+
+
+class ListReportsDataReports(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    id: UUID
+    revision: Annotated[int, Field(le=9007199254740991)]
+    created_at: str = Field(..., alias="createdAt")
+    updated_at: str = Field(..., alias="updatedAt")
+    name: str
+    prompt_ids: list[UUID] = Field(..., alias="promptIds")
+    engines: list[ListReportsDataReportsEngines]
+    models: Optional[ListReportsDataReportsModels] = None
+    web_search: bool = Field(..., alias="webSearch")
+    web_engines: Optional[list[ListReportsDataReportsWebEngines]] = Field(default=None, alias="webEngines")
+    country: Optional[str] = None
+    language: Optional[str] = None
+    schedule: Optional[ListReportsDataReportsSchedule] = None
+    time: Optional[Annotated[str, Field(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")]] = None
+    weekday: Optional[Annotated[int, Field(ge=0, le=6)]] = None
+    time_zone: Optional[Annotated[str, Field(min_length=1, max_length=100)]] = Field(default=None, alias="timeZone")
+    next_run_at: Optional[str] = Field(default=None, alias="nextRunAt")
+    archived_at: Optional[str] = Field(default=None, alias="archivedAt")
+    estimated_credits: float = Field(..., alias="estimatedCredits")
+
+
+class ListReportsDataRunsStatus(str, Enum):
+    PENDING = "pending"
+    RUNNING = "running"
+    SETTLING = "settling"
+    COMPLETE = "complete"
+    PARTIAL = "partial"
+    FAILED = "failed"
+    BLOCKED = "blocked"
+    REVIEW = "review"
+    ANALYZING = "analyzing"
+
+
+class ListReportsDataRuns(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    id: UUID
+    status: ListReportsDataRunsStatus
+    date: str
+    visibility: Optional[float] = None
+    done: float
+    total: float
+    active: bool
+
+
+class ListReportsData(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    brand_name: str = Field(..., alias="brandName")
+    page: Annotated[int, Field(ge=-9007199254740991, le=9007199254740991)]
+    limit: Annotated[int, Field(ge=-9007199254740991, le=9007199254740991)]
+    more: bool
+    reports: list[ListReportsDataReports]
+    runs: list[ListReportsDataRuns]
+
+
+class ListReportsResponse(BaseModel):
+    """Default Response"""
+
+    model_config = ConfigDict(extra="forbid")
+    success: ListReportsSuccess
+    data: ListReportsData
+
+
+class CreateReportModels(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    chatgpt: Optional[Annotated[str, Field(min_length=1, max_length=120)]] = None
+    claude: Optional[Annotated[str, Field(min_length=1, max_length=120)]] = None
+    gemini: Optional[Annotated[str, Field(min_length=1, max_length=120)]] = None
+    perplexity: Optional[Annotated[str, Field(min_length=1, max_length=120)]] = None
+    grok: Optional[Annotated[str, Field(min_length=1, max_length=120)]] = None
+
+
+class CreateReportWebEngines(str, Enum):
+    CHATGPT = "chatgpt"
+    CLAUDE = "claude"
+    GEMINI = "gemini"
+    PERPLEXITY = "perplexity"
+    GROK = "grok"
+
+
+class CreateReportSchedule(str, Enum):
+    DAILY = "daily"
+    WEEKLY = "weekly"
+
+
+class CreateReportBody(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    name: Optional[Annotated[str, Field(min_length=1, max_length=160)]] = None
+    prompt_ids: Optional[Annotated[list[UUID], Field(min_length=1, max_length=200)]] = Field(default=None, alias="promptIds")
+    prompt_texts: Optional[Annotated[list[str], Field(min_length=1, max_length=200)]] = Field(default=None, alias="promptTexts")
+    models: CreateReportModels
+    web_engines: list[CreateReportWebEngines] = Field(..., alias="webEngines")
+    country: Optional[Annotated[str, Field(pattern=r"^[A-Z]{2}$")]] = None
+    language: Optional[Annotated[str, Field(max_length=40)]] = None
+    schedule: Optional[CreateReportSchedule]
+    time: Annotated[str, Field(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")]
+    weekday: Annotated[int, Field(ge=0, le=6)]
+    time_zone: Optional[Annotated[str, Field(min_length=1, max_length=100)]] = Field(default=None, alias="timeZone")
+
+
+class CreateReportQuery(BaseModel):
+    brand_id: Annotated[str, Field(min_length=1, max_length=128)] = Field(..., alias="brandId")
+
+
+class CreateReportSuccess(Enum):
+    TRUE = True
+
+
+class CreateReportDataEngines(str, Enum):
+    CHATGPT = "chatgpt"
+    CLAUDE = "claude"
+    GEMINI = "gemini"
+    PERPLEXITY = "perplexity"
+    GROK = "grok"
+
+
+class CreateReportDataModels(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    chatgpt: Optional[Annotated[str, Field(min_length=1, max_length=120)]] = None
+    claude: Optional[Annotated[str, Field(min_length=1, max_length=120)]] = None
+    gemini: Optional[Annotated[str, Field(min_length=1, max_length=120)]] = None
+    perplexity: Optional[Annotated[str, Field(min_length=1, max_length=120)]] = None
+    grok: Optional[Annotated[str, Field(min_length=1, max_length=120)]] = None
+
+
+class CreateReportDataWebEngines(str, Enum):
+    CHATGPT = "chatgpt"
+    CLAUDE = "claude"
+    GEMINI = "gemini"
+    PERPLEXITY = "perplexity"
+    GROK = "grok"
+
+
+class CreateReportDataSchedule(str, Enum):
+    DAILY = "daily"
+    WEEKLY = "weekly"
+
+
+class CreateReportData(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    id: UUID
+    revision: Annotated[int, Field(le=9007199254740991)]
+    created_at: str = Field(..., alias="createdAt")
+    updated_at: str = Field(..., alias="updatedAt")
+    name: str
+    prompt_ids: list[UUID] = Field(..., alias="promptIds")
+    engines: list[CreateReportDataEngines]
+    models: Optional[CreateReportDataModels] = None
+    web_search: bool = Field(..., alias="webSearch")
+    web_engines: Optional[list[CreateReportDataWebEngines]] = Field(default=None, alias="webEngines")
+    country: Optional[str] = None
+    language: Optional[str] = None
+    schedule: Optional[CreateReportDataSchedule] = None
+    time: Optional[Annotated[str, Field(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")]] = None
+    weekday: Optional[Annotated[int, Field(ge=0, le=6)]] = None
+    time_zone: Optional[Annotated[str, Field(min_length=1, max_length=100)]] = Field(default=None, alias="timeZone")
+    next_run_at: Optional[str] = Field(default=None, alias="nextRunAt")
+    archived_at: Optional[str] = Field(default=None, alias="archivedAt")
+    estimated_credits: float = Field(..., alias="estimatedCredits")
+
+
+class CreateReportResponse(BaseModel):
+    """Default Response"""
+
+    model_config = ConfigDict(extra="forbid")
+    success: CreateReportSuccess
+    data: CreateReportData
+
+
+class GetReportOverviewQuery(BaseModel):
+    report_id: Optional[UUID] = Field(default=None, alias="reportId")
+    brand_id: Annotated[str, Field(min_length=1, max_length=128)] = Field(..., alias="brandId")
+
+
+class GetReportOverviewSuccess(Enum):
+    TRUE = True
+
+
+class GetReportOverviewDataReports(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    id: UUID
+    name: str
+    next_run_at: Optional[str] = Field(default=None, alias="nextRunAt")
+    time_zone: Optional[str] = Field(default=None, alias="timeZone")
+
+
+class GetReportOverviewDataSelectedNewerRunStatus(str, Enum):
+    PENDING = "pending"
+    RUNNING = "running"
+    SETTLING = "settling"
+    COMPLETE = "complete"
+    PARTIAL = "partial"
+    FAILED = "failed"
+    BLOCKED = "blocked"
+    REVIEW = "review"
+    ANALYZING = "analyzing"
+
+
+class GetReportOverviewDataSelectedNewerRun(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    id: UUID
+    status: GetReportOverviewDataSelectedNewerRunStatus
+
+
+class GetReportOverviewDataSelectedHistoryOverall(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    answers: float
+    mentions: float
+    coverage_pct: Optional[float] = Field(default=None, alias="coveragePct")
+    average_position: Optional[float] = Field(default=None, alias="averagePosition")
+    ranked: float
+    share_pct: Optional[float] = Field(default=None, alias="sharePct")
+
+
+class GetReportOverviewDataSelectedHistoryEnginesEngine(str, Enum):
+    CHATGPT = "chatgpt"
+    CLAUDE = "claude"
+    GEMINI = "gemini"
+    PERPLEXITY = "perplexity"
+    GROK = "grok"
+
+
+class GetReportOverviewDataSelectedHistoryEngines(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    answers: float
+    mentions: float
+    coverage_pct: Optional[float] = Field(default=None, alias="coveragePct")
+    average_position: Optional[float] = Field(default=None, alias="averagePosition")
+    ranked: float
+    share_pct: Optional[float] = Field(default=None, alias="sharePct")
+    engine: GetReportOverviewDataSelectedHistoryEnginesEngine
+    model: str
+
+
+class GetReportOverviewDataSelectedHistory(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    id: UUID
+    date: str
+    partial: bool
+    overall: GetReportOverviewDataSelectedHistoryOverall
+    engines: list[GetReportOverviewDataSelectedHistoryEngines]
+
+
+class GetReportOverviewDataSelectedPositionsEngine(str, Enum):
+    CHATGPT = "chatgpt"
+    CLAUDE = "claude"
+    GEMINI = "gemini"
+    PERPLEXITY = "perplexity"
+    GROK = "grok"
+
+
+class GetReportOverviewDataSelectedPositionsBrands(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    name: str
+    own: bool
+    answer_ids: list[UUID] = Field(..., alias="answerIds")
+    missed_ids: list[UUID] = Field(..., alias="missedIds")
+    average_position: Optional[float] = Field(default=None, alias="averagePosition")
+
+
+class GetReportOverviewDataSelectedPositions(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    engine: Optional[GetReportOverviewDataSelectedPositionsEngine] = None
+    brands: list[GetReportOverviewDataSelectedPositionsBrands]
+
+
+class GetReportOverviewDataSelectedPrompts(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    text: str
+    answer_ids: list[UUID] = Field(..., alias="answerIds")
+
+
+class GetReportOverviewDataSelectedCitations(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    answer_ids: list[UUID] = Field(..., alias="answerIds")
+    total: float
+
+
+class GetReportOverviewDataSelectedAlertsType(str, Enum):
+    PARTIAL = "partial"
+    COVERAGE_DOWN = "coverage_down"
+    COVERAGE_UP = "coverage_up"
+    RANK_DOWN = "rank_down"
+    RANK_UP = "rank_up"
+    MISSED = "missed"
+    LOW_COVERAGE = "low_coverage"
+    COMPETITOR_TOP_THREE = "competitor_top_three"
+    COMPETITOR_GAP = "competitor_gap"
+    CANDIDATE = "candidate"
+    CITATIONS_LOST = "citations_lost"
+    SOURCE_NEW = "source_new"
+
+
+class GetReportOverviewDataSelectedAlertsEngine(str, Enum):
+    CHATGPT = "chatgpt"
+    CLAUDE = "claude"
+    GEMINI = "gemini"
+    PERPLEXITY = "perplexity"
+    GROK = "grok"
+
+
+class GetReportOverviewDataSelectedAlertsWeakModelsEngine(str, Enum):
+    CHATGPT = "chatgpt"
+    CLAUDE = "claude"
+    GEMINI = "gemini"
+    PERPLEXITY = "perplexity"
+    GROK = "grok"
+
+
+class GetReportOverviewDataSelectedAlertsWeakModels(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    engine: GetReportOverviewDataSelectedAlertsWeakModelsEngine
+    mentions: float
+    answers: float
+
+
+class GetReportOverviewDataSelectedAlerts(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    type: GetReportOverviewDataSelectedAlertsType
+    engine: Optional[GetReportOverviewDataSelectedAlertsEngine] = None
+    subject: Optional[str] = None
+    prompt: Optional[str] = None
+    before: Optional[float] = None
+    after: Optional[float] = None
+    compared: Optional[float] = None
+    prompt_count: Optional[float] = Field(default=None, alias="promptCount")
+    weak_models: Optional[list[GetReportOverviewDataSelectedAlertsWeakModels]] = Field(default=None, alias="weakModels")
+    answer_ids: list[UUID] = Field(..., alias="answerIds")
+
+
+class GetReportOverviewDataSelected(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    report_id: UUID = Field(..., alias="reportId")
+    newer_run: Optional[GetReportOverviewDataSelectedNewerRun] = Field(default=None, alias="newerRun")
+    tracked_competitors: list[str] = Field(..., alias="trackedCompetitors")
+    history: list[GetReportOverviewDataSelectedHistory]
+    positions: list[GetReportOverviewDataSelectedPositions]
+    prompts: list[GetReportOverviewDataSelectedPrompts]
+    citations: GetReportOverviewDataSelectedCitations
+    alerts: list[GetReportOverviewDataSelectedAlerts]
+
+
+class GetReportOverviewData(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    reports: list[GetReportOverviewDataReports]
+    selected: Optional[GetReportOverviewDataSelected] = None
+
+
+class GetReportOverviewResponse(BaseModel):
+    """Default Response"""
+
+    model_config = ConfigDict(extra="forbid")
+    success: GetReportOverviewSuccess
+    data: GetReportOverviewData
+
+
+class DeleteReportPath(BaseModel):
+    id: UUID
+
+
+class DeleteReportQuery(BaseModel):
+    revision: Annotated[int, Field(le=9007199254740991)]
+    brand_id: Annotated[str, Field(min_length=1, max_length=128)] = Field(..., alias="brandId")
+
+
+class DeleteReportSuccess(Enum):
+    TRUE = True
+
+
+class DeleteReportData(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    deleted: bool
+
+
+class DeleteReportResponse(BaseModel):
+    """Default Response"""
+
+    model_config = ConfigDict(extra="forbid")
+    success: DeleteReportSuccess
+    data: DeleteReportData
+
+
+class GetReportPath(BaseModel):
+    id: UUID
+
+
+class GetReportQuery(BaseModel):
+    brand_id: Annotated[str, Field(min_length=1, max_length=128)] = Field(..., alias="brandId")
+
+
+class GetReportSuccess(Enum):
+    TRUE = True
+
+
+class GetReportDataReportEngines(str, Enum):
+    CHATGPT = "chatgpt"
+    CLAUDE = "claude"
+    GEMINI = "gemini"
+    PERPLEXITY = "perplexity"
+    GROK = "grok"
+
+
+class GetReportDataReportModels(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    chatgpt: Optional[Annotated[str, Field(min_length=1, max_length=120)]] = None
+    claude: Optional[Annotated[str, Field(min_length=1, max_length=120)]] = None
+    gemini: Optional[Annotated[str, Field(min_length=1, max_length=120)]] = None
+    perplexity: Optional[Annotated[str, Field(min_length=1, max_length=120)]] = None
+    grok: Optional[Annotated[str, Field(min_length=1, max_length=120)]] = None
+
+
+class GetReportDataReportWebEngines(str, Enum):
+    CHATGPT = "chatgpt"
+    CLAUDE = "claude"
+    GEMINI = "gemini"
+    PERPLEXITY = "perplexity"
+    GROK = "grok"
+
+
+class GetReportDataReportSchedule(str, Enum):
+    DAILY = "daily"
+    WEEKLY = "weekly"
+
+
+class GetReportDataReport(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    id: UUID
+    revision: Annotated[int, Field(le=9007199254740991)]
+    created_at: str = Field(..., alias="createdAt")
+    updated_at: str = Field(..., alias="updatedAt")
+    name: str
+    prompt_ids: list[UUID] = Field(..., alias="promptIds")
+    engines: list[GetReportDataReportEngines]
+    models: Optional[GetReportDataReportModels] = None
+    web_search: bool = Field(..., alias="webSearch")
+    web_engines: Optional[list[GetReportDataReportWebEngines]] = Field(default=None, alias="webEngines")
+    country: Optional[str] = None
+    language: Optional[str] = None
+    schedule: Optional[GetReportDataReportSchedule] = None
+    time: Optional[Annotated[str, Field(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")]] = None
+    weekday: Optional[Annotated[int, Field(ge=0, le=6)]] = None
+    time_zone: Optional[Annotated[str, Field(min_length=1, max_length=100)]] = Field(default=None, alias="timeZone")
+    next_run_at: Optional[str] = Field(default=None, alias="nextRunAt")
+    archived_at: Optional[str] = Field(default=None, alias="archivedAt")
+    estimated_credits: float = Field(..., alias="estimatedCredits")
+
+
+class GetReportDataPromptsTrackingEngines(str, Enum):
+    CHATGPT = "chatgpt"
+    CLAUDE = "claude"
+    GEMINI = "gemini"
+    PERPLEXITY = "perplexity"
+    GROK = "grok"
+
+
+class GetReportDataPromptsTracking(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    scheduled: bool
+    engines: list[GetReportDataPromptsTrackingEngines]
+    last_run: Optional[str] = Field(default=None, alias="lastRun")
+
+
+class GetReportDataPrompts(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    id: UUID
+    revision: Annotated[int, Field(le=9007199254740991)]
+    created_at: str = Field(..., alias="createdAt")
+    updated_at: str = Field(..., alias="updatedAt")
+    text: str
+    category: Optional[str] = None
+    history_only: Optional[bool] = Field(default=None, alias="historyOnly")
+    tags: Optional[list[str]] = None
+    intent: Optional[str] = None
+    type: Optional[str] = None
+    tracking: Optional[GetReportDataPromptsTracking] = None
+
+
+class GetReportData(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    report: GetReportDataReport
+    prompts: list[GetReportDataPrompts]
+
+
+class GetReportResponse(BaseModel):
+    """Default Response"""
+
+    model_config = ConfigDict(extra="forbid")
+    success: GetReportSuccess
+    data: GetReportData
+
+
+class UpdateReportModels(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    chatgpt: Optional[Annotated[str, Field(min_length=1, max_length=120)]] = None
+    claude: Optional[Annotated[str, Field(min_length=1, max_length=120)]] = None
+    gemini: Optional[Annotated[str, Field(min_length=1, max_length=120)]] = None
+    perplexity: Optional[Annotated[str, Field(min_length=1, max_length=120)]] = None
+    grok: Optional[Annotated[str, Field(min_length=1, max_length=120)]] = None
+
+
+class UpdateReportWebEngines(str, Enum):
+    CHATGPT = "chatgpt"
+    CLAUDE = "claude"
+    GEMINI = "gemini"
+    PERPLEXITY = "perplexity"
+    GROK = "grok"
+
+
+class UpdateReportSchedule(str, Enum):
+    DAILY = "daily"
+    WEEKLY = "weekly"
+
+
+class UpdateReportBody(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    name: Annotated[str, Field(min_length=1, max_length=160)]
+    prompt_ids: Optional[Annotated[list[UUID], Field(min_length=1, max_length=200)]] = Field(default=None, alias="promptIds")
+    prompt_texts: Optional[Annotated[list[str], Field(min_length=1, max_length=200)]] = Field(default=None, alias="promptTexts")
+    models: UpdateReportModels
+    web_engines: list[UpdateReportWebEngines] = Field(..., alias="webEngines")
+    country: Optional[Annotated[str, Field(pattern=r"^[A-Z]{2}$")]] = None
+    language: Optional[Annotated[str, Field(max_length=40)]] = None
+    schedule: Optional[UpdateReportSchedule]
+    time: Annotated[str, Field(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")]
+    weekday: Annotated[int, Field(ge=0, le=6)]
+    time_zone: Optional[Annotated[str, Field(min_length=1, max_length=100)]] = Field(default=None, alias="timeZone")
+    revision: Annotated[int, Field(le=9007199254740991)]
+
+
+class UpdateReportPath(BaseModel):
+    id: UUID
+
+
+class UpdateReportQuery(BaseModel):
+    brand_id: Annotated[str, Field(min_length=1, max_length=128)] = Field(..., alias="brandId")
+
+
+class UpdateReportSuccess(Enum):
+    TRUE = True
+
+
+class UpdateReportDataEngines(str, Enum):
+    CHATGPT = "chatgpt"
+    CLAUDE = "claude"
+    GEMINI = "gemini"
+    PERPLEXITY = "perplexity"
+    GROK = "grok"
+
+
+class UpdateReportDataModels(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    chatgpt: Optional[Annotated[str, Field(min_length=1, max_length=120)]] = None
+    claude: Optional[Annotated[str, Field(min_length=1, max_length=120)]] = None
+    gemini: Optional[Annotated[str, Field(min_length=1, max_length=120)]] = None
+    perplexity: Optional[Annotated[str, Field(min_length=1, max_length=120)]] = None
+    grok: Optional[Annotated[str, Field(min_length=1, max_length=120)]] = None
+
+
+class UpdateReportDataWebEngines(str, Enum):
+    CHATGPT = "chatgpt"
+    CLAUDE = "claude"
+    GEMINI = "gemini"
+    PERPLEXITY = "perplexity"
+    GROK = "grok"
+
+
+class UpdateReportDataSchedule(str, Enum):
+    DAILY = "daily"
+    WEEKLY = "weekly"
+
+
+class UpdateReportData(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    id: UUID
+    revision: Annotated[int, Field(le=9007199254740991)]
+    created_at: str = Field(..., alias="createdAt")
+    updated_at: str = Field(..., alias="updatedAt")
+    name: str
+    prompt_ids: list[UUID] = Field(..., alias="promptIds")
+    engines: list[UpdateReportDataEngines]
+    models: Optional[UpdateReportDataModels] = None
+    web_search: bool = Field(..., alias="webSearch")
+    web_engines: Optional[list[UpdateReportDataWebEngines]] = Field(default=None, alias="webEngines")
+    country: Optional[str] = None
+    language: Optional[str] = None
+    schedule: Optional[UpdateReportDataSchedule] = None
+    time: Optional[Annotated[str, Field(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")]] = None
+    weekday: Optional[Annotated[int, Field(ge=0, le=6)]] = None
+    time_zone: Optional[Annotated[str, Field(min_length=1, max_length=100)]] = Field(default=None, alias="timeZone")
+    next_run_at: Optional[str] = Field(default=None, alias="nextRunAt")
+    archived_at: Optional[str] = Field(default=None, alias="archivedAt")
+    estimated_credits: float = Field(..., alias="estimatedCredits")
+
+
+class UpdateReportResponse(BaseModel):
+    """Default Response"""
+
+    model_config = ConfigDict(extra="forbid")
+    success: UpdateReportSuccess
+    data: UpdateReportData
+
+
+class AddReportPromptBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    revision: Annotated[int, Field(le=9007199254740991)]
+    text: Annotated[str, Field(min_length=1, max_length=500)]
+
+
+class AddReportPromptPath(BaseModel):
+    id: UUID
+
+
+class AddReportPromptQuery(BaseModel):
+    brand_id: Annotated[str, Field(min_length=1, max_length=128)] = Field(..., alias="brandId")
+
+
+class AddReportPromptSuccess(Enum):
+    TRUE = True
+
+
+class AddReportPromptDataEngines(str, Enum):
+    CHATGPT = "chatgpt"
+    CLAUDE = "claude"
+    GEMINI = "gemini"
+    PERPLEXITY = "perplexity"
+    GROK = "grok"
+
+
+class AddReportPromptDataModels(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    chatgpt: Optional[Annotated[str, Field(min_length=1, max_length=120)]] = None
+    claude: Optional[Annotated[str, Field(min_length=1, max_length=120)]] = None
+    gemini: Optional[Annotated[str, Field(min_length=1, max_length=120)]] = None
+    perplexity: Optional[Annotated[str, Field(min_length=1, max_length=120)]] = None
+    grok: Optional[Annotated[str, Field(min_length=1, max_length=120)]] = None
+
+
+class AddReportPromptDataWebEngines(str, Enum):
+    CHATGPT = "chatgpt"
+    CLAUDE = "claude"
+    GEMINI = "gemini"
+    PERPLEXITY = "perplexity"
+    GROK = "grok"
+
+
+class AddReportPromptDataSchedule(str, Enum):
+    DAILY = "daily"
+    WEEKLY = "weekly"
+
+
+class AddReportPromptData(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    id: UUID
+    revision: Annotated[int, Field(le=9007199254740991)]
+    created_at: str = Field(..., alias="createdAt")
+    updated_at: str = Field(..., alias="updatedAt")
+    name: str
+    prompt_ids: list[UUID] = Field(..., alias="promptIds")
+    engines: list[AddReportPromptDataEngines]
+    models: Optional[AddReportPromptDataModels] = None
+    web_search: bool = Field(..., alias="webSearch")
+    web_engines: Optional[list[AddReportPromptDataWebEngines]] = Field(default=None, alias="webEngines")
+    country: Optional[str] = None
+    language: Optional[str] = None
+    schedule: Optional[AddReportPromptDataSchedule] = None
+    time: Optional[Annotated[str, Field(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")]] = None
+    weekday: Optional[Annotated[int, Field(ge=0, le=6)]] = None
+    time_zone: Optional[Annotated[str, Field(min_length=1, max_length=100)]] = Field(default=None, alias="timeZone")
+    next_run_at: Optional[str] = Field(default=None, alias="nextRunAt")
+    archived_at: Optional[str] = Field(default=None, alias="archivedAt")
+    estimated_credits: float = Field(..., alias="estimatedCredits")
+
+
+class AddReportPromptResponse(BaseModel):
+    """Default Response"""
+
+    model_config = ConfigDict(extra="forbid")
+    success: AddReportPromptSuccess
+    data: AddReportPromptData
+
+
+class RunReportBody(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    request_key: UUID = Field(..., alias="requestKey")
+    revision: Annotated[int, Field(le=9007199254740991)]
+
+
+class RunReportPath(BaseModel):
+    id: UUID
+
+
+class RunReportQuery(BaseModel):
+    brand_id: Annotated[str, Field(min_length=1, max_length=128)] = Field(..., alias="brandId")
+
+
+class RunReportSuccess(Enum):
+    TRUE = True
+
+
+class RunReportData(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    run_id: UUID = Field(..., alias="runId")
+
+
+class RunReportResponse(BaseModel):
+    """Default Response"""
+
+    model_config = ConfigDict(extra="forbid")
+    success: RunReportSuccess
+    data: RunReportData
+
+
+class ListReportRunsPath(BaseModel):
+    id: UUID
+
+
+class ListReportRunsQuery(BaseModel):
+    page: Optional[Annotated[int, Field(ge=0, le=1000000)]] = None
+    limit: Optional[Annotated[int, Field(ge=1, le=100)]] = None
+    brand_id: Annotated[str, Field(min_length=1, max_length=128)] = Field(..., alias="brandId")
+
+
+class ListReportRunsSuccess(Enum):
+    TRUE = True
+
+
+class ListReportRunsDataRunsStatus(str, Enum):
+    PENDING = "pending"
+    RUNNING = "running"
+    SETTLING = "settling"
+    COMPLETE = "complete"
+    PARTIAL = "partial"
+    FAILED = "failed"
+    BLOCKED = "blocked"
+    REVIEW = "review"
+    ANALYZING = "analyzing"
+
+
+class ListReportRunsDataRuns(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    id: UUID
+    status: ListReportRunsDataRunsStatus
+    created_at: str = Field(..., alias="createdAt")
+    estimated_credits: float = Field(..., alias="estimatedCredits")
+    credits_charged: Optional[float] = Field(default=None, alias="creditsCharged")
+
+
+class ListReportRunsData(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    runs: list[ListReportRunsDataRuns]
+    active: bool
+    page: Annotated[int, Field(ge=-9007199254740991, le=9007199254740991)]
+    limit: Annotated[int, Field(ge=-9007199254740991, le=9007199254740991)]
+    more: bool
+
+
+class ListReportRunsResponse(BaseModel):
+    """Default Response"""
+
+    model_config = ConfigDict(extra="forbid")
+    success: ListReportRunsSuccess
+    data: ListReportRunsData
+
+
+class GetReportRunPath(BaseModel):
+    id: UUID
+    run_id: UUID = Field(..., alias="runId")
+
+
+class GetReportRunQuery(BaseModel):
+    brand_id: Annotated[str, Field(min_length=1, max_length=128)] = Field(..., alias="brandId")
+
+
+class GetReportRunSuccess(Enum):
+    TRUE = True
+
+
+class GetReportRunDataStatus(str, Enum):
+    PENDING = "pending"
+    RUNNING = "running"
+    SETTLING = "settling"
+    COMPLETE = "complete"
+    PARTIAL = "partial"
+    FAILED = "failed"
+    BLOCKED = "blocked"
+    REVIEW = "review"
+    ANALYZING = "analyzing"
+
+
+class GetReportRunDataTrigger(str, Enum):
+    MANUAL = "manual"
+    SCHEDULED = "scheduled"
+
+
+class GetReportRunDataSettlement(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    at: str
+    amount: float
+
+
+class GetReportRunDataChecksEngine(str, Enum):
+    CHATGPT = "chatgpt"
+    CLAUDE = "claude"
+    GEMINI = "gemini"
+    PERPLEXITY = "perplexity"
+    GROK = "grok"
+
+
+class GetReportRunDataChecks(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    id: UUID
+    prompt_id: UUID = Field(..., alias="promptId")
+    engine: GetReportRunDataChecksEngine
+    model: str
+    web_search: Optional[bool] = Field(default=None, alias="webSearch")
+    status: str
+
+
+class GetReportRunDataReportEngines(str, Enum):
+    CHATGPT = "chatgpt"
+    CLAUDE = "claude"
+    GEMINI = "gemini"
+    PERPLEXITY = "perplexity"
+    GROK = "grok"
+
+
+class GetReportRunDataReportModels(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    chatgpt: Optional[Annotated[str, Field(min_length=1, max_length=120)]] = None
+    claude: Optional[Annotated[str, Field(min_length=1, max_length=120)]] = None
+    gemini: Optional[Annotated[str, Field(min_length=1, max_length=120)]] = None
+    perplexity: Optional[Annotated[str, Field(min_length=1, max_length=120)]] = None
+    grok: Optional[Annotated[str, Field(min_length=1, max_length=120)]] = None
+
+
+class GetReportRunDataReportWebEngines(str, Enum):
+    CHATGPT = "chatgpt"
+    CLAUDE = "claude"
+    GEMINI = "gemini"
+    PERPLEXITY = "perplexity"
+    GROK = "grok"
+
+
+class GetReportRunDataReportSchedule(str, Enum):
+    DAILY = "daily"
+    WEEKLY = "weekly"
+
+
+class GetReportRunDataReport(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    id: UUID
+    revision: Annotated[int, Field(le=9007199254740991)]
+    created_at: str = Field(..., alias="createdAt")
+    updated_at: str = Field(..., alias="updatedAt")
+    name: str
+    prompt_ids: list[UUID] = Field(..., alias="promptIds")
+    engines: list[GetReportRunDataReportEngines]
+    models: Optional[GetReportRunDataReportModels] = None
+    web_search: bool = Field(..., alias="webSearch")
+    web_engines: Optional[list[GetReportRunDataReportWebEngines]] = Field(default=None, alias="webEngines")
+    country: Optional[str] = None
+    language: Optional[str] = None
+    schedule: Optional[GetReportRunDataReportSchedule] = None
+    time: Optional[Annotated[str, Field(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")]] = None
+    weekday: Optional[Annotated[int, Field(ge=0, le=6)]] = None
+    time_zone: Optional[Annotated[str, Field(min_length=1, max_length=100)]] = Field(default=None, alias="timeZone")
+    next_run_at: Optional[str] = Field(default=None, alias="nextRunAt")
+    archived_at: Optional[str] = Field(default=None, alias="archivedAt")
+    estimated_credits: float = Field(..., alias="estimatedCredits")
+
+
+class GetReportRunDataPromptsTrackingEngines(str, Enum):
+    CHATGPT = "chatgpt"
+    CLAUDE = "claude"
+    GEMINI = "gemini"
+    PERPLEXITY = "perplexity"
+    GROK = "grok"
+
+
+class GetReportRunDataPromptsTracking(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    scheduled: bool
+    engines: list[GetReportRunDataPromptsTrackingEngines]
+    last_run: Optional[str] = Field(default=None, alias="lastRun")
+
+
+class GetReportRunDataPrompts(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    id: UUID
+    revision: Annotated[int, Field(le=9007199254740991)]
+    created_at: str = Field(..., alias="createdAt")
+    updated_at: str = Field(..., alias="updatedAt")
+    text: str
+    category: Optional[str] = None
+    history_only: Optional[bool] = Field(default=None, alias="historyOnly")
+    tags: Optional[list[str]] = None
+    intent: Optional[str] = None
+    type: Optional[str] = None
+    tracking: Optional[GetReportRunDataPromptsTracking] = None
+
+
+class GetReportRunDataTotalsEngines(str, Enum):
+    CHATGPT = "chatgpt"
+    CLAUDE = "claude"
+    GEMINI = "gemini"
+    PERPLEXITY = "perplexity"
+    GROK = "grok"
+
+
+class GetReportRunDataTotalsMentionedEngines(str, Enum):
+    CHATGPT = "chatgpt"
+    CLAUDE = "claude"
+    GEMINI = "gemini"
+    PERPLEXITY = "perplexity"
+    GROK = "grok"
+
+
+class GetReportRunDataTotals(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    id: UUID
+    answers: float
+    mentions: float
+    average_position: Optional[float] = Field(default=None, alias="averagePosition")
+    citations: float
+    engines: list[GetReportRunDataTotalsEngines]
+    mentioned_engines: list[GetReportRunDataTotalsMentionedEngines] = Field(..., alias="mentionedEngines")
+    missed_competitors: list[str] = Field(..., alias="missedCompetitors")
+
+
+class GetReportRunDataSummaryCompetitors(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    name: str
+    answers: float
+    together: float
+    without_brand: float = Field(..., alias="withoutBrand")
+    share_pct: float = Field(..., alias="sharePct")
+
+
+class GetReportRunDataSummaryDomains(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    domain: str
+    answers: float
+
+
+class GetReportRunDataSummary(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    answers: float
+    mentions: float
+    visibility_pct: Optional[float] = Field(default=None, alias="visibilityPct")
+    average_position: Optional[float] = Field(default=None, alias="averagePosition")
+    competitors: list[GetReportRunDataSummaryCompetitors]
+    domains: list[GetReportRunDataSummaryDomains]
+
+
+class GetReportRunData(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    id: UUID
+    status: GetReportRunDataStatus
+    created_at: str = Field(..., alias="createdAt")
+    estimated_credits: float = Field(..., alias="estimatedCredits")
+    credits_charged: Optional[float] = Field(default=None, alias="creditsCharged")
+    brand_name: str = Field(..., alias="brandName")
+    report_id: UUID = Field(..., alias="reportId")
+    trigger: GetReportRunDataTrigger
+    started_at: Optional[str] = Field(default=None, alias="startedAt")
+    completed_at: Optional[str] = Field(default=None, alias="completedAt")
+    reason: Optional[str] = None
+    settlement: Optional[GetReportRunDataSettlement] = None
+    checks: list[GetReportRunDataChecks]
+    report: GetReportRunDataReport
+    prompts: list[GetReportRunDataPrompts]
+    totals: list[GetReportRunDataTotals]
+    domains: dict[str, str]
+    summary: Optional[GetReportRunDataSummary] = None
+
+
+class GetReportRunResponse(BaseModel):
+    """Default Response"""
+
+    model_config = ConfigDict(extra="forbid")
+    success: GetReportRunSuccess
+    data: GetReportRunData
+
+
+class RetryReportSettlementPath(BaseModel):
+    id: UUID
+    run_id: UUID = Field(..., alias="runId")
+
+
+class RetryReportSettlementQuery(BaseModel):
+    brand_id: Annotated[str, Field(min_length=1, max_length=128)] = Field(..., alias="brandId")
+
+
+class RetryReportSettlementSuccess(Enum):
+    TRUE = True
+
+
+class RetryReportSettlementData(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    run_id: UUID = Field(..., alias="runId")
+
+
+class RetryReportSettlementResponse(BaseModel):
+    """Default Response"""
+
+    model_config = ConfigDict(extra="forbid")
+    success: RetryReportSettlementSuccess
+    data: RetryReportSettlementData
 
 
 class GetUsageQuery(BaseModel):
@@ -93,6 +2398,8 @@ class ListBrandsSuccess(Enum):
 
 
 class ListBrandsDataBrands(BaseModel):
+    slug: Optional[str] = None
+    quick_setup_dismissed: bool = Field(..., alias="quickSetupDismissed")
     id: str
     name: str
     domain: Optional[str] = None
@@ -144,6 +2451,8 @@ class CreateBrandSuccess(Enum):
 
 
 class CreateBrandData(BaseModel):
+    slug: Optional[str] = None
+    quick_setup_dismissed: bool = Field(..., alias="quickSetupDismissed")
     id: str
     name: str
     domain: Optional[str] = None
@@ -194,6 +2503,8 @@ class GetBrandSuccess(Enum):
 
 
 class GetBrandData(BaseModel):
+    slug: Optional[str] = None
+    quick_setup_dismissed: bool = Field(..., alias="quickSetupDismissed")
     id: str
     name: str
     domain: Optional[str] = None
@@ -224,7 +2535,7 @@ class UpdateBrandEngines(str, Enum):
 
 
 class UpdateBrandBody(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
     name: Optional[Annotated[str, Field(min_length=1, max_length=200)]] = None
     domain: Optional[Annotated[str, Field(max_length=253)]] = None
     aliases: Optional[Annotated[list[str], Field(max_length=25)]] = None
@@ -234,6 +2545,7 @@ class UpdateBrandBody(BaseModel):
     prompts: Optional[Annotated[list[str], Field(max_length=50)]] = None
     competitors: Optional[Annotated[list[str], Field(max_length=50)]] = None
     keywords: Optional[Annotated[list[str], Field(max_length=100)]] = None
+    quick_setup_dismissed: Optional[bool] = Field(default=None, alias="quickSetupDismissed")
 
 
 class UpdateBrandPath(BaseModel):
@@ -245,6 +2557,8 @@ class UpdateBrandSuccess(Enum):
 
 
 class UpdateBrandData(BaseModel):
+    slug: Optional[str] = None
+    quick_setup_dismissed: bool = Field(..., alias="quickSetupDismissed")
     id: str
     name: str
     domain: Optional[str] = None
@@ -401,118 +2715,753 @@ class SetBrandKeywordsResponse(BaseModel):
     data: SetBrandKeywordsData
 
 
-class GetBrandTimelinePath(BaseModel):
-    id: str
+class GetLatestBrandDiscoveryQuery(BaseModel):
+    brand_id: Annotated[str, Field(min_length=1)] = Field(..., alias="brandId")
+    completed_only: Optional[bool] = Field(default=None, alias="completedOnly", description="Only consider completed discoveries.")
 
 
-class GetBrandTimelineEngine(str, Enum):
-    CHATGPT = "chatgpt"
-    CLAUDE = "claude"
-    GEMINI = "gemini"
-    PERPLEXITY = "perplexity"
-    GROK = "grok"
-
-
-class GetBrandTimelineQuery(BaseModel):
-    engine: Optional[GetBrandTimelineEngine] = None
-    from_: Optional[str] = Field(default=None, alias="from")
-    to: Optional[str] = None
-
-
-class GetBrandTimelineSuccess(Enum):
+class GetLatestBrandDiscoverySuccess(Enum):
     TRUE = True
 
 
-class GetBrandTimelineDataPointsSentiment(BaseModel):
-    positive: Optional[int] = None
-    neutral: Optional[int] = None
-    negative: Optional[int] = None
+class GetLatestBrandDiscoveryDataStatus(str, Enum):
+    PENDING = "pending"
+    RUNNING = "running"
+    COMPLETED = "completed"
+    FAILED = "failed"
 
 
-class GetBrandTimelineDataPoints(BaseModel):
-    date: str
-    engine: str
-    checks: int
-    mentioned: int
-    mention_rate: float
-    avg_position: Optional[float] = None
-    share_of_voice: Optional[float] = None
-    sentiment: Optional[GetBrandTimelineDataPointsSentiment] = None
+class GetLatestBrandDiscoveryDataProfileProvenance(str, Enum):
+    WEBSITE = "website"
+    BRAND_PROFILE = "brand_profile"
 
 
-class GetBrandTimelineData(BaseModel):
+class GetLatestBrandDiscoveryDataProfile(BaseModel):
+    category: str
+    summary: str
+    audiences: list[str]
+    capabilities: list[str]
+    problems: list[str]
+    provenance: GetLatestBrandDiscoveryDataProfileProvenance
+
+
+class GetLatestBrandDiscoveryDataPromptsIntent(str, Enum):
+    CATEGORY = "category"
+    RECOMMENDATION = "recommendation"
+    COMPARISON = "comparison"
+    ALTERNATIVES = "alternatives"
+    PROBLEM = "problem"
+    PRICING = "pricing"
+    TRUST = "trust"
+
+
+class GetLatestBrandDiscoveryDataPromptsProvenance(str, Enum):
+    SEO_DATA = "seo_data"
+    GENERATED = "generated"
+
+
+class GetLatestBrandDiscoveryDataPrompts(BaseModel):
+    text: str
+    topic: str
+    intent: GetLatestBrandDiscoveryDataPromptsIntent
+    provenance: GetLatestBrandDiscoveryDataPromptsProvenance
+    confidence: Optional[float] = None
+    reason_codes: list[str]
+
+
+class GetLatestBrandDiscoveryDataCompetitorsType(str, Enum):
+    DIRECT = "direct"
+    INDIRECT = "indirect"
+    PUBLISHER = "publisher"
+    PLATFORM = "platform"
+    OTHER = "other"
+
+
+class GetLatestBrandDiscoveryDataCompetitorsProvenance(str, Enum):
+    SEO_DATA = "seo_data"
+    GENERATED = "generated"
+
+
+class GetLatestBrandDiscoveryDataCompetitors(BaseModel):
+    name: str
+    domain: Optional[str] = None
+    type: GetLatestBrandDiscoveryDataCompetitorsType
+    provenance: GetLatestBrandDiscoveryDataCompetitorsProvenance
+    confidence: float
+    intersections: Optional[int] = None
+    reason_codes: list[str]
+
+
+class GetLatestBrandDiscoveryData(BaseModel):
+    id: str
     brand_id: str = Field(..., alias="brandId")
-    points: list[GetBrandTimelineDataPoints]
+    status: GetLatestBrandDiscoveryDataStatus
+    done: bool
+    max_prompts: int = Field(..., alias="maxPrompts")
+    max_competitors: int = Field(..., alias="maxCompetitors")
+    profile: Union[Any, GetLatestBrandDiscoveryDataProfile]
+    prompts: list[GetLatestBrandDiscoveryDataPrompts]
+    competitors: list[GetLatestBrandDiscoveryDataCompetitors]
+    warnings: list[str]
+    error: Optional[str] = None
+    credits_charged: int = Field(..., alias="creditsCharged")
+    created_at: str = Field(..., alias="createdAt")
+    started_at: Optional[str] = Field(default=None, alias="startedAt")
+    completed_at: Optional[str] = Field(default=None, alias="completedAt")
 
 
-class GetBrandTimelineResponse(BaseModel):
+class GetLatestBrandDiscoveryResponse(BaseModel):
     """Default Response"""
 
-    success: GetBrandTimelineSuccess
-    data: GetBrandTimelineData
+    success: GetLatestBrandDiscoverySuccess
+    data: Optional[GetLatestBrandDiscoveryData] = None
 
 
-class GetBrandOverviewPath(BaseModel):
-    id: str
+class CreateBrandDiscoveryBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    brand_id: Annotated[str, Field(min_length=1)]
+    max_prompts: Optional[Annotated[int, Field(ge=5, le=30)]] = 10
+    max_competitors: Optional[Annotated[int, Field(ge=3, le=15)]] = 10
 
 
-class GetBrandOverviewEngine(str, Enum):
-    CHATGPT = "chatgpt"
-    CLAUDE = "claude"
-    GEMINI = "gemini"
-    PERPLEXITY = "perplexity"
-    GROK = "grok"
-
-
-class GetBrandOverviewQuery(BaseModel):
-    engine: Optional[GetBrandOverviewEngine] = None
-    from_: Optional[str] = Field(default=None, alias="from")
-    to: Optional[str] = None
-
-
-class GetBrandOverviewSuccess(Enum):
+class CreateBrandDiscoverySuccess(Enum):
     TRUE = True
 
 
-class GetBrandOverviewDataSentiment(BaseModel):
-    positive: Optional[int] = None
-    neutral: Optional[int] = None
-    negative: Optional[int] = None
-    overall: Optional[str] = None
+class CreateBrandDiscoveryCredits(BaseModel):
+    charged: int
+    remaining: int
 
 
-class GetBrandOverviewDataByEngine(BaseModel):
-    engine: Optional[str] = None
-    checks: Optional[int] = None
-    mentioned: Optional[int] = None
-    mention_rate: Optional[float] = None
-    avg_position: Optional[float] = None
+class CreateBrandDiscoveryDataStatus(str, Enum):
+    PENDING = "pending"
+    RUNNING = "running"
+    COMPLETED = "completed"
+    FAILED = "failed"
 
 
-class GetBrandOverviewDataTopCompetitors(BaseModel):
-    name: Optional[str] = None
-    count: Optional[int] = None
+class CreateBrandDiscoveryDataProfileProvenance(str, Enum):
+    WEBSITE = "website"
+    BRAND_PROFILE = "brand_profile"
 
 
-class GetBrandOverviewData(BaseModel):
+class CreateBrandDiscoveryDataProfile(BaseModel):
+    category: str
+    summary: str
+    audiences: list[str]
+    capabilities: list[str]
+    problems: list[str]
+    provenance: CreateBrandDiscoveryDataProfileProvenance
+
+
+class CreateBrandDiscoveryDataPromptsIntent(str, Enum):
+    CATEGORY = "category"
+    RECOMMENDATION = "recommendation"
+    COMPARISON = "comparison"
+    ALTERNATIVES = "alternatives"
+    PROBLEM = "problem"
+    PRICING = "pricing"
+    TRUST = "trust"
+
+
+class CreateBrandDiscoveryDataPromptsProvenance(str, Enum):
+    SEO_DATA = "seo_data"
+    GENERATED = "generated"
+
+
+class CreateBrandDiscoveryDataPrompts(BaseModel):
+    text: str
+    topic: str
+    intent: CreateBrandDiscoveryDataPromptsIntent
+    provenance: CreateBrandDiscoveryDataPromptsProvenance
+    confidence: Optional[float] = None
+    reason_codes: list[str]
+
+
+class CreateBrandDiscoveryDataCompetitorsType(str, Enum):
+    DIRECT = "direct"
+    INDIRECT = "indirect"
+    PUBLISHER = "publisher"
+    PLATFORM = "platform"
+    OTHER = "other"
+
+
+class CreateBrandDiscoveryDataCompetitorsProvenance(str, Enum):
+    SEO_DATA = "seo_data"
+    GENERATED = "generated"
+
+
+class CreateBrandDiscoveryDataCompetitors(BaseModel):
+    name: str
+    domain: Optional[str] = None
+    type: CreateBrandDiscoveryDataCompetitorsType
+    provenance: CreateBrandDiscoveryDataCompetitorsProvenance
+    confidence: float
+    intersections: Optional[int] = None
+    reason_codes: list[str]
+
+
+class CreateBrandDiscoveryData(BaseModel):
+    id: str
     brand_id: str = Field(..., alias="brandId")
-    checks: int
-    mentioned: int
-    coverage_pct: int
-    avg_position: Optional[float] = None
-    share_of_voice: Optional[int] = None
-    sentiment: GetBrandOverviewDataSentiment
-    by_engine: list[GetBrandOverviewDataByEngine]
-    top_competitors: list[GetBrandOverviewDataTopCompetitors]
-    first_checked_at: Optional[str] = None
-    last_checked_at: Optional[str] = None
+    status: CreateBrandDiscoveryDataStatus
+    done: bool
+    max_prompts: int = Field(..., alias="maxPrompts")
+    max_competitors: int = Field(..., alias="maxCompetitors")
+    profile: Union[Any, CreateBrandDiscoveryDataProfile]
+    prompts: list[CreateBrandDiscoveryDataPrompts]
+    competitors: list[CreateBrandDiscoveryDataCompetitors]
+    warnings: list[str]
+    error: Optional[str] = None
+    credits_charged: int = Field(..., alias="creditsCharged")
+    created_at: str = Field(..., alias="createdAt")
+    started_at: Optional[str] = Field(default=None, alias="startedAt")
+    completed_at: Optional[str] = Field(default=None, alias="completedAt")
 
 
-class GetBrandOverviewResponse(BaseModel):
+class CreateBrandDiscoveryResponse(BaseModel):
     """Default Response"""
 
-    success: GetBrandOverviewSuccess
-    data: GetBrandOverviewData
+    success: CreateBrandDiscoverySuccess
+    credits: CreateBrandDiscoveryCredits
+    cost: int
+    reused: bool
+    data: CreateBrandDiscoveryData
+
+
+class GetBrandDiscoveryPath(BaseModel):
+    id: str
+
+
+class GetBrandDiscoverySuccess(Enum):
+    TRUE = True
+
+
+class GetBrandDiscoveryDataStatus(str, Enum):
+    PENDING = "pending"
+    RUNNING = "running"
+    COMPLETED = "completed"
+    FAILED = "failed"
+
+
+class GetBrandDiscoveryDataProfileProvenance(str, Enum):
+    WEBSITE = "website"
+    BRAND_PROFILE = "brand_profile"
+
+
+class GetBrandDiscoveryDataProfile(BaseModel):
+    category: str
+    summary: str
+    audiences: list[str]
+    capabilities: list[str]
+    problems: list[str]
+    provenance: GetBrandDiscoveryDataProfileProvenance
+
+
+class GetBrandDiscoveryDataPromptsIntent(str, Enum):
+    CATEGORY = "category"
+    RECOMMENDATION = "recommendation"
+    COMPARISON = "comparison"
+    ALTERNATIVES = "alternatives"
+    PROBLEM = "problem"
+    PRICING = "pricing"
+    TRUST = "trust"
+
+
+class GetBrandDiscoveryDataPromptsProvenance(str, Enum):
+    SEO_DATA = "seo_data"
+    GENERATED = "generated"
+
+
+class GetBrandDiscoveryDataPrompts(BaseModel):
+    text: str
+    topic: str
+    intent: GetBrandDiscoveryDataPromptsIntent
+    provenance: GetBrandDiscoveryDataPromptsProvenance
+    confidence: Optional[float] = None
+    reason_codes: list[str]
+
+
+class GetBrandDiscoveryDataCompetitorsType(str, Enum):
+    DIRECT = "direct"
+    INDIRECT = "indirect"
+    PUBLISHER = "publisher"
+    PLATFORM = "platform"
+    OTHER = "other"
+
+
+class GetBrandDiscoveryDataCompetitorsProvenance(str, Enum):
+    SEO_DATA = "seo_data"
+    GENERATED = "generated"
+
+
+class GetBrandDiscoveryDataCompetitors(BaseModel):
+    name: str
+    domain: Optional[str] = None
+    type: GetBrandDiscoveryDataCompetitorsType
+    provenance: GetBrandDiscoveryDataCompetitorsProvenance
+    confidence: float
+    intersections: Optional[int] = None
+    reason_codes: list[str]
+
+
+class GetBrandDiscoveryData(BaseModel):
+    id: str
+    brand_id: str = Field(..., alias="brandId")
+    status: GetBrandDiscoveryDataStatus
+    done: bool
+    max_prompts: int = Field(..., alias="maxPrompts")
+    max_competitors: int = Field(..., alias="maxCompetitors")
+    profile: Union[Any, GetBrandDiscoveryDataProfile]
+    prompts: list[GetBrandDiscoveryDataPrompts]
+    competitors: list[GetBrandDiscoveryDataCompetitors]
+    warnings: list[str]
+    error: Optional[str] = None
+    credits_charged: int = Field(..., alias="creditsCharged")
+    created_at: str = Field(..., alias="createdAt")
+    started_at: Optional[str] = Field(default=None, alias="startedAt")
+    completed_at: Optional[str] = Field(default=None, alias="completedAt")
+
+
+class GetBrandDiscoveryResponse(BaseModel):
+    """Default Response"""
+
+    success: GetBrandDiscoverySuccess
+    data: GetBrandDiscoveryData
+
+
+class CreateIntegrationConnectLinkServices(str, Enum):
+    GA4 = "ga4"
+    GSC = "gsc"
+
+
+class CreateIntegrationConnectLinkBody(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    brand_id: str = Field(..., alias="brandId")
+    external_customer_ref: Optional[Annotated[str, Field(max_length=256)]] = Field(default=None, alias="externalCustomerRef")
+    return_to: Optional[Annotated[str, Field(max_length=2000)]] = Field(default=None, alias="returnTo", description="Absolute URL to send the user back to after connecting.")
+    services: Optional[Annotated[list[CreateIntegrationConnectLinkServices], Field(min_length=1, max_length=2)]] = Field(default=None, description="Which services to offer on the page. Defaults to both.")
+
+
+class CreateIntegrationConnectLinkSuccess(Enum):
+    TRUE = True
+
+
+class CreateIntegrationConnectLinkData(BaseModel):
+    url: str
+    expires_at: str = Field(..., alias="expiresAt")
+
+
+class CreateIntegrationConnectLinkResponse(BaseModel):
+    """Default Response"""
+
+    success: CreateIntegrationConnectLinkSuccess
+    data: CreateIntegrationConnectLinkData
+
+
+class ListIntegrationsQuery(BaseModel):
+    brand_id: Optional[str] = Field(default=None, alias="brandId")
+
+
+class ListIntegrationsSuccess(Enum):
+    TRUE = True
+
+
+class ListIntegrationsDataIntegrationsProvider(str, Enum):
+    GOOGLE_ANALYTICS = "google_analytics"
+    GOOGLE_SEARCH_CONSOLE = "google_search_console"
+
+
+class ListIntegrationsDataIntegrationsService(str, Enum):
+    GA4 = "ga4"
+    GSC = "gsc"
+
+
+class ListIntegrationsDataIntegrations(BaseModel):
+    id: str
+    brand_id: str = Field(..., alias="brandId")
+    provider: ListIntegrationsDataIntegrationsProvider
+    service: ListIntegrationsDataIntegrationsService
+    google_account_email: Optional[str] = Field(default=None, alias="googleAccountEmail")
+    status: str
+    granted_scopes: list[str] = Field(..., alias="grantedScopes")
+    ga4_connected: bool = Field(..., alias="ga4Connected")
+    ga4_property_id: Optional[str] = Field(default=None, alias="ga4PropertyId")
+    ga4_property_name: Optional[str] = Field(default=None, alias="ga4PropertyName")
+    gsc_connected: bool = Field(..., alias="gscConnected")
+    gsc_site_url: Optional[str] = Field(default=None, alias="gscSiteUrl")
+    needs_resource_selection: bool = Field(..., alias="needsResourceSelection")
+    external_customer_ref: Optional[str] = Field(default=None, alias="externalCustomerRef")
+    last_synced_at: Optional[str] = Field(default=None, alias="lastSyncedAt")
+    created_at: str = Field(..., alias="createdAt")
+    updated_at: str = Field(..., alias="updatedAt")
+
+
+class ListIntegrationsData(BaseModel):
+    integrations: list[ListIntegrationsDataIntegrations]
+
+
+class ListIntegrationsResponse(BaseModel):
+    """Default Response"""
+
+    success: ListIntegrationsSuccess
+    data: ListIntegrationsData
+
+
+class DeleteIntegrationPath(BaseModel):
+    id: str
+
+
+class DeleteIntegrationSuccess(Enum):
+    TRUE = True
+
+
+class DeleteIntegrationData(BaseModel):
+    id: str
+    deleted: bool
+
+
+class DeleteIntegrationResponse(BaseModel):
+    """Default Response"""
+
+    success: DeleteIntegrationSuccess
+    data: DeleteIntegrationData
+
+
+class GetIntegrationPath(BaseModel):
+    id: str
+
+
+class GetIntegrationSuccess(Enum):
+    TRUE = True
+
+
+class GetIntegrationDataProvider(str, Enum):
+    GOOGLE_ANALYTICS = "google_analytics"
+    GOOGLE_SEARCH_CONSOLE = "google_search_console"
+
+
+class GetIntegrationDataService(str, Enum):
+    GA4 = "ga4"
+    GSC = "gsc"
+
+
+class GetIntegrationData(BaseModel):
+    id: str
+    brand_id: str = Field(..., alias="brandId")
+    provider: GetIntegrationDataProvider
+    service: GetIntegrationDataService
+    google_account_email: Optional[str] = Field(default=None, alias="googleAccountEmail")
+    status: str
+    granted_scopes: list[str] = Field(..., alias="grantedScopes")
+    ga4_connected: bool = Field(..., alias="ga4Connected")
+    ga4_property_id: Optional[str] = Field(default=None, alias="ga4PropertyId")
+    ga4_property_name: Optional[str] = Field(default=None, alias="ga4PropertyName")
+    gsc_connected: bool = Field(..., alias="gscConnected")
+    gsc_site_url: Optional[str] = Field(default=None, alias="gscSiteUrl")
+    needs_resource_selection: bool = Field(..., alias="needsResourceSelection")
+    external_customer_ref: Optional[str] = Field(default=None, alias="externalCustomerRef")
+    last_synced_at: Optional[str] = Field(default=None, alias="lastSyncedAt")
+    created_at: str = Field(..., alias="createdAt")
+    updated_at: str = Field(..., alias="updatedAt")
+
+
+class GetIntegrationResponse(BaseModel):
+    """Default Response"""
+
+    success: GetIntegrationSuccess
+    data: GetIntegrationData
+
+
+class UpdateIntegrationBody(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    ga4_property_id: Optional[str] = Field(default=None, alias="ga4PropertyId")
+    ga4_property_name: Optional[str] = Field(default=None, alias="ga4PropertyName")
+    gsc_site_url: Optional[str] = Field(default=None, alias="gscSiteUrl")
+
+
+class UpdateIntegrationPath(BaseModel):
+    id: str
+
+
+class UpdateIntegrationSuccess(Enum):
+    TRUE = True
+
+
+class UpdateIntegrationDataProvider(str, Enum):
+    GOOGLE_ANALYTICS = "google_analytics"
+    GOOGLE_SEARCH_CONSOLE = "google_search_console"
+
+
+class UpdateIntegrationDataService(str, Enum):
+    GA4 = "ga4"
+    GSC = "gsc"
+
+
+class UpdateIntegrationData(BaseModel):
+    id: str
+    brand_id: str = Field(..., alias="brandId")
+    provider: UpdateIntegrationDataProvider
+    service: UpdateIntegrationDataService
+    google_account_email: Optional[str] = Field(default=None, alias="googleAccountEmail")
+    status: str
+    granted_scopes: list[str] = Field(..., alias="grantedScopes")
+    ga4_connected: bool = Field(..., alias="ga4Connected")
+    ga4_property_id: Optional[str] = Field(default=None, alias="ga4PropertyId")
+    ga4_property_name: Optional[str] = Field(default=None, alias="ga4PropertyName")
+    gsc_connected: bool = Field(..., alias="gscConnected")
+    gsc_site_url: Optional[str] = Field(default=None, alias="gscSiteUrl")
+    needs_resource_selection: bool = Field(..., alias="needsResourceSelection")
+    external_customer_ref: Optional[str] = Field(default=None, alias="externalCustomerRef")
+    last_synced_at: Optional[str] = Field(default=None, alias="lastSyncedAt")
+    created_at: str = Field(..., alias="createdAt")
+    updated_at: str = Field(..., alias="updatedAt")
+
+
+class UpdateIntegrationResponse(BaseModel):
+    """Default Response"""
+
+    success: UpdateIntegrationSuccess
+    data: UpdateIntegrationData
+
+
+class ListGa4PropertiesPath(BaseModel):
+    id: str
+
+
+class ListGa4PropertiesSuccess(Enum):
+    TRUE = True
+
+
+class ListGa4PropertiesDataProperties(BaseModel):
+    property: str
+    display_name: str = Field(..., alias="displayName")
+    account: Optional[str] = None
+    account_name: Optional[str] = Field(default=None, alias="accountName")
+
+
+class ListGa4PropertiesData(BaseModel):
+    properties: list[ListGa4PropertiesDataProperties]
+
+
+class ListGa4PropertiesResponse(BaseModel):
+    """Default Response"""
+
+    success: ListGa4PropertiesSuccess
+    data: ListGa4PropertiesData
+
+
+class ListGscSitesPath(BaseModel):
+    id: str
+
+
+class ListGscSitesSuccess(Enum):
+    TRUE = True
+
+
+class ListGscSitesDataSites(BaseModel):
+    site_url: str = Field(..., alias="siteUrl")
+    permission_level: str = Field(..., alias="permissionLevel")
+
+
+class ListGscSitesData(BaseModel):
+    sites: list[ListGscSitesDataSites]
+
+
+class ListGscSitesResponse(BaseModel):
+    """Default Response"""
+
+    success: ListGscSitesSuccess
+    data: ListGscSitesData
+
+
+class GetGa4AiTrafficPath(BaseModel):
+    id: str
+
+
+class GetGa4AiTrafficQuery(BaseModel):
+    start_date: Optional[str] = Field(default=None, alias="startDate", description="YYYY-MM-DD (inclusive)")
+    end_date: Optional[str] = Field(default=None, alias="endDate", description="YYYY-MM-DD (inclusive)")
+
+
+class GetGa4AiTrafficSuccess(Enum):
+    TRUE = True
+
+
+class GetGa4AiTrafficDataRange(BaseModel):
+    start_date: Optional[str] = Field(default=None, alias="startDate")
+    end_date: Optional[str] = Field(default=None, alias="endDate")
+
+
+class GetGa4AiTrafficDataTotals(BaseModel):
+    sessions: Optional[int] = None
+    total_users: Optional[int] = Field(default=None, alias="totalUsers")
+    page_views: Optional[int] = Field(default=None, alias="pageViews")
+
+
+class GetGa4AiTrafficDataRows(BaseModel):
+    source: Optional[str] = None
+    channel: Optional[str] = None
+    landing_page: Optional[str] = Field(default=None, alias="landingPage")
+    sessions: Optional[int] = None
+    total_users: Optional[int] = Field(default=None, alias="totalUsers")
+    page_views: Optional[int] = Field(default=None, alias="pageViews")
+
+
+class GetGa4AiTrafficDataByLandingPage(BaseModel):
+    landing_page: Optional[str] = Field(default=None, alias="landingPage")
+    sessions: Optional[int] = None
+    total_users: Optional[int] = Field(default=None, alias="totalUsers")
+    page_views: Optional[int] = Field(default=None, alias="pageViews")
+
+
+class GetGa4AiTrafficData(BaseModel):
+    range: GetGa4AiTrafficDataRange
+    totals: GetGa4AiTrafficDataTotals
+    rows: list[GetGa4AiTrafficDataRows]
+    by_landing_page: list[GetGa4AiTrafficDataByLandingPage] = Field(..., alias="byLandingPage")
+
+
+class GetGa4AiTrafficResponse(BaseModel):
+    """Default Response"""
+
+    success: GetGa4AiTrafficSuccess
+    data: GetGa4AiTrafficData
+
+
+class GetGscQueriesPath(BaseModel):
+    id: str
+
+
+class GetGscQueriesSegment(str, Enum):
+    PAGE_TWO = "pageTwo"
+    IMPRESSIONS_NO_CLICK = "impressionsNoClick"
+    CLIMBING = "climbing"
+
+
+class GetGscQueriesQuery(BaseModel):
+    start_date: Optional[str] = Field(default=None, alias="startDate")
+    end_date: Optional[str] = Field(default=None, alias="endDate")
+    segment: Optional[GetGscQueriesSegment] = None
+
+
+class GetGscQueriesSuccess(Enum):
+    TRUE = True
+
+
+class GetGscQueriesDataRange(BaseModel):
+    start_date: Optional[str] = Field(default=None, alias="startDate")
+    end_date: Optional[str] = Field(default=None, alias="endDate")
+
+
+class GetGscQueriesDataRows(BaseModel):
+    query: Optional[str] = None
+    page: Optional[str] = None
+    clicks: Optional[float] = None
+    impressions: Optional[float] = None
+    ctr: Optional[float] = None
+    position: Optional[float] = None
+    previous_position: Optional[float] = Field(default=None, alias="previousPosition")
+    position_delta: Optional[float] = Field(default=None, alias="positionDelta")
+
+
+class GetGscQueriesData(BaseModel):
+    range: GetGscQueriesDataRange
+    segment: Optional[str] = None
+    rows: list[GetGscQueriesDataRows]
+
+
+class GetGscQueriesResponse(BaseModel):
+    """Default Response"""
+
+    success: GetGscQueriesSuccess
+    data: GetGscQueriesData
+
+
+class TrackQueryAsPromptBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    query: Annotated[str, Field(min_length=1, max_length=500)]
+
+
+class TrackQueryAsPromptPath(BaseModel):
+    id: str
+
+
+class TrackQueryAsPromptSuccess(Enum):
+    TRUE = True
+
+
+class TrackQueryAsPromptData(BaseModel):
+    brand_id: str = Field(..., alias="brandId")
+    prompts: list[str]
+
+
+class TrackQueryAsPromptResponse(BaseModel):
+    """Default Response"""
+
+    success: TrackQueryAsPromptSuccess
+    data: TrackQueryAsPromptData
+
+
+class TrackQueryAsKeywordBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    query: Annotated[str, Field(min_length=1, max_length=500)]
+
+
+class TrackQueryAsKeywordPath(BaseModel):
+    id: str
+
+
+class TrackQueryAsKeywordSuccess(Enum):
+    TRUE = True
+
+
+class TrackQueryAsKeywordData(BaseModel):
+    brand_id: str = Field(..., alias="brandId")
+    keywords: list[str]
+
+
+class TrackQueryAsKeywordResponse(BaseModel):
+    """Default Response"""
+
+    success: TrackQueryAsKeywordSuccess
+    data: TrackQueryAsKeywordData
+
+
+class ListGscSitemapsPath(BaseModel):
+    id: str
+
+
+class ListGscSitemapsSuccess(Enum):
+    TRUE = True
+
+
+class ListGscSitemapsDataSitemapsContents(BaseModel):
+    type: str
+    submitted: int
+    indexed: int
+
+
+class ListGscSitemapsDataSitemaps(BaseModel):
+    path: str
+    last_submitted: Optional[str] = Field(default=None, alias="lastSubmitted")
+    last_downloaded: Optional[str] = Field(default=None, alias="lastDownloaded")
+    is_pending: bool = Field(..., alias="isPending")
+    is_sitemaps_index: bool = Field(..., alias="isSitemapsIndex")
+    errors: int
+    warnings: int
+    contents: list[ListGscSitemapsDataSitemapsContents]
+
+
+class ListGscSitemapsData(BaseModel):
+    sitemaps: list[ListGscSitemapsDataSitemaps]
+
+
+class ListGscSitemapsResponse(BaseModel):
+    """Default Response"""
+
+    success: ListGscSitemapsSuccess
+    data: ListGscSitemapsData
 
 
 class GetRankDevice(str, Enum):
@@ -522,7 +3471,8 @@ class GetRankDevice(str, Enum):
 
 class GetRankBody(BaseModel):
     model_config = ConfigDict(populate_by_name=True, extra="forbid")
-    keyword: Annotated[str, Field(min_length=1)]
+    keyword: Optional[Annotated[str, Field(min_length=1)]] = Field(default=None, description="A single keyword. Use keywords to check several at once.")
+    keywords: Optional[Annotated[list[str], Field(min_length=1, max_length=3)]] = Field(default=None, description="Up to 3 keywords, checked together for 1 credit.")
     domain: Optional[Annotated[str, Field(min_length=1)]] = None
     brand_id: Optional[str] = Field(default=None, alias="brandId", description="Use a saved brand's domain instead of passing one. When set and domain is omitted, the brand's domain is used.")
     location: Optional[str] = "United States"
@@ -543,12 +3493,28 @@ class GetRankDataAiOverview(BaseModel):
     cited: bool
 
 
-class GetRankData(BaseModel):
+class GetRankDataResultsAiOverview(BaseModel):
+    present: bool
+    cited: bool
+
+
+class GetRankDataResults(BaseModel):
     keyword: str
-    domain: str
+    position: Optional[int] = None
+    url: Optional[str] = None
+    ai_overview: GetRankDataResultsAiOverview
+    error: Optional[str] = None
+
+
+class GetRankData(BaseModel):
+    """The top-level fields describe the first keyword. results has one entry per keyword."""
+
+    keyword: str
     position: Optional[int] = None
     url: Optional[str] = None
     ai_overview: GetRankDataAiOverview
+    domain: str
+    results: list[GetRankDataResults]
 
 
 class GetRankResponse(BaseModel):
@@ -556,7 +3522,7 @@ class GetRankResponse(BaseModel):
 
     success: GetRankSuccess
     credits: GetRankCredits
-    data: GetRankData
+    data: GetRankData = Field(..., description="The top-level fields describe the first keyword. results has one entry per keyword.")
 
 
 class GetKeywordsBody(BaseModel):
@@ -725,7 +3691,7 @@ class GetVisibilityBody(BaseModel):
     web_search: Optional[bool] = False
     competitors: Optional[Annotated[list[str], Field(max_length=10)]] = Field(default=None, description="Competitor names to detect alongside your brand. Enables `competitors_found` per engine and the `share_of_voice` rollup.")
     sentiment: Optional[bool] = Field(default=False, description="Classify how each engine that mentions the brand portrays it (positive/neutral/negative). Included at no extra cost.")
-    brand_id: Optional[str] = Field(default=None, alias="brandId", description="Optional saved brand ID. Saves answers and citations to prompt history and snapshots to the timeline.")
+    brand_id: Optional[str] = Field(default=None, alias="brandId", description="Optional saved brand ID. Adds the question to Prompts on submission. Saves answers and citations to history.")
     models: Optional[GetVisibilityModels] = Field(default=None, description='Optional per-engine model override, e.g. { "chatgpt": "gpt-6.2-sol" }. See GET /v1/models for the supported models per engine. Defaults are used for engines you omit.')
 
 
@@ -802,7 +3768,7 @@ class RunPromptModels(BaseModel):
 
 class RunPromptBody(BaseModel):
     model_config = ConfigDict(populate_by_name=True, extra="forbid")
-    brand_id: Optional[Annotated[str, Field(min_length=1)]] = Field(default=None, alias="brandId", description="Saved brand ID. Include it to store the prompt, answers and citations in this brand’s prompt history.")
+    brand_id: Optional[Annotated[str, Field(min_length=1)]] = Field(default=None, alias="brandId", description="Saved brand ID. Adds the question to Prompts on submission. Answers and citations appear after processing.")
     prompt: Annotated[str, Field(min_length=1, max_length=2000)]
     engines: Optional[Annotated[list[RunPromptEngines], Field(min_length=1)]] = Field(default=['chatgpt'], validate_default=True)
     web_search: Optional[bool] = False
@@ -859,905 +3825,6 @@ class ListModelsResponse(BaseModel):
 
     success: ListModelsSuccess
     data: ListModelsData
-
-
-class QuerySnapshotsEngine(str, Enum):
-    CHATGPT = "chatgpt"
-    CLAUDE = "claude"
-    GEMINI = "gemini"
-    PERPLEXITY = "perplexity"
-    GROK = "grok"
-
-
-class QuerySnapshotsQuery(BaseModel):
-    brand_id: Optional[str] = None
-    engine: Optional[QuerySnapshotsEngine] = None
-    prompt: Optional[str] = None
-    mentioned: Optional[bool] = None
-    from_: Optional[str] = Field(default=None, alias="from")
-    to: Optional[str] = None
-    limit: Optional[Annotated[int, Field(ge=1, le=200)]] = 50
-    offset: Optional[Annotated[int, Field(ge=0)]] = 0
-
-
-class QuerySnapshotsSuccess(Enum):
-    TRUE = True
-
-
-class QuerySnapshotsDataSnapshots(BaseModel):
-    id: str
-    brand_id: str = Field(..., alias="brandId")
-    brand: str
-    prompt: str
-    engine: str
-    model: Optional[str] = None
-    mentioned: bool
-    position: Optional[int] = None
-    sources_count: int
-    sentiment: Optional[str] = None
-    competitors_found: Optional[list[str]] = None
-    checked_at: str = Field(..., alias="checkedAt")
-
-
-class QuerySnapshotsData(BaseModel):
-    total: int
-    limit: int
-    offset: int
-    snapshots: list[QuerySnapshotsDataSnapshots]
-
-
-class QuerySnapshotsResponse(BaseModel):
-    """Default Response"""
-
-    success: QuerySnapshotsSuccess
-    data: QuerySnapshotsData
-
-
-class ListTrackersSuccess(Enum):
-    TRUE = True
-
-
-class ListTrackersDataTrackersModels(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    chatgpt: Optional[str] = None
-    claude: Optional[str] = None
-    gemini: Optional[str] = None
-    perplexity: Optional[str] = None
-
-
-class ListTrackersDataTrackers(BaseModel):
-    id: str
-    organization_id: str = Field(..., alias="organizationId")
-    brand_id: str = Field(..., alias="brandId")
-    name: Optional[str] = None
-    interval_minutes: int = Field(..., alias="intervalMinutes")
-    enabled: bool
-    prompts: Optional[list[str]] = None
-    engines: Optional[list[str]] = None
-    models: Optional[ListTrackersDataTrackersModels] = None
-    capture_sentiment: Optional[bool] = Field(default=None, alias="captureSentiment")
-    last_run_at: Optional[str] = Field(default=None, alias="lastRunAt")
-    next_run_at: Optional[str] = Field(default=None, alias="nextRunAt")
-    last_status: Optional[str] = Field(default=None, alias="lastStatus")
-    last_error: Optional[str] = Field(default=None, alias="lastError")
-    run_count: int = Field(..., alias="runCount")
-    created_at: str = Field(..., alias="createdAt")
-    updated_at: str = Field(..., alias="updatedAt")
-
-
-class ListTrackersData(BaseModel):
-    trackers: list[ListTrackersDataTrackers]
-
-
-class ListTrackersResponse(BaseModel):
-    """Default Response"""
-
-    success: ListTrackersSuccess
-    data: ListTrackersData
-
-
-class CreateTrackerEngines(str, Enum):
-    CHATGPT = "chatgpt"
-    CLAUDE = "claude"
-    GEMINI = "gemini"
-    PERPLEXITY = "perplexity"
-
-
-class CreateTrackerModels(BaseModel):
-    """Optional per-engine model override, e.g. { "chatgpt": "gpt-4o" }. See GET /v1/models for supported models. Defaults are used for engines you omit."""
-
-    model_config = ConfigDict(extra="forbid")
-    chatgpt: Optional[str] = None
-    claude: Optional[str] = None
-    gemini: Optional[str] = None
-    perplexity: Optional[str] = None
-
-
-class CreateTrackerBody(BaseModel):
-    model_config = ConfigDict(populate_by_name=True, extra="forbid")
-    brand_id: Annotated[str, Field(min_length=1)] = Field(..., alias="brandId")
-    name: Optional[Annotated[str, Field(min_length=1, max_length=200)]] = None
-    interval_minutes: Annotated[int, Field(ge=60)] = Field(..., alias="intervalMinutes")
-    enabled: Optional[bool] = True
-    prompts: Optional[list[str]] = Field(default=None, description="Override the brand's prompts for this tracker (empty = use the brand's).")
-    engines: Optional[list[CreateTrackerEngines]] = Field(default=None, description="Override the brand's engines for this tracker (empty = use the brand's).")
-    models: Optional[CreateTrackerModels] = Field(default=None, description='Optional per-engine model override, e.g. { "chatgpt": "gpt-4o" }. See GET /v1/models for supported models. Defaults are used for engines you omit.')
-    capture_sentiment: Optional[bool] = Field(default=False, alias="captureSentiment", description="Include sentiment. Sentiment is included in visibility pricing.")
-
-
-class CreateTrackerSuccess(Enum):
-    TRUE = True
-
-
-class CreateTrackerDataModels(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    chatgpt: Optional[str] = None
-    claude: Optional[str] = None
-    gemini: Optional[str] = None
-    perplexity: Optional[str] = None
-
-
-class CreateTrackerData(BaseModel):
-    id: str
-    organization_id: str = Field(..., alias="organizationId")
-    brand_id: str = Field(..., alias="brandId")
-    name: Optional[str] = None
-    interval_minutes: int = Field(..., alias="intervalMinutes")
-    enabled: bool
-    prompts: Optional[list[str]] = None
-    engines: Optional[list[str]] = None
-    models: Optional[CreateTrackerDataModels] = None
-    capture_sentiment: Optional[bool] = Field(default=None, alias="captureSentiment")
-    last_run_at: Optional[str] = Field(default=None, alias="lastRunAt")
-    next_run_at: Optional[str] = Field(default=None, alias="nextRunAt")
-    last_status: Optional[str] = Field(default=None, alias="lastStatus")
-    last_error: Optional[str] = Field(default=None, alias="lastError")
-    run_count: int = Field(..., alias="runCount")
-    created_at: str = Field(..., alias="createdAt")
-    updated_at: str = Field(..., alias="updatedAt")
-
-
-class CreateTrackerResponse(BaseModel):
-    """Default Response"""
-
-    success: CreateTrackerSuccess
-    data: CreateTrackerData
-
-
-class DeleteTrackerPath(BaseModel):
-    id: str
-
-
-class DeleteTrackerSuccess(Enum):
-    TRUE = True
-
-
-class DeleteTrackerData(BaseModel):
-    id: str
-    deleted: bool
-
-
-class DeleteTrackerResponse(BaseModel):
-    """Default Response"""
-
-    success: DeleteTrackerSuccess
-    data: DeleteTrackerData
-
-
-class GetTrackerPath(BaseModel):
-    id: str
-
-
-class GetTrackerSuccess(Enum):
-    TRUE = True
-
-
-class GetTrackerDataModels(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    chatgpt: Optional[str] = None
-    claude: Optional[str] = None
-    gemini: Optional[str] = None
-    perplexity: Optional[str] = None
-
-
-class GetTrackerData(BaseModel):
-    id: str
-    organization_id: str = Field(..., alias="organizationId")
-    brand_id: str = Field(..., alias="brandId")
-    name: Optional[str] = None
-    interval_minutes: int = Field(..., alias="intervalMinutes")
-    enabled: bool
-    prompts: Optional[list[str]] = None
-    engines: Optional[list[str]] = None
-    models: Optional[GetTrackerDataModels] = None
-    capture_sentiment: Optional[bool] = Field(default=None, alias="captureSentiment")
-    last_run_at: Optional[str] = Field(default=None, alias="lastRunAt")
-    next_run_at: Optional[str] = Field(default=None, alias="nextRunAt")
-    last_status: Optional[str] = Field(default=None, alias="lastStatus")
-    last_error: Optional[str] = Field(default=None, alias="lastError")
-    run_count: int = Field(..., alias="runCount")
-    created_at: str = Field(..., alias="createdAt")
-    updated_at: str = Field(..., alias="updatedAt")
-
-
-class GetTrackerResponse(BaseModel):
-    """Default Response"""
-
-    success: GetTrackerSuccess
-    data: GetTrackerData
-
-
-class UpdateTrackerEngines(str, Enum):
-    CHATGPT = "chatgpt"
-    CLAUDE = "claude"
-    GEMINI = "gemini"
-    PERPLEXITY = "perplexity"
-
-
-class UpdateTrackerModels(BaseModel):
-    """Optional per-engine model override, e.g. { "chatgpt": "gpt-4o" }. See GET /v1/models for supported models. Defaults are used for engines you omit."""
-
-    model_config = ConfigDict(extra="forbid")
-    chatgpt: Optional[str] = None
-    claude: Optional[str] = None
-    gemini: Optional[str] = None
-    perplexity: Optional[str] = None
-
-
-class UpdateTrackerBody(BaseModel):
-    model_config = ConfigDict(populate_by_name=True, extra="forbid")
-    name: Optional[Annotated[str, Field(min_length=1, max_length=200)]] = None
-    interval_minutes: Optional[Annotated[int, Field(ge=60)]] = Field(default=None, alias="intervalMinutes")
-    enabled: Optional[bool] = None
-    prompts: Optional[list[str]] = None
-    engines: Optional[list[UpdateTrackerEngines]] = None
-    models: Optional[UpdateTrackerModels] = Field(default=None, description='Optional per-engine model override, e.g. { "chatgpt": "gpt-4o" }. See GET /v1/models for supported models. Defaults are used for engines you omit.')
-    capture_sentiment: Optional[bool] = Field(default=None, alias="captureSentiment", description="Include sentiment. Sentiment is included in visibility pricing.")
-
-
-class UpdateTrackerPath(BaseModel):
-    id: str
-
-
-class UpdateTrackerSuccess(Enum):
-    TRUE = True
-
-
-class UpdateTrackerDataModels(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    chatgpt: Optional[str] = None
-    claude: Optional[str] = None
-    gemini: Optional[str] = None
-    perplexity: Optional[str] = None
-
-
-class UpdateTrackerData(BaseModel):
-    id: str
-    organization_id: str = Field(..., alias="organizationId")
-    brand_id: str = Field(..., alias="brandId")
-    name: Optional[str] = None
-    interval_minutes: int = Field(..., alias="intervalMinutes")
-    enabled: bool
-    prompts: Optional[list[str]] = None
-    engines: Optional[list[str]] = None
-    models: Optional[UpdateTrackerDataModels] = None
-    capture_sentiment: Optional[bool] = Field(default=None, alias="captureSentiment")
-    last_run_at: Optional[str] = Field(default=None, alias="lastRunAt")
-    next_run_at: Optional[str] = Field(default=None, alias="nextRunAt")
-    last_status: Optional[str] = Field(default=None, alias="lastStatus")
-    last_error: Optional[str] = Field(default=None, alias="lastError")
-    run_count: int = Field(..., alias="runCount")
-    created_at: str = Field(..., alias="createdAt")
-    updated_at: str = Field(..., alias="updatedAt")
-
-
-class UpdateTrackerResponse(BaseModel):
-    """Default Response"""
-
-    success: UpdateTrackerSuccess
-    data: UpdateTrackerData
-
-
-class RunTrackerPath(BaseModel):
-    id: str
-
-
-class RunTrackerSuccess(Enum):
-    TRUE = True
-
-
-class RunTrackerData(BaseModel):
-    id: str
-    queued: bool
-
-
-class RunTrackerResponse(BaseModel):
-    """Default Response"""
-
-    success: RunTrackerSuccess
-    data: RunTrackerData
-
-
-class ListScansQuery(BaseModel):
-    limit: Optional[Annotated[int, Field(ge=1, le=100)]] = 20
-    offset: Optional[Annotated[int, Field(ge=0)]] = 0
-
-
-class ListScansSuccess(Enum):
-    TRUE = True
-
-
-class ListScansDataScansProgress(BaseModel):
-    total: Optional[int] = None
-    completed: Optional[int] = None
-    failed: Optional[int] = None
-    pending: Optional[int] = None
-
-
-class ListScansDataScansModels(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    chatgpt: Optional[str] = None
-    claude: Optional[str] = None
-    gemini: Optional[str] = None
-
-
-class ListScansDataScansResults(BaseModel):
-    prompt: str
-    engine: str
-    status: str
-    mentioned: Optional[bool] = None
-    position: Optional[int] = None
-    competitors_found: Optional[list[str]] = None
-    sentiment: Optional[str] = None
-    sources_count: Optional[int] = None
-    error: Optional[str] = None
-
-
-class ListScansDataScans(BaseModel):
-    id: str
-    brand_id: Optional[str] = Field(default=None, alias="brandId")
-    brand: str
-    domain: Optional[str] = None
-    status: str
-    progress: ListScansDataScansProgress
-    done: bool
-    prompts: Optional[list[str]] = None
-    engines: Optional[list[str]] = None
-    models: Optional[ListScansDataScansModels] = None
-    results: list[ListScansDataScansResults]
-    created_at: Optional[str] = Field(default=None, alias="createdAt")
-    completed_at: Optional[str] = Field(default=None, alias="completedAt")
-
-
-class ListScansData(BaseModel):
-    total: int
-    scans: list[ListScansDataScans]
-
-
-class ListScansResponse(BaseModel):
-    """Default Response"""
-
-    success: ListScansSuccess
-    data: ListScansData
-
-
-class CreateScanEngines(str, Enum):
-    CHATGPT = "chatgpt"
-    CLAUDE = "claude"
-    GEMINI = "gemini"
-
-
-class CreateScanModels(BaseModel):
-    """Optional per-engine model override, e.g. { "chatgpt": "gpt-6.2-sol" }. See GET /v1/models for supported models. Defaults are used for engines you omit."""
-
-    model_config = ConfigDict(extra="forbid")
-    chatgpt: Optional[str] = None
-    claude: Optional[str] = None
-    gemini: Optional[str] = None
-
-
-class CreateScanBody(BaseModel):
-    model_config = ConfigDict(populate_by_name=True, extra="forbid")
-    brand: Annotated[str, Field(min_length=1)]
-    domain: Optional[str] = None
-    prompts: Annotated[list[str], Field(min_length=1, max_length=25)]
-    engines: Optional[Annotated[list[CreateScanEngines], Field(min_length=1)]] = Field(default=['chatgpt'], description="Async-capable engines only (chatgpt, claude, gemini). Use /v1/visibility for Perplexity or Grok.", validate_default=True)
-    competitors: Optional[Annotated[list[str], Field(max_length=10)]] = None
-    sentiment: Optional[bool] = False
-    web_search: Optional[bool] = False
-    brand_id: Optional[str] = Field(default=None, alias="brandId", description="Optional saved brand id. Completed checks are stored as snapshots for history and timeline.")
-    models: Optional[CreateScanModels] = Field(default=None, description='Optional per-engine model override, e.g. { "chatgpt": "gpt-6.2-sol" }. See GET /v1/models for supported models. Defaults are used for engines you omit.')
-
-
-class CreateScanSuccess(Enum):
-    TRUE = True
-
-
-class CreateScanCredits(BaseModel):
-    charged: int
-    remaining: int
-
-
-class CreateScanDataProgress(BaseModel):
-    total: Optional[int] = None
-    completed: Optional[int] = None
-    failed: Optional[int] = None
-    pending: Optional[int] = None
-
-
-class CreateScanDataModels(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    chatgpt: Optional[str] = None
-    claude: Optional[str] = None
-    gemini: Optional[str] = None
-
-
-class CreateScanDataResults(BaseModel):
-    prompt: str
-    engine: str
-    status: str
-    mentioned: Optional[bool] = None
-    position: Optional[int] = None
-    competitors_found: Optional[list[str]] = None
-    sentiment: Optional[str] = None
-    sources_count: Optional[int] = None
-    error: Optional[str] = None
-
-
-class CreateScanData(BaseModel):
-    id: str
-    brand_id: Optional[str] = Field(default=None, alias="brandId")
-    brand: str
-    domain: Optional[str] = None
-    status: str
-    progress: CreateScanDataProgress
-    done: bool
-    prompts: Optional[list[str]] = None
-    engines: Optional[list[str]] = None
-    models: Optional[CreateScanDataModels] = None
-    results: list[CreateScanDataResults]
-    created_at: Optional[str] = Field(default=None, alias="createdAt")
-    completed_at: Optional[str] = Field(default=None, alias="completedAt")
-
-
-class CreateScanResponse(BaseModel):
-    """Default Response"""
-
-    success: CreateScanSuccess
-    credits: CreateScanCredits
-    data: CreateScanData
-
-
-class GetScanPath(BaseModel):
-    id: str
-
-
-class GetScanSuccess(Enum):
-    TRUE = True
-
-
-class GetScanDataProgress(BaseModel):
-    total: Optional[int] = None
-    completed: Optional[int] = None
-    failed: Optional[int] = None
-    pending: Optional[int] = None
-
-
-class GetScanDataModels(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    chatgpt: Optional[str] = None
-    claude: Optional[str] = None
-    gemini: Optional[str] = None
-
-
-class GetScanDataResults(BaseModel):
-    prompt: str
-    engine: str
-    status: str
-    mentioned: Optional[bool] = None
-    position: Optional[int] = None
-    competitors_found: Optional[list[str]] = None
-    sentiment: Optional[str] = None
-    sources_count: Optional[int] = None
-    error: Optional[str] = None
-
-
-class GetScanData(BaseModel):
-    id: str
-    brand_id: Optional[str] = Field(default=None, alias="brandId")
-    brand: str
-    domain: Optional[str] = None
-    status: str
-    progress: GetScanDataProgress
-    done: bool
-    prompts: Optional[list[str]] = None
-    engines: Optional[list[str]] = None
-    models: Optional[GetScanDataModels] = None
-    results: list[GetScanDataResults]
-    created_at: Optional[str] = Field(default=None, alias="createdAt")
-    completed_at: Optional[str] = Field(default=None, alias="completedAt")
-
-
-class GetScanResponse(BaseModel):
-    """Default Response"""
-
-    success: GetScanSuccess
-    data: GetScanData
-
-
-class GetAlertsType(str, Enum):
-    MENTION_LOST = "mention_lost"
-    MENTION_GAINED = "mention_gained"
-    POSITION_CHANGED = "position_changed"
-    COMPETITOR_NEW = "competitor_new"
-    SENTIMENT_CHANGED = "sentiment_changed"
-
-
-class GetAlertsQuery(BaseModel):
-    brand_id: Optional[str] = None
-    type: Optional[GetAlertsType] = None
-    from_: Optional[str] = Field(default=None, alias="from")
-    to: Optional[str] = None
-    limit: Optional[Annotated[int, Field(ge=1, le=200)]] = 50
-    offset: Optional[Annotated[int, Field(ge=0)]] = 0
-
-
-class GetAlertsSuccess(Enum):
-    TRUE = True
-
-
-class GetAlertsDataAlerts(BaseModel):
-    id: str
-    brand_id: str = Field(..., alias="brandId")
-    brand: str
-    tracker_id: str = Field(..., alias="trackerId")
-    prompt: str
-    engine: str
-    type: str
-    message: str
-    created_at: str = Field(..., alias="createdAt")
-
-
-class GetAlertsData(BaseModel):
-    total: int
-    limit: int
-    offset: int
-    alerts: list[GetAlertsDataAlerts]
-
-
-class GetAlertsResponse(BaseModel):
-    """Default Response"""
-
-    success: GetAlertsSuccess
-    data: GetAlertsData
-
-
-class GetRecommendationsBody(BaseModel):
-    model_config = ConfigDict(populate_by_name=True, extra="forbid")
-    brand_id: Annotated[str, Field(min_length=1)] = Field(..., alias="brandId")
-    from_: Optional[str] = Field(default=None, alias="from")
-    to: Optional[str] = None
-
-
-class GetRecommendationsSuccess(Enum):
-    TRUE = True
-
-
-class GetRecommendationsDataRecommendations(BaseModel):
-    category: str
-    priority: str
-    title: str
-    detail: str
-    evidence: Optional[dict[str, Any]] = None
-
-
-class GetRecommendationsData(BaseModel):
-    brand_id: str = Field(..., alias="brandId")
-    brand: str
-    count: int
-    recommendations: list[GetRecommendationsDataRecommendations]
-
-
-class GetRecommendationsResponse(BaseModel):
-    """Default Response"""
-
-    success: GetRecommendationsSuccess
-    data: GetRecommendationsData
-
-
-class ListNotificationsSuccess(Enum):
-    TRUE = True
-
-
-class ListNotificationsDataSubscriptionsChannel(str, Enum):
-    EMAIL = "email"
-    WEBHOOK = "webhook"
-
-
-class ListNotificationsDataSubscriptionsEventTypes(str, Enum):
-    MENTION_LOST = "mention_lost"
-    MENTION_GAINED = "mention_gained"
-    POSITION_CHANGED = "position_changed"
-    COMPETITOR_NEW = "competitor_new"
-    SENTIMENT_CHANGED = "sentiment_changed"
-
-
-class ListNotificationsDataSubscriptions(BaseModel):
-    id: str
-    enabled: bool
-    channel: ListNotificationsDataSubscriptionsChannel
-    event_types: list[ListNotificationsDataSubscriptionsEventTypes] = Field(..., alias="eventTypes")
-    brand_id: Optional[str] = Field(default=None, alias="brandId")
-    email_recipients: list[str] = Field(..., alias="emailRecipients")
-    webhook_url: Optional[str] = Field(default=None, alias="webhookUrl")
-    webhook_secret: Optional[str] = Field(default=None, alias="webhookSecret")
-    last_test_at: Optional[str] = Field(default=None, alias="lastTestAt")
-    last_test_status: Optional[str] = Field(default=None, alias="lastTestStatus")
-    created_at: str = Field(..., alias="createdAt")
-    updated_at: str = Field(..., alias="updatedAt")
-
-
-class ListNotificationsData(BaseModel):
-    subscriptions: list[ListNotificationsDataSubscriptions]
-
-
-class ListNotificationsResponse(BaseModel):
-    """Default Response"""
-
-    success: ListNotificationsSuccess
-    data: ListNotificationsData
-
-
-class CreateNotificationChannel(str, Enum):
-    EMAIL = "email"
-    WEBHOOK = "webhook"
-
-
-class CreateNotificationEventTypes(str, Enum):
-    MENTION_LOST = "mention_lost"
-    MENTION_GAINED = "mention_gained"
-    POSITION_CHANGED = "position_changed"
-    COMPETITOR_NEW = "competitor_new"
-    SENTIMENT_CHANGED = "sentiment_changed"
-
-
-class CreateNotificationBody(BaseModel):
-    model_config = ConfigDict(populate_by_name=True, extra="forbid")
-    channel: CreateNotificationChannel
-    enabled: Optional[bool] = True
-    event_types: Optional[list[CreateNotificationEventTypes]] = Field(default=None, alias="eventTypes", description="Which visibility changes to deliver.")
-    brand_id: Optional[str] = Field(default=None, alias="brandId", description="Scope to one brand, or null for every brand.")
-    email_recipients: Optional[Annotated[list[str], Field(max_length=10)]] = Field(default=None, alias="emailRecipients", description="Email addresses to notify (email channel).")
-    webhook_url: Optional[Annotated[str, Field(max_length=2048)]] = Field(default=None, alias="webhookUrl", description="HTTPS URL that receives signed alert payloads.")
-
-
-class CreateNotificationSuccess(Enum):
-    TRUE = True
-
-
-class CreateNotificationDataChannel(str, Enum):
-    EMAIL = "email"
-    WEBHOOK = "webhook"
-
-
-class CreateNotificationDataEventTypes(str, Enum):
-    MENTION_LOST = "mention_lost"
-    MENTION_GAINED = "mention_gained"
-    POSITION_CHANGED = "position_changed"
-    COMPETITOR_NEW = "competitor_new"
-    SENTIMENT_CHANGED = "sentiment_changed"
-
-
-class CreateNotificationData(BaseModel):
-    id: str
-    enabled: bool
-    channel: CreateNotificationDataChannel
-    event_types: list[CreateNotificationDataEventTypes] = Field(..., alias="eventTypes")
-    brand_id: Optional[str] = Field(default=None, alias="brandId")
-    email_recipients: list[str] = Field(..., alias="emailRecipients")
-    webhook_url: Optional[str] = Field(default=None, alias="webhookUrl")
-    webhook_secret: Optional[str] = Field(default=None, alias="webhookSecret")
-    last_test_at: Optional[str] = Field(default=None, alias="lastTestAt")
-    last_test_status: Optional[str] = Field(default=None, alias="lastTestStatus")
-    created_at: str = Field(..., alias="createdAt")
-    updated_at: str = Field(..., alias="updatedAt")
-
-
-class CreateNotificationResponse(BaseModel):
-    """Default Response"""
-
-    success: CreateNotificationSuccess
-    data: CreateNotificationData
-
-
-class DeleteNotificationPath(BaseModel):
-    id: str
-
-
-class DeleteNotificationSuccess(Enum):
-    TRUE = True
-
-
-class DeleteNotificationData(BaseModel):
-    id: str
-    deleted: bool
-
-
-class DeleteNotificationResponse(BaseModel):
-    """Default Response"""
-
-    success: DeleteNotificationSuccess
-    data: DeleteNotificationData
-
-
-class GetNotificationPath(BaseModel):
-    id: str
-
-
-class GetNotificationSuccess(Enum):
-    TRUE = True
-
-
-class GetNotificationDataChannel(str, Enum):
-    EMAIL = "email"
-    WEBHOOK = "webhook"
-
-
-class GetNotificationDataEventTypes(str, Enum):
-    MENTION_LOST = "mention_lost"
-    MENTION_GAINED = "mention_gained"
-    POSITION_CHANGED = "position_changed"
-    COMPETITOR_NEW = "competitor_new"
-    SENTIMENT_CHANGED = "sentiment_changed"
-
-
-class GetNotificationData(BaseModel):
-    id: str
-    enabled: bool
-    channel: GetNotificationDataChannel
-    event_types: list[GetNotificationDataEventTypes] = Field(..., alias="eventTypes")
-    brand_id: Optional[str] = Field(default=None, alias="brandId")
-    email_recipients: list[str] = Field(..., alias="emailRecipients")
-    webhook_url: Optional[str] = Field(default=None, alias="webhookUrl")
-    webhook_secret: Optional[str] = Field(default=None, alias="webhookSecret")
-    last_test_at: Optional[str] = Field(default=None, alias="lastTestAt")
-    last_test_status: Optional[str] = Field(default=None, alias="lastTestStatus")
-    created_at: str = Field(..., alias="createdAt")
-    updated_at: str = Field(..., alias="updatedAt")
-
-
-class GetNotificationResponse(BaseModel):
-    """Default Response"""
-
-    success: GetNotificationSuccess
-    data: GetNotificationData
-
-
-class UpdateNotificationEventTypes(str, Enum):
-    MENTION_LOST = "mention_lost"
-    MENTION_GAINED = "mention_gained"
-    POSITION_CHANGED = "position_changed"
-    COMPETITOR_NEW = "competitor_new"
-    SENTIMENT_CHANGED = "sentiment_changed"
-
-
-class UpdateNotificationBody(BaseModel):
-    model_config = ConfigDict(populate_by_name=True, extra="forbid")
-    enabled: Optional[bool] = None
-    event_types: Optional[list[UpdateNotificationEventTypes]] = Field(default=None, alias="eventTypes", description="Which visibility changes to deliver.")
-    brand_id: Optional[str] = Field(default=None, alias="brandId")
-    email_recipients: Optional[Annotated[list[str], Field(max_length=10)]] = Field(default=None, alias="emailRecipients", description="Email addresses to notify (email channel).")
-    webhook_url: Optional[Annotated[str, Field(max_length=2048)]] = Field(default=None, alias="webhookUrl")
-
-
-class UpdateNotificationPath(BaseModel):
-    id: str
-
-
-class UpdateNotificationSuccess(Enum):
-    TRUE = True
-
-
-class UpdateNotificationDataChannel(str, Enum):
-    EMAIL = "email"
-    WEBHOOK = "webhook"
-
-
-class UpdateNotificationDataEventTypes(str, Enum):
-    MENTION_LOST = "mention_lost"
-    MENTION_GAINED = "mention_gained"
-    POSITION_CHANGED = "position_changed"
-    COMPETITOR_NEW = "competitor_new"
-    SENTIMENT_CHANGED = "sentiment_changed"
-
-
-class UpdateNotificationData(BaseModel):
-    id: str
-    enabled: bool
-    channel: UpdateNotificationDataChannel
-    event_types: list[UpdateNotificationDataEventTypes] = Field(..., alias="eventTypes")
-    brand_id: Optional[str] = Field(default=None, alias="brandId")
-    email_recipients: list[str] = Field(..., alias="emailRecipients")
-    webhook_url: Optional[str] = Field(default=None, alias="webhookUrl")
-    webhook_secret: Optional[str] = Field(default=None, alias="webhookSecret")
-    last_test_at: Optional[str] = Field(default=None, alias="lastTestAt")
-    last_test_status: Optional[str] = Field(default=None, alias="lastTestStatus")
-    created_at: str = Field(..., alias="createdAt")
-    updated_at: str = Field(..., alias="updatedAt")
-
-
-class UpdateNotificationResponse(BaseModel):
-    """Default Response"""
-
-    success: UpdateNotificationSuccess
-    data: UpdateNotificationData
-
-
-class RotateNotificationSecretPath(BaseModel):
-    id: str
-
-
-class RotateNotificationSecretSuccess(Enum):
-    TRUE = True
-
-
-class RotateNotificationSecretDataChannel(str, Enum):
-    EMAIL = "email"
-    WEBHOOK = "webhook"
-
-
-class RotateNotificationSecretDataEventTypes(str, Enum):
-    MENTION_LOST = "mention_lost"
-    MENTION_GAINED = "mention_gained"
-    POSITION_CHANGED = "position_changed"
-    COMPETITOR_NEW = "competitor_new"
-    SENTIMENT_CHANGED = "sentiment_changed"
-
-
-class RotateNotificationSecretData(BaseModel):
-    id: str
-    enabled: bool
-    channel: RotateNotificationSecretDataChannel
-    event_types: list[RotateNotificationSecretDataEventTypes] = Field(..., alias="eventTypes")
-    brand_id: Optional[str] = Field(default=None, alias="brandId")
-    email_recipients: list[str] = Field(..., alias="emailRecipients")
-    webhook_url: Optional[str] = Field(default=None, alias="webhookUrl")
-    webhook_secret: Optional[str] = Field(default=None, alias="webhookSecret")
-    last_test_at: Optional[str] = Field(default=None, alias="lastTestAt")
-    last_test_status: Optional[str] = Field(default=None, alias="lastTestStatus")
-    created_at: str = Field(..., alias="createdAt")
-    updated_at: str = Field(..., alias="updatedAt")
-
-
-class RotateNotificationSecretResponse(BaseModel):
-    """Default Response"""
-
-    success: RotateNotificationSecretSuccess
-    data: RotateNotificationSecretData
-
-
-class TestNotificationPath(BaseModel):
-    id: str
-
-
-class TestNotificationSuccess(Enum):
-    TRUE = True
-
-
-class TestNotificationDataStatus(str, Enum):
-    SENT = "sent"
-    FAILED = "failed"
-
-
-class TestNotificationData(BaseModel):
-    status: TestNotificationDataStatus
-
-
-class TestNotificationResponse(BaseModel):
-    """Default Response"""
-
-    success: TestNotificationSuccess
-    data: TestNotificationData
 
 
 class GetBacklinksBody(BaseModel):
@@ -2156,3 +4223,1832 @@ class GetCompetitorsResponse(BaseModel):
     success: GetCompetitorsSuccess
     credits: GetCompetitorsCredits
     data: GetCompetitorsData
+
+
+class GetContentOptionsSuccess(Enum):
+    TRUE = True
+
+
+class GetContentOptionsDataReady(BaseModel):
+    writing: bool
+    images: bool
+    background: bool
+
+
+class GetContentOptionsDataTypes(str, Enum):
+    GUIDE = "guide"
+    LIST = "list"
+    COMPARISON = "comparison"
+    LANDING = "landing"
+
+
+class GetContentOptionsDataSearches(str, Enum):
+    ALTERNATIVES = "alternatives"
+    VERSUS = "versus"
+    BEST = "best"
+    PRICING = "pricing"
+    INTEGRATIONS = "integrations"
+    USE_CASES = "use_cases"
+
+
+class GetContentOptionsData(BaseModel):
+    allowed: bool
+    ready: GetContentOptionsDataReady
+    types: list[GetContentOptionsDataTypes]
+    searches: list[GetContentOptionsDataSearches]
+    prices: dict[str, float] = Field(..., description="Credits")
+
+
+class GetContentOptionsResponse(BaseModel):
+    """Default Response"""
+
+    success: GetContentOptionsSuccess
+    data: GetContentOptionsData
+
+
+class GetContentSettingsQuery(BaseModel):
+    brand_id: Annotated[str, Field(pattern=r"^[0-9a-f]{24}$")] = Field(..., alias="brandId")
+
+
+class GetContentSettingsSuccess(Enum):
+    TRUE = True
+
+
+class GetContentSettingsResponse(BaseModel):
+    """Default Response"""
+
+    success: GetContentSettingsSuccess
+    data: ContentSettings
+
+
+class UpdateContentSettingsKnowledge(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    id: Optional[Annotated[str, Field(min_length=0, max_length=60)]] = None
+    title: Annotated[str, Field(min_length=1, max_length=200)]
+    text: Annotated[str, Field(min_length=1, max_length=50000)]
+    style: Optional[bool] = None
+
+
+class UpdateContentSettingsArticleLength(str, Enum):
+    AUTO = "auto"
+    SHORT = "short"
+    MEDIUM = "medium"
+    LONG = "long"
+
+
+class UpdateContentSettingsArticle(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    instructions: Optional[Annotated[str, Field(min_length=0, max_length=2000)]] = None
+    length: Optional[UpdateContentSettingsArticleLength] = None
+    links: Optional[Annotated[int, Field(ge=0, le=10)]] = None
+    faq: Optional[bool] = None
+    first_person: Optional[bool] = Field(default=None, alias="firstPerson")
+    competitors: Optional[bool] = None
+    screenshots: Optional[bool] = None
+
+
+class UpdateContentSettingsAutopilot(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    enabled: bool
+    articles_per_month: Annotated[int, Field(ge=0, le=20)] = Field(..., alias="articlesPerMonth")
+
+
+class UpdateContentSettingsAutoPublish(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    enabled: bool
+    target_id: Optional[Annotated[str, Field(pattern=r"^[0-9a-f]{24}$")]] = Field(default=None, alias="targetId")
+
+
+class UpdateContentSettingsBody(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    voice: Optional[Annotated[str, Field(min_length=0, max_length=3000)]] = None
+    language: Optional[Annotated[str, Field(min_length=2, max_length=40)]] = None
+    avoid: Optional[Annotated[list[str], Field(max_length=50)]] = None
+    facts: Optional[Annotated[list[str], Field(max_length=100)]] = None
+    private_notes: Optional[Annotated[list[str], Field(max_length=50)]] = Field(default=None, alias="privateNotes")
+    cover_style: Optional[Annotated[str, Field(min_length=0, max_length=1000)]] = Field(default=None, alias="coverStyle")
+    cover_reference: Optional[Annotated[str, Field(min_length=0, max_length=500)]] = Field(default=None, alias="coverReference")
+    call_to_action: Optional[Annotated[str, Field(min_length=0, max_length=500)]] = Field(default=None, alias="callToAction")
+    blocked_sites: Optional[Annotated[list[str], Field(max_length=100)]] = Field(default=None, alias="blockedSites")
+    search_brands: Optional[Annotated[list[str], Field(max_length=10)]] = Field(default=None, alias="searchBrands")
+    knowledge: Optional[Annotated[list[UpdateContentSettingsKnowledge], Field(max_length=50)]] = None
+    article: Optional[UpdateContentSettingsArticle] = None
+    autopilot: Optional[UpdateContentSettingsAutopilot] = None
+    auto_publish: Optional[UpdateContentSettingsAutoPublish] = Field(default=None, alias="autoPublish")
+    emails: Optional[bool] = None
+    email_recipients: Optional[Annotated[list[str], Field(max_length=10)]] = Field(default=None, alias="emailRecipients")
+    setup_hidden: Optional[bool] = Field(default=None, alias="setupHidden")
+
+
+class UpdateContentSettingsQuery(BaseModel):
+    brand_id: Annotated[str, Field(pattern=r"^[0-9a-f]{24}$")] = Field(..., alias="brandId")
+
+
+class UpdateContentSettingsSuccess(Enum):
+    TRUE = True
+
+
+class UpdateContentSettingsResponse(BaseModel):
+    """Default Response"""
+
+    success: UpdateContentSettingsSuccess
+    data: ContentSettings
+
+
+class GetContentBudgetQuery(BaseModel):
+    brand_id: Annotated[str, Field(pattern=r"^[0-9a-f]{24}$")] = Field(..., alias="brandId")
+
+
+class GetContentBudgetSuccess(Enum):
+    TRUE = True
+
+
+class GetContentBudgetDataCommitted(BaseModel):
+    other_brands: float = Field(..., alias="otherBrands")
+    brands: float
+    checks: float
+
+
+class GetContentBudgetData(BaseModel):
+    available: float
+    monthly: float
+    extra: float = Field(..., description="Bought credits that are left")
+    committed: GetContentBudgetDataCommitted
+    max_articles: float = Field(..., alias="maxArticles", description="Articles a month these credits can pay for")
+
+
+class GetContentBudgetResponse(BaseModel):
+    """Default Response"""
+
+    success: GetContentBudgetSuccess
+    data: GetContentBudgetData
+
+
+class GetContentKnowledgeQuery(BaseModel):
+    brand_id: Annotated[str, Field(pattern=r"^[0-9a-f]{24}$")] = Field(..., alias="brandId")
+
+
+class GetContentKnowledgeSuccess(Enum):
+    TRUE = True
+
+
+class GetContentKnowledgeResponse(BaseModel):
+    """Default Response"""
+
+    success: GetContentKnowledgeSuccess
+    data: ContentKnowledge
+
+
+class ReadContentWebsiteBody(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    brand_id: Annotated[str, Field(pattern=r"^[0-9a-f]{24}$")] = Field(..., alias="brandId")
+
+
+class ReadContentWebsiteSuccess(Enum):
+    TRUE = True
+
+
+class ReadContentWebsiteResponse(BaseModel):
+    """Default Response"""
+
+    success: ReadContentWebsiteSuccess
+    data: ContentKnowledge
+
+
+class DeleteContentFactPath(BaseModel):
+    fact_id: Annotated[str, Field(min_length=0, max_length=60)] = Field(..., alias="factId")
+
+
+class DeleteContentFactQuery(BaseModel):
+    brand_id: Annotated[str, Field(pattern=r"^[0-9a-f]{24}$")] = Field(..., alias="brandId")
+
+
+class DeleteContentFactSuccess(Enum):
+    TRUE = True
+
+
+class DeleteContentFactResponse(BaseModel):
+    """Default Response"""
+
+    success: DeleteContentFactSuccess
+    data: ContentKnowledge
+
+
+class UpdateContentFactGroup(str, Enum):
+    PRODUCT = "product"
+    PRICES = "prices"
+    HOW = "how"
+    CUSTOMERS = "customers"
+    PROOF = "proof"
+    COMPANY = "company"
+    POLICIES = "policies"
+
+
+class UpdateContentFactBody(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    brand_id: Annotated[str, Field(pattern=r"^[0-9a-f]{24}$")] = Field(..., alias="brandId")
+    on: Optional[bool] = None
+    text: Optional[Annotated[str, Field(min_length=3, max_length=400)]] = None
+    group: Optional[UpdateContentFactGroup] = None
+
+
+class UpdateContentFactPath(BaseModel):
+    fact_id: Annotated[str, Field(min_length=0, max_length=60)] = Field(..., alias="factId")
+
+
+class UpdateContentFactSuccess(Enum):
+    TRUE = True
+
+
+class UpdateContentFactResponse(BaseModel):
+    """Default Response"""
+
+    success: UpdateContentFactSuccess
+    data: ContentKnowledge
+
+
+class PreviewContentMonthQuery(BaseModel):
+    brand_id: Annotated[str, Field(pattern=r"^[0-9a-f]{24}$")] = Field(..., alias="brandId")
+    month: Optional[Annotated[str, Field(pattern=r"^20\d{2}-(0[1-9]|1[0-2])$")]] = None
+
+
+class PreviewContentMonthSuccess(Enum):
+    TRUE = True
+
+
+class PreviewContentMonthDataTopicsType(str, Enum):
+    GUIDE = "guide"
+    LIST = "list"
+    COMPARISON = "comparison"
+    LANDING = "landing"
+
+
+class PreviewContentMonthDataTopics(BaseModel):
+    id: str
+    plan_id: Optional[str] = Field(default=None, alias="planId")
+    title: str
+    type: PreviewContentMonthDataTopicsType
+    keyword: str
+    clicks: Optional[float] = None
+    planned_for: str = Field(..., alias="plannedFor", description="ISO 8601 date and time")
+
+
+class PreviewContentMonthDataPrices(BaseModel):
+    article: float
+    search: float
+
+
+class PreviewContentMonthData(BaseModel):
+    month: str
+    per_month: float = Field(..., alias="perMonth", description="Articles a month from the settings")
+    have: float
+    free: float
+    topics: list[PreviewContentMonthDataTopics]
+    missing: float = Field(..., description="Free days without a topic")
+    prices: PreviewContentMonthDataPrices
+    available: float
+    monthly: float
+    auto_publish: bool = Field(..., alias="autoPublish")
+
+
+class PreviewContentMonthResponse(BaseModel):
+    """Default Response"""
+
+    success: PreviewContentMonthSuccess
+    data: PreviewContentMonthData
+
+
+class FillContentMonthBody(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    brand_id: Annotated[str, Field(pattern=r"^[0-9a-f]{24}$")] = Field(..., alias="brandId")
+    month: Optional[Annotated[str, Field(pattern=r"^20\d{2}-(0[1-9]|1[0-2])$")]] = None
+    topic_ids: Optional[Annotated[list[str], Field(max_length=31)]] = Field(default=None, alias="topicIds")
+    search: Optional[bool] = None
+
+
+class FillContentMonthSuccess(Enum):
+    TRUE = True
+
+
+class FillContentMonthDataPlanned(BaseModel):
+    id: str
+    topic: str
+    planned_for: str = Field(..., alias="plannedFor", description="ISO 8601 date and time")
+
+
+class FillContentMonthDataJobSource(str, Enum):
+    DASHBOARD = "Dashboard"
+    API = "API"
+    MCP = "MCP"
+    SCHEDULE = "Schedule"
+
+
+class FillContentMonthDataJobKind(str, Enum):
+    PLAN = "plan"
+    BRIEF = "brief"
+    WRITE = "write"
+    EDIT = "edit"
+    COVER = "cover"
+    CITATIONS = "citations"
+    VOICE = "voice"
+    IMAGE = "image"
+    SETUP = "setup"
+    KNOWLEDGE = "knowledge"
+
+
+class FillContentMonthDataJobStatus(str, Enum):
+    PENDING = "pending"
+    RUNNING = "running"
+    COMPLETED = "completed"
+    FAILED = "failed"
+
+
+class FillContentMonthDataJob(BaseModel):
+    id: str
+    brand_id: str = Field(..., alias="brandId")
+    user_id: Optional[str] = Field(default=None, alias="userId")
+    source: FillContentMonthDataJobSource
+    kind: FillContentMonthDataJobKind
+    target_id: str = Field(..., alias="targetId")
+    status: FillContentMonthDataJobStatus
+    progress: str
+    error: Optional[str] = None
+    credits_charged: float = Field(..., alias="creditsCharged")
+    charge_claimed_at: Optional[str] = Field(default=None, alias="chargeClaimedAt", description="ISO 8601 date and time")
+    result: Optional[dict[str, Any]] = None
+    started_at: Optional[str] = Field(default=None, alias="startedAt", description="ISO 8601 date and time")
+    completed_at: Optional[str] = Field(default=None, alias="completedAt", description="ISO 8601 date and time")
+    created_at: str = Field(..., alias="createdAt", description="ISO 8601 date and time")
+    updated_at: str = Field(..., alias="updatedAt", description="ISO 8601 date and time")
+
+
+class FillContentMonthData(BaseModel):
+    month: str
+    planned: list[FillContentMonthDataPlanned]
+    job: Optional[FillContentMonthDataJob] = Field(default=None, description="The topic search, when it needs one")
+
+
+class FillContentMonth(BaseModel):
+    """Default Response"""
+
+    success: FillContentMonthSuccess
+    data: FillContentMonthData
+
+
+class FillContentMonthSuccess_(Enum):
+    TRUE = True
+
+
+class FillContentMonthDataPlanned_(BaseModel):
+    id: str
+    topic: str
+    planned_for: str = Field(..., alias="plannedFor", description="ISO 8601 date and time")
+
+
+class FillContentMonthDataJobSource_(str, Enum):
+    DASHBOARD = "Dashboard"
+    API = "API"
+    MCP = "MCP"
+    SCHEDULE = "Schedule"
+
+
+class FillContentMonthDataJobKind_(str, Enum):
+    PLAN = "plan"
+    BRIEF = "brief"
+    WRITE = "write"
+    EDIT = "edit"
+    COVER = "cover"
+    CITATIONS = "citations"
+    VOICE = "voice"
+    IMAGE = "image"
+    SETUP = "setup"
+    KNOWLEDGE = "knowledge"
+
+
+class FillContentMonthDataJobStatus_(str, Enum):
+    PENDING = "pending"
+    RUNNING = "running"
+    COMPLETED = "completed"
+    FAILED = "failed"
+
+
+class FillContentMonthDataJob_(BaseModel):
+    id: str
+    brand_id: str = Field(..., alias="brandId")
+    user_id: Optional[str] = Field(default=None, alias="userId")
+    source: FillContentMonthDataJobSource_
+    kind: FillContentMonthDataJobKind_
+    target_id: str = Field(..., alias="targetId")
+    status: FillContentMonthDataJobStatus_
+    progress: str
+    error: Optional[str] = None
+    credits_charged: float = Field(..., alias="creditsCharged")
+    charge_claimed_at: Optional[str] = Field(default=None, alias="chargeClaimedAt", description="ISO 8601 date and time")
+    result: Optional[dict[str, Any]] = None
+    started_at: Optional[str] = Field(default=None, alias="startedAt", description="ISO 8601 date and time")
+    completed_at: Optional[str] = Field(default=None, alias="completedAt", description="ISO 8601 date and time")
+    created_at: str = Field(..., alias="createdAt", description="ISO 8601 date and time")
+    updated_at: str = Field(..., alias="updatedAt", description="ISO 8601 date and time")
+
+
+class FillContentMonthData_(BaseModel):
+    month: str
+    planned: list[FillContentMonthDataPlanned_]
+    job: Optional[FillContentMonthDataJob_] = Field(default=None, description="The topic search, when it needs one")
+
+
+class FillContentMonth_(BaseModel):
+    """Default Response"""
+
+    success: FillContentMonthSuccess_
+    data: FillContentMonthData_
+
+
+class FillContentMonthResponse(RootModel[Union[FillContentMonth, FillContentMonth_]]):
+    root: Union[FillContentMonth, FillContentMonth_]
+
+
+class ListContentOpportunitiesQuery(BaseModel):
+    brand_id: Annotated[str, Field(pattern=r"^[0-9a-f]{24}$")] = Field(..., alias="brandId")
+
+
+class ListContentOpportunitiesSuccess(Enum):
+    TRUE = True
+
+
+class ListContentOpportunitiesDataGoogle(str, Enum):
+    OK = "ok"
+    NOT_CONNECTED = "not_connected"
+    RECONNECT = "reconnect"
+    ERROR = "error"
+
+
+class ListContentOpportunitiesDataItemsKind(str, Enum):
+    BROKEN = "broken"
+    FALLING = "falling"
+    LOW_CLICKS = "low_clicks"
+    NEARLY = "nearly"
+    LOST_CITATION = "lost_citation"
+    AI_GAP = "ai_gap"
+    LINKS = "links"
+    NEW = "new"
+    UPDATE = "update"
+
+
+class ListContentOpportunitiesDataItemsAction(str, Enum):
+    NEW = "new"
+    UPDATE = "update"
+    LINKS = "links"
+    OPEN = "open"
+
+
+class ListContentOpportunitiesDataItemsType(str, Enum):
+    GUIDE = "guide"
+    LIST = "list"
+    COMPARISON = "comparison"
+    LANDING = "landing"
+
+
+class ListContentOpportunitiesDataItems(BaseModel):
+    id: str
+    kind: ListContentOpportunitiesDataItemsKind
+    action: ListContentOpportunitiesDataItemsAction
+    title: str
+    url: Optional[str] = None
+    type: ListContentOpportunitiesDataItemsType
+    keyword: str
+    volume: Optional[float] = None
+    difficulty: Optional[float] = None
+    questions: list[str]
+    why: str
+    evidence: list[str]
+    clicks: Optional[float] = Field(default=None, description="Extra Google clicks a month, estimated")
+    links: list[str]
+    plan_id: Optional[str] = Field(default=None, alias="planId")
+    older: bool
+
+
+class ListContentOpportunitiesDataRemoved(BaseModel):
+    id: str
+    plan_id: Optional[str] = Field(default=None, alias="planId")
+    title: str
+    reason: str
+
+
+class ListContentOpportunitiesData(BaseModel):
+    checked_at: Optional[str] = Field(default=None, alias="checkedAt", description="ISO 8601 date and time")
+    checking: bool
+    google: ListContentOpportunitiesDataGoogle
+    ai_answers: float = Field(..., alias="aiAnswers")
+    items: list[ListContentOpportunitiesDataItems]
+    removed: list[ListContentOpportunitiesDataRemoved]
+
+
+class ListContentOpportunitiesResponse(BaseModel):
+    """Default Response"""
+
+    success: ListContentOpportunitiesSuccess
+    data: ListContentOpportunitiesData
+
+
+class UpdateContentOpportunityStatus(str, Enum):
+    OPEN = "open"
+    REMOVED = "removed"
+
+
+class UpdateContentOpportunityBody(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    brand_id: Annotated[str, Field(pattern=r"^[0-9a-f]{24}$")] = Field(..., alias="brandId")
+    status: UpdateContentOpportunityStatus
+    reason: Optional[Annotated[str, Field(min_length=0, max_length=300)]] = None
+
+
+class UpdateContentOpportunityPath(BaseModel):
+    id: Annotated[str, Field(pattern=r"^[0-9a-f]{24}$")]
+
+
+class UpdateContentOpportunitySuccess(Enum):
+    TRUE = True
+
+
+class UpdateContentOpportunityDataStatus(str, Enum):
+    OPEN = "open"
+    REMOVED = "removed"
+
+
+class UpdateContentOpportunityData(BaseModel):
+    id: str
+    status: UpdateContentOpportunityDataStatus
+
+
+class UpdateContentOpportunityResponse(BaseModel):
+    """Default Response"""
+
+    success: UpdateContentOpportunitySuccess
+    data: UpdateContentOpportunityData
+
+
+class ListContentPlansQuery(BaseModel):
+    brand_id: Annotated[str, Field(pattern=r"^[0-9a-f]{24}$")] = Field(..., alias="brandId")
+
+
+class ListContentPlansSuccess(Enum):
+    TRUE = True
+
+
+class ListContentPlansResponse(BaseModel):
+    """Default Response"""
+
+    success: ListContentPlansSuccess
+    data: list[ContentPlan]
+
+
+class CreateContentPlanSearch(str, Enum):
+    ALTERNATIVES = "alternatives"
+    VERSUS = "versus"
+    BEST = "best"
+    PRICING = "pricing"
+    INTEGRATIONS = "integrations"
+    USE_CASES = "use_cases"
+
+
+class CreateContentPlanBody(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    brand_id: Annotated[str, Field(pattern=r"^[0-9a-f]{24}$")] = Field(..., alias="brandId")
+    focus: Optional[Annotated[str, Field(min_length=0, max_length=300)]] = None
+    search: Optional[CreateContentPlanSearch] = None
+
+
+class CreateContentPlanSuccess(Enum):
+    TRUE = True
+
+
+class CreateContentPlanResponse(BaseModel):
+    """Default Response"""
+
+    success: CreateContentPlanSuccess
+    data: ContentPlan
+
+
+class GetContentPlanPath(BaseModel):
+    id: Annotated[str, Field(pattern=r"^[0-9a-f]{24}$")]
+
+
+class GetContentPlanSuccess(Enum):
+    TRUE = True
+
+
+class GetContentPlanResponse(BaseModel):
+    """Default Response"""
+
+    success: GetContentPlanSuccess
+    data: ContentPlan
+
+
+class UpdateContentIdeaStatus(str, Enum):
+    SUGGESTED = "suggested"
+    DISMISSED = "dismissed"
+
+
+class UpdateContentIdeaBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    status: UpdateContentIdeaStatus
+    reason: Optional[Annotated[str, Field(min_length=0, max_length=300)]] = None
+
+
+class UpdateContentIdeaPath(BaseModel):
+    id: Annotated[str, Field(pattern=r"^[0-9a-f]{24}$")]
+
+
+class UpdateContentIdeaSuccess(Enum):
+    TRUE = True
+
+
+class UpdateContentIdeaDataSearch(str, Enum):
+    ALTERNATIVES = "alternatives"
+    VERSUS = "versus"
+    BEST = "best"
+    PRICING = "pricing"
+    INTEGRATIONS = "integrations"
+    USE_CASES = "use_cases"
+
+
+class UpdateContentIdeaDataStatus(str, Enum):
+    RUNNING = "running"
+    READY = "ready"
+    FAILED = "failed"
+
+
+class UpdateContentIdeaDataIdeasAction(str, Enum):
+    NEW = "new"
+    UPDATE = "update"
+
+
+class UpdateContentIdeaDataIdeasType(str, Enum):
+    GUIDE = "guide"
+    LIST = "list"
+    COMPARISON = "comparison"
+    LANDING = "landing"
+
+
+class UpdateContentIdeaDataIdeasStatus(str, Enum):
+    SUGGESTED = "suggested"
+    ACCEPTED = "accepted"
+    DISMISSED = "dismissed"
+
+
+class UpdateContentIdeaDataIdeas(BaseModel):
+    id: str
+    title: str
+    action: UpdateContentIdeaDataIdeasAction
+    url: Optional[str] = None
+    type: UpdateContentIdeaDataIdeasType
+    keyword: str
+    volume: Optional[float] = Field(default=None, description="Google searches a month")
+    difficulty: Optional[float] = Field(default=None, description="0 is easy, 100 is hard")
+    questions: list[str]
+    why: str
+    evidence: list[str]
+    status: UpdateContentIdeaDataIdeasStatus
+    reason: Optional[str] = None
+    article_id: Optional[str] = Field(default=None, alias="articleId")
+
+
+class UpdateContentIdeaDataRejected(BaseModel):
+    topic: str
+    reason: str
+
+
+class UpdateContentIdeaDataResearchAnswers(BaseModel):
+    question: str
+    engine: str
+    mentioned: bool = Field(..., description="The answer names your brand")
+    answer: str
+    sources: list[str]
+
+
+class UpdateContentIdeaDataResearchTopDomains(BaseModel):
+    domain: str
+    count: float
+
+
+class UpdateContentIdeaDataResearchNamedBrands(BaseModel):
+    name: str
+    count: float
+
+
+class UpdateContentIdeaDataResearch(BaseModel):
+    answers: list[UpdateContentIdeaDataResearchAnswers]
+    top_domains: list[UpdateContentIdeaDataResearchTopDomains] = Field(..., alias="topDomains")
+    named_brands: list[UpdateContentIdeaDataResearchNamedBrands] = Field(..., alias="namedBrands")
+    ranked_keywords: float = Field(..., alias="rankedKeywords")
+    site_pages: float = Field(..., alias="sitePages")
+    warnings: list[str]
+
+
+class UpdateContentIdeaData(BaseModel):
+    id: str
+    brand_id: str = Field(..., alias="brandId")
+    focus: str
+    search: UpdateContentIdeaDataSearch
+    status: UpdateContentIdeaDataStatus
+    ideas: list[UpdateContentIdeaDataIdeas]
+    rejected: list[UpdateContentIdeaDataRejected]
+    research: Optional[UpdateContentIdeaDataResearch] = None
+    created_at: str = Field(..., alias="createdAt", description="ISO 8601 date and time")
+    updated_at: str = Field(..., alias="updatedAt", description="ISO 8601 date and time")
+
+
+class UpdateContentIdeaResponse(BaseModel):
+    """Default Response"""
+
+    success: UpdateContentIdeaSuccess
+    data: UpdateContentIdeaData
+
+
+class ListArticlesQuery(BaseModel):
+    brand_id: Annotated[str, Field(pattern=r"^[0-9a-f]{24}$")] = Field(..., alias="brandId")
+
+
+class ListArticlesSuccess(Enum):
+    TRUE = True
+
+
+class ListArticlesDataType(str, Enum):
+    GUIDE = "guide"
+    LIST = "list"
+    COMPARISON = "comparison"
+    LANDING = "landing"
+
+
+class ListArticlesDataAction(str, Enum):
+    NEW = "new"
+    UPDATE = "update"
+
+
+class ListArticlesDataStatus(str, Enum):
+    PLANNED = "planned"
+    BRIEFING = "briefing"
+    BRIEF_READY = "brief_ready"
+    WRITING = "writing"
+    REVIEW = "review"
+    APPROVED = "approved"
+    SCHEDULED = "scheduled"
+    PUBLISHED = "published"
+    FAILED = "failed"
+
+
+class ListArticlesDataApproval(BaseModel):
+    user_id: str = Field(..., alias="userId")
+    at: str = Field(..., description="ISO 8601 date and time")
+    auto: Optional[bool] = None
+
+
+class ListArticlesDataSchedule(BaseModel):
+    at: str = Field(..., description="ISO 8601 date and time")
+    target_id: str = Field(..., alias="targetId")
+    live: bool
+
+
+class ListArticlesDataPublicationsKind(str, Enum):
+    WEBHOOK = "webhook"
+    WORDPRESS = "wordpress"
+    GITHUB = "github"
+
+
+class ListArticlesDataPublications(BaseModel):
+    id: str
+    target_id: str = Field(..., alias="targetId")
+    kind: ListArticlesDataPublicationsKind
+    live: bool
+    url: Optional[str] = None
+    external_id: Optional[str] = Field(default=None, alias="externalId")
+    at: str = Field(..., description="ISO 8601 date and time")
+
+
+class ListArticlesDataContent(BaseModel):
+    title: str
+
+
+class ListArticlesData(BaseModel):
+    id: str
+    brand_id: str = Field(..., alias="brandId")
+    plan_id: Optional[str] = Field(default=None, alias="planId")
+    type: ListArticlesDataType
+    action: ListArticlesDataAction
+    url: Optional[str] = None
+    topic: str
+    keyword: str
+    status: ListArticlesDataStatus
+    auto: bool = Field(..., description="Started by autopilot")
+    approval: Optional[ListArticlesDataApproval] = None
+    schedule: Optional[ListArticlesDataSchedule] = None
+    planned_for: Optional[str] = Field(default=None, alias="plannedFor", description="The day on the calendar")
+    write_at: Optional[str] = Field(default=None, alias="writeAt", description="When a planned article is written")
+    publications: list[ListArticlesDataPublications]
+    error: Optional[str] = None
+    created_at: str = Field(..., alias="createdAt", description="ISO 8601 date and time")
+    updated_at: str = Field(..., alias="updatedAt", description="ISO 8601 date and time")
+    content: Optional[ListArticlesDataContent] = None
+
+
+class ListArticlesResponse(BaseModel):
+    """Default Response"""
+
+    success: ListArticlesSuccess
+    data: list[ListArticlesData]
+
+
+class CreateArticleType(str, Enum):
+    GUIDE = "guide"
+    LIST = "list"
+    COMPARISON = "comparison"
+    LANDING = "landing"
+
+
+class CreateArticleBody(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    brand_id: Annotated[str, Field(pattern=r"^[0-9a-f]{24}$")] = Field(..., alias="brandId")
+    plan_id: Optional[Annotated[str, Field(pattern=r"^[0-9a-f]{24}$")]] = Field(default=None, alias="planId")
+    idea_id: Optional[Annotated[str, Field(min_length=0, max_length=60)]] = Field(default=None, alias="ideaId")
+    opportunity_id: Optional[Annotated[str, Field(min_length=0, max_length=60)]] = Field(default=None, alias="opportunityId")
+    topic: Optional[Annotated[str, Field(min_length=3, max_length=200)]] = None
+    type: Optional[CreateArticleType] = None
+    keyword: Optional[Annotated[str, Field(min_length=0, max_length=100)]] = None
+    questions: Optional[Annotated[list[str], Field(max_length=5)]] = None
+    notes: Optional[Annotated[str, Field(min_length=0, max_length=10000)]] = None
+    url: Optional[Annotated[str, Field(min_length=0, max_length=500)]] = None
+    markdown: Optional[Annotated[str, Field(min_length=1, max_length=200000)]] = None
+    planned_for: Optional[datetime] = Field(default=None, alias="plannedFor")
+
+
+class CreateArticleSuccess(Enum):
+    TRUE = True
+
+
+class CreateArticle(BaseModel):
+    """Default Response"""
+
+    success: CreateArticleSuccess
+    data: ContentArticle
+
+
+class CreateArticleSuccess_(Enum):
+    TRUE = True
+
+
+class CreateArticle_(BaseModel):
+    """Default Response"""
+
+    success: CreateArticleSuccess_
+    data: ContentArticle
+
+
+class CreateArticleResponse(RootModel[Union[CreateArticle, CreateArticle_]]):
+    root: Union[CreateArticle, CreateArticle_]
+
+
+class ListContentQuestionsQuery(BaseModel):
+    brand_id: Annotated[str, Field(pattern=r"^[0-9a-f]{24}$")] = Field(..., alias="brandId")
+
+
+class ListContentQuestionsSuccess(Enum):
+    TRUE = True
+
+
+class ListContentQuestionsData(BaseModel):
+    article_id: str = Field(..., alias="articleId")
+    topic: str
+    id: str
+    question: str
+
+
+class ListContentQuestionsResponse(BaseModel):
+    """Default Response"""
+
+    success: ListContentQuestionsSuccess
+    data: list[ListContentQuestionsData]
+
+
+class DeleteArticlePath(BaseModel):
+    id: Annotated[str, Field(pattern=r"^[0-9a-f]{24}$")]
+
+
+class DeleteArticleSuccess(Enum):
+    TRUE = True
+
+
+class DeleteArticleData(BaseModel):
+    id: str
+    deleted: bool
+
+
+class DeleteArticleResponse(BaseModel):
+    """Default Response"""
+
+    success: DeleteArticleSuccess
+    data: DeleteArticleData
+
+
+class GetArticlePath(BaseModel):
+    id: Annotated[str, Field(pattern=r"^[0-9a-f]{24}$")]
+
+
+class GetArticleSuccess(Enum):
+    TRUE = True
+
+
+class GetArticleResponse(BaseModel):
+    """Default Response"""
+
+    success: GetArticleSuccess
+    data: ContentArticle
+
+
+class UpdateArticleType(str, Enum):
+    GUIDE = "guide"
+    LIST = "list"
+    COMPARISON = "comparison"
+    LANDING = "landing"
+
+
+class UpdateArticleAnswers(BaseModel):
+    id: Annotated[str, Field(min_length=0, max_length=60)]
+    answer: Annotated[str, Field(min_length=0, max_length=5000)]
+
+
+class UpdateArticleOutline(BaseModel):
+    heading: Annotated[str, Field(min_length=1, max_length=200)]
+    points: Annotated[list[str], Field(max_length=20)]
+
+
+class UpdateArticleContent(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    title: Optional[Annotated[str, Field(min_length=1, max_length=200)]] = None
+    meta_description: Optional[Annotated[str, Field(min_length=0, max_length=400)]] = Field(default=None, alias="metaDescription")
+    slug: Optional[Annotated[str, Field(min_length=1, max_length=120)]] = None
+    markdown: Optional[Annotated[str, Field(min_length=1, max_length=200000)]] = None
+
+
+class UpdateArticleBody(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    topic: Optional[Annotated[str, Field(min_length=3, max_length=200)]] = None
+    type: Optional[UpdateArticleType] = None
+    notes: Optional[Annotated[str, Field(min_length=0, max_length=10000)]] = None
+    word_target: Optional[Annotated[int, Field(ge=200, le=5000)]] = Field(default=None, alias="wordTarget")
+    revision: Optional[Annotated[str, Field(min_length=0, max_length=32)]] = None
+    planned_for: Optional[datetime] = Field(default=None, alias="plannedFor")
+    answers: Optional[Annotated[list[UpdateArticleAnswers], Field(max_length=10)]] = None
+    outline: Optional[Annotated[list[UpdateArticleOutline], Field(min_length=1, max_length=20)]] = None
+    content: Optional[UpdateArticleContent] = None
+
+
+class UpdateArticlePath(BaseModel):
+    id: Annotated[str, Field(pattern=r"^[0-9a-f]{24}$")]
+
+
+class UpdateArticleSuccess(Enum):
+    TRUE = True
+
+
+class UpdateArticleResponse(BaseModel):
+    """Default Response"""
+
+    success: UpdateArticleSuccess
+    data: ContentArticle
+
+
+class ResearchArticlePath(BaseModel):
+    id: Annotated[str, Field(pattern=r"^[0-9a-f]{24}$")]
+
+
+class ResearchArticleSuccess(Enum):
+    TRUE = True
+
+
+class ResearchArticleResponse(BaseModel):
+    """Default Response"""
+
+    success: ResearchArticleSuccess
+    data: ContentArticle
+
+
+class WriteArticlePath(BaseModel):
+    id: Annotated[str, Field(pattern=r"^[0-9a-f]{24}$")]
+
+
+class WriteArticleSuccess(Enum):
+    TRUE = True
+
+
+class WriteArticleResponse(BaseModel):
+    """Default Response"""
+
+    success: WriteArticleSuccess
+    data: ContentArticle
+
+
+class EditArticleBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    instruction: Annotated[str, Field(min_length=3, max_length=2000)]
+    section: Optional[Annotated[str, Field(min_length=0, max_length=300)]] = None
+    selection: Optional[Annotated[str, Field(min_length=0, max_length=20000)]] = None
+    review: Optional[bool] = None
+
+
+class EditArticlePath(BaseModel):
+    id: Annotated[str, Field(pattern=r"^[0-9a-f]{24}$")]
+
+
+class EditArticleSuccess(Enum):
+    TRUE = True
+
+
+class EditArticleResponse(BaseModel):
+    """Default Response"""
+
+    success: EditArticleSuccess
+    data: ContentArticle
+
+
+class ReviewArticleChangesBody(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    proposal_id: Annotated[str, Field(min_length=0, max_length=60)] = Field(..., alias="proposalId")
+    accept: Annotated[list[int], Field(max_length=5000)]
+
+
+class ReviewArticleChangesPath(BaseModel):
+    id: Annotated[str, Field(pattern=r"^[0-9a-f]{24}$")]
+
+
+class ReviewArticleChangesSuccess(Enum):
+    TRUE = True
+
+
+class ReviewArticleChangesResponse(BaseModel):
+    """Default Response"""
+
+    success: ReviewArticleChangesSuccess
+    data: ContentArticle
+
+
+class CreateArticleImageBody(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    instruction: Annotated[str, Field(min_length=3, max_length=500)]
+    from_: Optional[Annotated[str, Field(min_length=0, max_length=60)]] = Field(default=None, alias="from")
+
+
+class CreateArticleImagePath(BaseModel):
+    id: Annotated[str, Field(pattern=r"^[0-9a-f]{24}$")]
+
+
+class CreateArticleImageSuccess(Enum):
+    TRUE = True
+
+
+class CreateArticleImageResponse(BaseModel):
+    """Default Response"""
+
+    success: CreateArticleImageSuccess
+    data: ContentArticle
+
+
+class UploadArticleImageBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    data: Annotated[str, Field(min_length=1, max_length=7235175)]
+    alt: Optional[Annotated[str, Field(min_length=0, max_length=300)]] = None
+
+
+class UploadArticleImagePath(BaseModel):
+    id: Annotated[str, Field(pattern=r"^[0-9a-f]{24}$")]
+
+
+class UploadArticleImageSuccess(Enum):
+    TRUE = True
+
+
+class UploadArticleImageData(BaseModel):
+    token: str
+    alt: str
+    url: str
+    at: str = Field(..., description="ISO 8601 date and time")
+    page: Optional[str] = None
+
+
+class UploadArticleImageResponse(BaseModel):
+    """Default Response"""
+
+    success: UploadArticleImageSuccess
+    data: UploadArticleImageData
+
+
+class CreateArticleCoverBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    instruction: Optional[Annotated[str, Field(min_length=0, max_length=500)]] = None
+    change: Optional[bool] = None
+
+
+class CreateArticleCoverPath(BaseModel):
+    id: Annotated[str, Field(pattern=r"^[0-9a-f]{24}$")]
+
+
+class CreateArticleCoverSuccess(Enum):
+    TRUE = True
+
+
+class CreateArticleCoverResponse(BaseModel):
+    """Default Response"""
+
+    success: CreateArticleCoverSuccess
+    data: ContentArticle
+
+
+class SelectArticleDraftBody(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    draft_id: Annotated[str, Field(min_length=0, max_length=60)] = Field(..., alias="draftId")
+
+
+class SelectArticleDraftPath(BaseModel):
+    id: Annotated[str, Field(pattern=r"^[0-9a-f]{24}$")]
+
+
+class SelectArticleDraftSuccess(Enum):
+    TRUE = True
+
+
+class SelectArticleDraftResponse(BaseModel):
+    """Default Response"""
+
+    success: SelectArticleDraftSuccess
+    data: ContentArticle
+
+
+class RestoreArticleVersionBody(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    version_id: Annotated[str, Field(min_length=0, max_length=60)] = Field(..., alias="versionId")
+
+
+class RestoreArticleVersionPath(BaseModel):
+    id: Annotated[str, Field(pattern=r"^[0-9a-f]{24}$")]
+
+
+class RestoreArticleVersionSuccess(Enum):
+    TRUE = True
+
+
+class RestoreArticleVersionResponse(BaseModel):
+    """Default Response"""
+
+    success: RestoreArticleVersionSuccess
+    data: ContentArticle
+
+
+class PublishArticleBody(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    target_id: Annotated[str, Field(pattern=r"^[0-9a-f]{24}$")] = Field(..., alias="targetId")
+    live: Optional[bool] = None
+    overwrite: Optional[bool] = None
+
+
+class PublishArticlePath(BaseModel):
+    id: Annotated[str, Field(pattern=r"^[0-9a-f]{24}$")]
+
+
+class PublishArticleSuccess(Enum):
+    TRUE = True
+
+
+class PublishArticleDataArticleType(str, Enum):
+    GUIDE = "guide"
+    LIST = "list"
+    COMPARISON = "comparison"
+    LANDING = "landing"
+
+
+class PublishArticleDataArticleAction(str, Enum):
+    NEW = "new"
+    UPDATE = "update"
+
+
+class PublishArticleDataArticleStatus(str, Enum):
+    PLANNED = "planned"
+    BRIEFING = "briefing"
+    BRIEF_READY = "brief_ready"
+    WRITING = "writing"
+    REVIEW = "review"
+    APPROVED = "approved"
+    SCHEDULED = "scheduled"
+    PUBLISHED = "published"
+    FAILED = "failed"
+
+
+class PublishArticleDataArticleApproval(BaseModel):
+    user_id: str = Field(..., alias="userId")
+    at: str = Field(..., description="ISO 8601 date and time")
+    auto: Optional[bool] = None
+
+
+class PublishArticleDataArticleSchedule(BaseModel):
+    at: str = Field(..., description="ISO 8601 date and time")
+    target_id: str = Field(..., alias="targetId")
+    live: bool
+
+
+class PublishArticleDataArticlePublicationsKind(str, Enum):
+    WEBHOOK = "webhook"
+    WORDPRESS = "wordpress"
+    GITHUB = "github"
+
+
+class PublishArticleDataArticlePublications(BaseModel):
+    id: str
+    target_id: str = Field(..., alias="targetId")
+    kind: PublishArticleDataArticlePublicationsKind
+    live: bool
+    url: Optional[str] = None
+    external_id: Optional[str] = Field(default=None, alias="externalId")
+    at: str = Field(..., description="ISO 8601 date and time")
+
+
+class PublishArticleDataArticleSource(str, Enum):
+    API = "API"
+    MCP = "MCP"
+
+
+class PublishArticleDataArticleBriefOutline(BaseModel):
+    heading: str
+    points: list[str]
+
+
+class PublishArticleDataArticleBriefQuestions(BaseModel):
+    id: str
+    question: str
+    answer: str
+
+
+class PublishArticleDataArticleBriefSources(BaseModel):
+    url: str
+    title: str
+    facts: list[str]
+    official: Optional[str] = None
+
+
+class PublishArticleDataArticleBriefInternalLinks(BaseModel):
+    url: str
+    title: str
+
+
+class PublishArticleDataArticleBriefSerp(BaseModel):
+    position: float
+    url: str
+    title: str
+
+
+class PublishArticleDataArticleBriefAnswers(BaseModel):
+    question: str
+    engine: str
+    mentioned: bool = Field(..., description="The answer names your brand")
+    answer: str
+    sources: list[str]
+
+
+class PublishArticleDataArticleBriefProducts(BaseModel):
+    name: str
+    domain: str
+
+
+class PublishArticleDataArticleBrief(BaseModel):
+    angle: str
+    gap: str
+    audience: str
+    word_target: float = Field(..., alias="wordTarget")
+    outline: list[PublishArticleDataArticleBriefOutline]
+    questions: list[PublishArticleDataArticleBriefQuestions] = Field(..., description="Answer these for a better article")
+    sources: list[PublishArticleDataArticleBriefSources]
+    internal_links: list[PublishArticleDataArticleBriefInternalLinks] = Field(..., alias="internalLinks")
+    link_from: list[str] = Field(..., alias="linkFrom")
+    serp: list[PublishArticleDataArticleBriefSerp]
+    answers: list[PublishArticleDataArticleBriefAnswers]
+    warnings: list[str]
+    products: Optional[list[PublishArticleDataArticleBriefProducts]] = None
+
+
+class PublishArticleDataArticleOriginal(BaseModel):
+    title: str
+    meta_description: str = Field(..., alias="metaDescription")
+    slug: str
+    markdown: str
+
+
+class PublishArticleDataArticleContent(BaseModel):
+    title: str
+    meta_description: str = Field(..., alias="metaDescription")
+    slug: str
+    markdown: str
+
+
+class PublishArticleDataArticleChecksLevel(str, Enum):
+    BLOCKER = "blocker"
+    WARNING = "warning"
+
+
+class PublishArticleDataArticleChecks(BaseModel):
+    level: PublishArticleDataArticleChecksLevel
+    code: str
+    message: str
+
+
+class PublishArticleDataArticleUnsupported(BaseModel):
+    text: str
+    reason: str
+    personal: Optional[bool] = None
+
+
+class PublishArticleDataArticleDraftsChecksLevel(str, Enum):
+    BLOCKER = "blocker"
+    WARNING = "warning"
+
+
+class PublishArticleDataArticleDraftsChecks(BaseModel):
+    level: PublishArticleDataArticleDraftsChecksLevel
+    code: str
+    message: str
+
+
+class PublishArticleDataArticleDraftsUnsupported(BaseModel):
+    text: str
+    reason: str
+    personal: Optional[bool] = None
+
+
+class PublishArticleDataArticleDraftsScores(BaseModel):
+    total: float
+    usefulness: float
+    accuracy: float
+    originality: float
+    clarity: float
+    voice: Optional[float] = None
+
+
+class PublishArticleDataArticleDrafts(BaseModel):
+    id: str
+    title: str
+    meta_description: str = Field(..., alias="metaDescription")
+    slug: str
+    markdown: str
+    words: float
+    checks: list[PublishArticleDataArticleDraftsChecks]
+    unsupported: list[PublishArticleDataArticleDraftsUnsupported]
+    scores: Optional[PublishArticleDataArticleDraftsScores] = None
+    judge_notes: list[str] = Field(..., alias="judgeNotes")
+    created_at: str = Field(..., alias="createdAt", description="ISO 8601 date and time")
+
+
+class PublishArticleDataArticleVersionsUnsupported(BaseModel):
+    text: str
+    reason: str
+    personal: Optional[bool] = None
+
+
+class PublishArticleDataArticleVersions(BaseModel):
+    id: str
+    title: str
+    meta_description: str = Field(..., alias="metaDescription")
+    slug: str
+    markdown: str
+    at: str = Field(..., description="ISO 8601 date and time")
+    note: str
+    unsupported: Optional[list[PublishArticleDataArticleVersionsUnsupported]] = None
+
+
+class PublishArticleDataArticleCover(BaseModel):
+    token: str
+    alt: str
+    url: str
+
+
+class PublishArticleDataArticleImages(BaseModel):
+    token: str
+    alt: str
+    url: str
+    at: str = Field(..., description="ISO 8601 date and time")
+    page: Optional[str] = None
+
+
+class PublishArticleDataArticleChatFrom(str, Enum):
+    YOU = "you"
+    AI = "ai"
+
+
+class PublishArticleDataArticleChatResult(BaseModel):
+    used: float
+    of: float
+
+
+class PublishArticleDataArticleChat(BaseModel):
+    id: str
+    from_: PublishArticleDataArticleChatFrom = Field(..., alias="from")
+    text: str
+    about: Optional[str] = None
+    proposal_id: Optional[str] = Field(default=None, alias="proposalId")
+    result: Optional[PublishArticleDataArticleChatResult] = None
+    failed: Optional[bool] = None
+    at: str = Field(..., description="ISO 8601 date and time")
+
+
+PublishArticleDataArticleProposalPartsChange: TypeAlias = Any
+
+
+class PublishArticleDataArticleProposalParts(BaseModel):
+    change: PublishArticleDataArticleProposalPartsChange
+    html: str
+
+
+class PublishArticleDataArticleProposalParts_(BaseModel):
+    change: float
+    before: str
+    after: str
+
+
+class PublishArticleDataArticleProposal(BaseModel):
+    id: str
+    instruction: str
+    at: str = Field(..., description="ISO 8601 date and time")
+    parts: list[Union[PublishArticleDataArticleProposalParts, PublishArticleDataArticleProposalParts_]]
+
+
+class PublishArticleDataArticleJobSource(str, Enum):
+    DASHBOARD = "Dashboard"
+    API = "API"
+    MCP = "MCP"
+    SCHEDULE = "Schedule"
+
+
+class PublishArticleDataArticleJobKind(str, Enum):
+    PLAN = "plan"
+    BRIEF = "brief"
+    WRITE = "write"
+    EDIT = "edit"
+    COVER = "cover"
+    CITATIONS = "citations"
+    VOICE = "voice"
+    IMAGE = "image"
+    SETUP = "setup"
+    KNOWLEDGE = "knowledge"
+
+
+class PublishArticleDataArticleJobStatus(str, Enum):
+    PENDING = "pending"
+    RUNNING = "running"
+    COMPLETED = "completed"
+    FAILED = "failed"
+
+
+class PublishArticleDataArticleJob(BaseModel):
+    id: str
+    brand_id: str = Field(..., alias="brandId")
+    user_id: Optional[str] = Field(default=None, alias="userId")
+    source: PublishArticleDataArticleJobSource
+    kind: PublishArticleDataArticleJobKind
+    target_id: str = Field(..., alias="targetId")
+    status: PublishArticleDataArticleJobStatus
+    progress: str
+    error: Optional[str] = None
+    credits_charged: float = Field(..., alias="creditsCharged")
+    charge_claimed_at: Optional[str] = Field(default=None, alias="chargeClaimedAt", description="ISO 8601 date and time")
+    result: Optional[dict[str, Any]] = None
+    started_at: Optional[str] = Field(default=None, alias="startedAt", description="ISO 8601 date and time")
+    completed_at: Optional[str] = Field(default=None, alias="completedAt", description="ISO 8601 date and time")
+    created_at: str = Field(..., alias="createdAt", description="ISO 8601 date and time")
+    updated_at: str = Field(..., alias="updatedAt", description="ISO 8601 date and time")
+
+
+class PublishArticleDataArticlePrices(BaseModel):
+    """Credits for the next one of each. 0 is free."""
+
+    write: float
+    edit: float
+    cover: float
+    image: float
+
+
+class PublishArticleDataArticle(BaseModel):
+    id: str
+    brand_id: str = Field(..., alias="brandId")
+    plan_id: Optional[str] = Field(default=None, alias="planId")
+    type: PublishArticleDataArticleType
+    action: PublishArticleDataArticleAction
+    url: Optional[str] = None
+    topic: str
+    keyword: str
+    status: PublishArticleDataArticleStatus
+    auto: bool = Field(..., description="Started by autopilot")
+    approval: Optional[PublishArticleDataArticleApproval] = None
+    schedule: Optional[PublishArticleDataArticleSchedule] = None
+    planned_for: Optional[str] = Field(default=None, alias="plannedFor", description="The day on the calendar")
+    write_at: Optional[str] = Field(default=None, alias="writeAt", description="When a planned article is written")
+    publications: list[PublishArticleDataArticlePublications]
+    error: Optional[str] = None
+    created_at: str = Field(..., alias="createdAt", description="ISO 8601 date and time")
+    updated_at: str = Field(..., alias="updatedAt", description="ISO 8601 date and time")
+    idea_id: Optional[str] = Field(default=None, alias="ideaId")
+    questions: list[str]
+    notes: str
+    source: PublishArticleDataArticleSource
+    brief: Optional[PublishArticleDataArticleBrief] = None
+    original: Optional[PublishArticleDataArticleOriginal] = None
+    original_at: Optional[str] = Field(default=None, alias="originalAt", description="ISO 8601 date and time")
+    content: Optional[PublishArticleDataArticleContent] = None
+    checks: list[PublishArticleDataArticleChecks]
+    unsupported: list[PublishArticleDataArticleUnsupported] = Field(..., description="Sentences without a source. Check them before you publish.")
+    drafts: list[PublishArticleDataArticleDrafts]
+    selected_draft_id: Optional[str] = Field(default=None, alias="selectedDraftId")
+    versions: list[PublishArticleDataArticleVersions]
+    cover: Optional[PublishArticleDataArticleCover] = None
+    cover_count: float = Field(..., alias="coverCount")
+    images: list[PublishArticleDataArticleImages]
+    edit_count: float = Field(..., alias="editCount")
+    chat: list[PublishArticleDataArticleChat]
+    proposal: Optional[PublishArticleDataArticleProposal] = Field(default=None, description="Suggested changes that wait for you")
+    publishing: Optional[str] = Field(default=None, description="ISO 8601 date and time")
+    revision: str
+    words: float
+    html: str
+    sections: list[str]
+    job: Optional[PublishArticleDataArticleJob] = Field(default=None, description="The newest work on this article")
+    prices: PublishArticleDataArticlePrices = Field(..., description="Credits for the next one of each. 0 is free.")
+
+
+class PublishArticleData(BaseModel):
+    note: str
+    article: PublishArticleDataArticle
+
+
+class PublishArticleResponse(BaseModel):
+    """Default Response"""
+
+    success: PublishArticleSuccess
+    data: PublishArticleData
+
+
+class CancelArticleSchedulePath(BaseModel):
+    id: Annotated[str, Field(pattern=r"^[0-9a-f]{24}$")]
+
+
+class CancelArticleScheduleSuccess(Enum):
+    TRUE = True
+
+
+class CancelArticleScheduleResponse(BaseModel):
+    """Default Response"""
+
+    success: CancelArticleScheduleSuccess
+    data: ContentArticle
+
+
+class ScheduleArticleBody(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    at: datetime
+    target_id: Annotated[str, Field(pattern=r"^[0-9a-f]{24}$")] = Field(..., alias="targetId")
+    live: Optional[bool] = None
+
+
+class ScheduleArticlePath(BaseModel):
+    id: Annotated[str, Field(pattern=r"^[0-9a-f]{24}$")]
+
+
+class ScheduleArticleSuccess(Enum):
+    TRUE = True
+
+
+class ScheduleArticleResponse(BaseModel):
+    """Default Response"""
+
+    success: ScheduleArticleSuccess
+    data: ContentArticle
+
+
+class MarkArticleLiveBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    url: Annotated[str, Field(min_length=8, max_length=500)]
+
+
+class MarkArticleLivePath(BaseModel):
+    id: Annotated[str, Field(pattern=r"^[0-9a-f]{24}$")]
+
+
+class MarkArticleLiveSuccess(Enum):
+    TRUE = True
+
+
+class MarkArticleLiveResponse(BaseModel):
+    """Default Response"""
+
+    success: MarkArticleLiveSuccess
+    data: ContentArticle
+
+
+class ExportArticlePath(BaseModel):
+    id: Annotated[str, Field(pattern=r"^[0-9a-f]{24}$")]
+
+
+class ExportArticleFormat(str, Enum):
+    MD = "md"
+    MDX = "mdx"
+    HTML = "html"
+
+
+class ExportArticleQuery(BaseModel):
+    format: Optional[ExportArticleFormat] = None
+
+
+class ExportArticleSuccess(Enum):
+    TRUE = True
+
+
+class ExportArticleData(BaseModel):
+    filename: str
+    content: str
+
+
+class ExportArticleResponse(BaseModel):
+    """Default Response"""
+
+    success: ExportArticleSuccess
+    data: ExportArticleData
+
+
+class ListPublishingConnectionsQuery(BaseModel):
+    brand_id: Annotated[str, Field(pattern=r"^[0-9a-f]{24}$")] = Field(..., alias="brandId")
+
+
+class ListPublishingConnectionsSuccess(Enum):
+    TRUE = True
+
+
+class ListPublishingConnectionsDataKind(str, Enum):
+    WEBHOOK = "webhook"
+    WORDPRESS = "wordpress"
+    GITHUB = "github"
+
+
+class ListPublishingConnectionsDataLastTest(BaseModel):
+    ok: bool
+    message: str
+    at: str = Field(..., description="ISO 8601 date and time")
+
+
+class ListPublishingConnectionsData(BaseModel):
+    id: str
+    brand_id: str = Field(..., alias="brandId")
+    kind: ListPublishingConnectionsDataKind
+    name: str
+    config: dict[str, str]
+    last_test: Optional[ListPublishingConnectionsDataLastTest] = Field(default=None, alias="lastTest")
+    created_at: str = Field(..., alias="createdAt", description="ISO 8601 date and time")
+    updated_at: str = Field(..., alias="updatedAt", description="ISO 8601 date and time")
+
+
+class ListPublishingConnectionsResponse(BaseModel):
+    """Default Response"""
+
+    success: ListPublishingConnectionsSuccess
+    data: list[ListPublishingConnectionsData]
+
+
+class ListWatchedPagesQuery(BaseModel):
+    brand_id: Annotated[str, Field(pattern=r"^[0-9a-f]{24}$")] = Field(..., alias="brandId")
+
+
+class ListWatchedPagesSuccess(Enum):
+    TRUE = True
+
+
+class ListWatchedPagesResponse(BaseModel):
+    """Default Response"""
+
+    success: ListWatchedPagesSuccess
+    data: list[WatchedPage]
+
+
+class WatchPageCheckEveryDays(int, Enum):
+    VALUE_0 = 0
+    VALUE_7 = 7
+    VALUE_14 = 14
+    VALUE_30 = 30
+
+
+class WatchPageBody(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    brand_id: Annotated[str, Field(pattern=r"^[0-9a-f]{24}$")] = Field(..., alias="brandId")
+    url: Annotated[str, Field(min_length=8, max_length=500)]
+    questions: Optional[Annotated[list[str], Field(max_length=5)]] = None
+    check_every_days: Optional[WatchPageCheckEveryDays] = Field(default=None, alias="checkEveryDays")
+
+
+class WatchPageSuccess(Enum):
+    TRUE = True
+
+
+class WatchPageResponse(BaseModel):
+    """Default Response"""
+
+    success: WatchPageSuccess
+    data: WatchedPage
+
+
+class StopWatchingPagePath(BaseModel):
+    id: Annotated[str, Field(pattern=r"^[0-9a-f]{24}$")]
+
+
+class StopWatchingPageSuccess(Enum):
+    TRUE = True
+
+
+class StopWatchingPageData(BaseModel):
+    id: str
+    deleted: bool
+
+
+class StopWatchingPageResponse(BaseModel):
+    """Default Response"""
+
+    success: StopWatchingPageSuccess
+    data: StopWatchingPageData
+
+
+class GetWatchedPagePath(BaseModel):
+    id: Annotated[str, Field(pattern=r"^[0-9a-f]{24}$")]
+
+
+class GetWatchedPageSuccess(Enum):
+    TRUE = True
+
+
+class GetWatchedPageResponse(BaseModel):
+    """Default Response"""
+
+    success: GetWatchedPageSuccess
+    data: WatchedPage
+
+
+class UpdateWatchedPageCheckEveryDays(int, Enum):
+    VALUE_0 = 0
+    VALUE_7 = 7
+    VALUE_14 = 14
+    VALUE_30 = 30
+
+
+class UpdateWatchedPageBody(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    questions: Optional[Annotated[list[str], Field(max_length=5)]] = None
+    check_every_days: Optional[UpdateWatchedPageCheckEveryDays] = Field(default=None, alias="checkEveryDays")
+
+
+class UpdateWatchedPagePath(BaseModel):
+    id: Annotated[str, Field(pattern=r"^[0-9a-f]{24}$")]
+
+
+class UpdateWatchedPageSuccess(Enum):
+    TRUE = True
+
+
+class UpdateWatchedPageResponse(BaseModel):
+    """Default Response"""
+
+    success: UpdateWatchedPageSuccess
+    data: WatchedPage
+
+
+class CheckPageCitationsPath(BaseModel):
+    id: Annotated[str, Field(pattern=r"^[0-9a-f]{24}$")]
+
+
+class CheckPageCitationsSuccess(Enum):
+    TRUE = True
+
+
+class CheckPageCitationsResponse(BaseModel):
+    """Default Response"""
+
+    success: CheckPageCitationsSuccess
+    data: ContentJob
+
+
+class UndoPageChangePath(BaseModel):
+    id: Annotated[str, Field(pattern=r"^[0-9a-f]{24}$")]
+
+
+class UndoPageChangeSuccess(Enum):
+    TRUE = True
+
+
+class UndoPageChangeData(BaseModel):
+    note: str
+
+
+class UndoPageChangeResponse(BaseModel):
+    """Default Response"""
+
+    success: UndoPageChangeSuccess
+    data: UndoPageChangeData
