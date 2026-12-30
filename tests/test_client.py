@@ -385,7 +385,7 @@ async def test_owned_clients_close():
 def test_model_surcharges_by_model_id() -> None:
     engine = {
         "engine": "claude",
-        "default": "claude-sonnet-5-5",
+        "default": "claude-haiku-5-5",
         "models": ["claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5"],
         "modelSurcharges": {"claude-haiku-5-5": 0, "claude-sonnet-5-5": 1, "claude-opus-5-5": 2},
     }
@@ -393,7 +393,8 @@ def test_model_surcharges_by_model_id() -> None:
         lambda req: json_response(req, {"success": True, "data": {"engines": [engine]}})
     ) as client:
         claude = client.models.list().data.engines[0]
-        assert claude.model_surcharges[claude.default] == 1
+        assert claude.default == "claude-haiku-5-5"
+        assert claude.model_surcharges["claude-sonnet-5-5"] == 1
         assert claude.model_surcharges["claude-haiku-5-5"] == 0
         assert claude.model_surcharges["claude-opus-5-5"] == 2
 

@@ -32480,7 +32480,7 @@
         "tags": [
           "content"
         ],
-        "description": "Free. Scheduled AI checks cost 7 credits per question each time.",
+        "description": "Free. Scheduled AI checks cost 6 credits per question each time.",
         "requestBody": {
           "required": true,
           "content": {
@@ -33389,7 +33389,7 @@
         "tags": [
           "content"
         ],
-        "description": "Asks AI assistants the questions of the page and sees if they link to it. Costs 7 credits per question. Runs in the background and answers 202 at once. Credits are charged only when the work succeeds.",
+        "description": "Asks AI assistants the questions of the page and sees if they link to it. Costs 6 credits per question. Runs in the background and answers 202 at once. Credits are charged only when the work succeeds.",
         "parameters": [
           {
             "schema": {
